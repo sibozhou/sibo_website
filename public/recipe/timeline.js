@@ -152,7 +152,6 @@ function timeline(dishes){
         const last=steps.filter(s=>s.r===r).at(-1)
         return last?`<div class="ready"><b>${dishNo(r)}</b>${gearTitle(r)}<time>${day(at(last.end))}${clockTime(at(last.end))}</time></div>`:''
       }).join('')}
-      <p class="muted">${t('提前做好的热菜保持在60°C以上，冷菜保持在4°C以下。','Keep finished hot dishes at 60°C or above and cold dishes at 4°C or below.')} ${external('https://www.fda.gov/food/buy-store-serve-safe-food/serving-safe-buffets','FDA')}</p>
       <details class="method"><summary>${t('如何排程','How timing works')}</summary>
         <p>${t('用每道菜的本版步骤倒排。每种主要锅具按一件、每步按顺序用一个炉头估算。每道热菜留两分钟备锅。小工具和保温设备另备。','The plan counts backward from serving. It assumes one of each main vessel, one burner per stove step and two minutes for setup per heated sequence. Have extra utensils and holding equipment ready.')}</p>
         <p>${t('按明示时间和操作估算，只在部分等待期间穿插别的工作。遇到多种做法请核对排程所列锅具。用量变化不直接改变火候和时间。调整时间会重排整个菜单。','Time blocks include estimated work and stated durations. Other tasks can fit into selected waits. For alternatives, check which vessel is listed. Servings do not multiply cooking times. Adding time reschedules the meal.')}</p>
