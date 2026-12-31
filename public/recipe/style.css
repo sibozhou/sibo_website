@@ -660,6 +660,8 @@ ol li>div{min-width:0;width:100%}
 .team .start-time{gap:14px;font-size:32px;flex-wrap:wrap;line-height:1.1;margin:6px 0 0;font-variant-numeric:tabular-nums}
 .team .start-time svg{color:var(--red)}
 .team-stats{flex:1;min-width:168px;font-size:14px}
+.time-saved{color:#396549;font-size:14px}
+.team-settings+.board-note{margin:10px 0}
 .team-stats .row{gap:16px}
 .team-stats progress{display:block;height:5px;margin:10px 0 0}
 .team .next-task{width:auto;min-width:188px;margin:0;padding:0 16px}
@@ -667,15 +669,25 @@ ol li>div{min-width:0;width:100%}
 .team-settings summary{gap:9px;padding:14px 0;color:var(--red);font-weight:500;cursor:pointer}
 .team-settings summary::-webkit-details-marker{display:none}
 .team-settings[open] summary svg:last-child{transform:rotate(180deg)}
-.cook-names{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,48%),1fr));gap:12px}
-.cook-names label,.team-settings p,.board-note{font-size:14px;color:var(--muted)}
+.cook-roles{display:grid;grid-template-columns:minmax(120px,20%) 1fr auto;align-items:center;gap:18px;padding:12px 0;border-block-start:1px solid var(--line)}
+.cook-roles label,.cook-roles>span,.team-settings p,.board-note{font-size:14px;color:var(--muted)}
+.cook-roles>span{font-variant-numeric:tabular-nums}
+.role-options{display:flex;gap:7px;flex-wrap:wrap}
+.role-options button{min-height:38px;display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:5px 13px;font-size:14px;font-weight:500;border:1px solid var(--line);border-radius:3px}
+.role-options button:hover{border-color:var(--lane)}
+.role-options button[aria-pressed=true]{background:var(--lane);color:white;border-color:var(--lane)}
+.cook-roles label{color:var(--lane);font-weight:600}
 .cook-names input,.dish-owner select{display:block;min-width:0;max-width:100%;background:#fffefa;color:var(--ink);border:1px solid var(--line);border-radius:3px;height:42px;padding:0 9px;font-size:16px}
 .cook-names input{width:100%;margin-top:4px}
 .team-settings p{margin:12px 0}
 .dish-owner{gap:15px;border-top:1px solid var(--line);padding:10px 0}
 .dish-owner .gear-dish{flex:1}
 .dish-owner time{font-variant-numeric:tabular-nums;color:var(--muted)}
-.dish-owner select{width:clamp(225px,30%,340px)}
+.lead-choice{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 15px;width:clamp(330px,42%,490px);font-size:14px}
+.lead-choice label{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.lead-choice select{flex:1}
+.lead-choice input{width:17px;height:17px;margin:0;accent-color:var(--red)}
+.lead-choice small{grid-column:1/-1;font-size:13px;color:var(--muted);overflow-wrap:anywhere}
 .team-nav{justify-content:space-between;gap:16px;flex-wrap:wrap;margin:32px 0 8px}
 .team-nav h2{font-size:28px}
 .cook-filter{gap:4px;flex-wrap:wrap}
@@ -687,12 +699,12 @@ ol li>div{min-width:0;width:100%}
 .team:has(.time-row) .team-nav{position:sticky;top:0;z-index:2;padding:8px 0;background:var(--paper);border-bottom:1px solid var(--line)}
 .team .time-row{scroll-margin-top:125px}
 .team-board{display:grid;grid-template-columns:82px repeat(var(--lanes),minmax(0,1fr));grid-auto-rows:minmax(8px,auto);isolation:isolate;position:relative;font-variant-numeric:tabular-nums;border-bottom:1px solid var(--line)}
-.team-board [data-cook="0"]{--lane:#9e3c2c}
-.team-board [data-cook="1"]{--lane:#346352}
-.team-board [data-cook="2"]{--lane:#385d87}
-.team-board [data-cook="3"]{--lane:#875818}
-.team-board [data-cook="4"]{--lane:#805171}
-.team-board [data-cook="5"]{--lane:#406670}
+.team [data-cook="0"]{--lane:#9e3c2c}
+.team [data-cook="1"]{--lane:#346352}
+.team [data-cook="2"]{--lane:#385d87}
+.team [data-cook="3"]{--lane:#875818}
+.team [data-cook="4"]{--lane:#805171}
+.team [data-cook="5"]{--lane:#406670}
 .time-axis,.cook-column{grid-row:1;background:var(--paper);position:sticky;top:0;z-index:2;text-align:left;padding:12px 15px;border-block:1px solid var(--line)}
 .time-axis,.time-tick{grid-column:1;left:0;font-size:14px;background:var(--paper);padding-left:0}
 .time-axis{color:var(--muted);z-index:3}
@@ -724,6 +736,7 @@ ol li>div{min-width:0;width:100%}
 .card-image small{position:absolute;bottom:0;left:0;padding:1px 4px;font-size:10px;color:white;background:#2229}
 .card-wait,.handoff{font-size:13px;margin:9px 0 0;gap:6px;line-height:1.4}
 .card-wait{color:#475e3d}
+.plate-with{font-size:13px;color:#396549;margin-top:6px;overflow-wrap:anywhere}
 .handoff{text-align:left;color:var(--red);padding:4px 0;overflow-wrap:anywhere}
 .handoff:hover{text-decoration:underline}
 .handoff[data-checked=true]{color:#396549}
@@ -755,8 +768,13 @@ ol li>div{min-width:0;width:100%}
   .team-stats{order:3;flex-basis:100%}
   .team-nav{margin:24px 0 8px;gap:10px}
   .team-nav h2{font-size:25px}
+  .cook-roles{grid-template-columns:1fr auto;gap:10px}
+  .cook-roles label{display:flex;align-items:center;gap:8px;white-space:nowrap}
+  .cook-names input{margin:0;max-width:160px}
+  .role-options{grid-area:2/1/3/-1;gap:6px}
+  .role-options button{padding:6px 9px;font-size:13px;flex:1}
   .dish-owner{flex-wrap:wrap;gap:8px}
-  .dish-owner select{width:100%}
+  .lead-choice{width:100%;gap:6px 10px}
   .team-board{grid-template-columns:49px repeat(2,minmax(0,1fr))}
   .team-board:not([data-size="2"]){grid-template-columns:49px repeat(var(--lanes),minmax(155px,1fr));overflow:auto;max-height:78dvh}
   .cook-column{padding:8px}

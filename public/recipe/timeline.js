@@ -74,6 +74,7 @@ function taskHeading(phase,i){
   const label=t('步骤 ','Step ')+(i+1)
   if(phase==='advance')return t('提前准备','Prepare ahead')+' · '+label
   if(phase==='setup')return t('准备锅具','Set up')
+  if(phase==='serve')return t('协助装盘','Help plate')
   return phase==='return'?t('回到','Return to ')+label:label
 }
 function taskGuide(r,i,phase){
@@ -86,6 +87,10 @@ function taskGuide(r,i,phase){
   const overview=!timing?.return&&(phase==='return'||phase==='start'&&!!timing?.after)
   const choice=overview?timing?.start:timing?.[phase]
   const items=findVisuals(r,i)
+  if(phase==='serve')return {r,i,phase,rows:items.slice(-1),text:[
+    '备好干净的盛器，在掌勺人出锅时接菜，协助装盘上桌。',
+    'Set out a clean serving dish. Receive the food from the stove cook as it comes off the heat and help plate and serve it.'
+  ]}
   let rows=items
   if(choice)rows=choice.map(k=>typeof k==='number'?items[k]:techniqueByKey.get(k))
   else if(phase==='advance'&&!recipePhotos(r,i)&&/泡(?!打粉)|浸/.test(r.s[i][0]))rows=[techniqueByKey.get('soak')]
@@ -117,7 +122,7 @@ function taskWork(s,at,number){
   const {r,i,phase,wait}=s
   const setup=phase==='setup',begin=phase==='start'
   const name=t(r.z,r.e)
-  const heading=taskHeading(phase,i)
+  const heading=taskHeading(phase,i)+(s.handoffs&&phase!=='setup'&&phase!=='serve'?' · '+t(...kitchenRoles[s.role]):'')
   const when=at(s.end+wait)
   const guide=taskGuide(r,i,phase)
   const step=pair(guide.text)
@@ -127,10 +132,10 @@ function taskWork(s,at,number){
       ${s.handoffs?handoffLinks(s):''}
       <div class="task-body">
         <div>
-          ${setup?`<p>${step}</p>`:begin?`${s.advance?`<strong>${t('完成提前准备后再做本步剩余操作。','Do only the work remaining after advance prep.')}</strong>`:''}${step}`:guide.split?step:
+          ${setup||phase==='serve'?`<p>${step}</p>`:begin?`${s.advance?`<strong>${t('完成提前准备后再做本步剩余操作。','Do only the work remaining after advance prep.')}</strong>`:''}${step}`:guide.split?step:
             `<details open><summary>${t('等候结束，完成本步后续操作','Wait over. Finish the remaining actions in this step.')}</summary>${step}</details>`}
           ${begin&&wait?`<div class="waiting">${icon('Clock3',15)}<span>${t('预计等候','Wait')} ${durationLabel(wait)} · ${clockTime(at(s.end))} – ${clockDate(when)===clockDate(at(s.start))?'':dayLabel(when)+' '}${clockTime(when)}${s.finish?t(' 回来处理',' · return then'):''}</span></div>`:''}
-          ${setup?'':taskLinks(r,i,phase)}
+          ${setup||phase==='serve'?'':taskLinks(r,i,phase)}
           <div class="task-meta"><span>${[station,gearNames(setup?s.resources:s.tools)].filter(Boolean).join(' · ')}</span>
             ${begin?`<details><summary>${s.added?'+'+durationLabel(s.added):t('增加时间','Add time')}</summary>
               <label>${t('额外操作时间（分钟）','Extra hands-on minutes')}<input type="number" min="0" max="1440" step="1" value="${s.added}" data-extra="${i}" data-id="${r.id}"></label></details>`:''}
@@ -142,7 +147,7 @@ function taskWork(s,at,number){
 }
 const prepPortions=r=>baseServings(r)*portionFactor(r)
 function timeline(dishes){
-  const plan=dinnerPlan(dishes,meal.burners,meal.extra,meal.folded,prepPortions,meal.cooks,meal.owners)
+  const plan=dinnerPlan(dishes,meal.burners,meal.extra,meal.folded,prepPortions,meal.cooks,meal.owners,meal.cookRoles,meal.leads)
   const {start,steps,events}=plan
   const now=new Date(),date=meal.dinnerDate||clockDate(now)
   const serve=new Date(date+'T'+meal.serve)
@@ -218,7 +223,9 @@ document.addEventListener('change',event=>{
     const row=dialog?$(`[data-row="${dialog.dataset.key}"]`):input.closest('[data-row]')
     const y=row.getBoundingClientRect().top
     updateMeal()
-    const target=$(`[data-row="${row.dataset.row}"]`)
+    const selector=`[data-row="${row.dataset.row}"]`
+    if(!$(selector)){cookFilter='all';updateMeal()}
+    const target=$(selector)
     window.scrollBy(0,target.getBoundingClientRect().top-y)
     if(dialog)openTask(row.dataset.row)
     else target.querySelector('.task-meta summary').focus({preventScroll:true})
@@ -231,11 +238,13 @@ document.addEventListener('change',event=>{
   if(input.id==='cooks'){
     meal.cooks=Number(input.value)
     cookFilter='all'
-    for(const id of Object.keys(meal.owners))if(meal.owners[id]>=meal.cooks)delete meal.owners[id]
+    for(const map of [meal.owners,meal.leads])
+      for(const id of Object.keys(map))if(map[id]>=meal.cooks)delete map[id]
   }
   if(input.id==='burners')meal.burners=Number(input.value)
   if(input.id==='folded')meal.folded=input.value==='1'
   updateMeal()
+  if(input.id==='cooks'&&$('.team-settings'))$('.team-settings').open=true
   $('#'+input.id).focus({preventScroll:true})
 })
 document.addEventListener('click',event=>{

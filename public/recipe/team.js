@@ -2,6 +2,7 @@
 let team, cookFilter='all'
 const cookName=n=>meal.cookNames[n]||t('厨师 '+(n+1),'Cook '+(n+1))
 const cookLabel=n=>esc(cookName(n))
+const displayName=n=>`<span data-display-name="${n}">${cookLabel(n)}</span>`
 const onDuty=s=>cookFilter==='all'||s.cook===cookFilter
 const nextTeamTask=()=>team.events.find(s=>onDuty(s)&&!taskDone(s,team.date))
 function clockRange(s,at){
@@ -12,46 +13,73 @@ function clockRange(s,at){
 // Trace actual transfers, including setup and post-wait returns. Consecutive
 // actions need not have consecutive recipe numbers.
 function markHandoffs(events){
-  const last=new Map()
+  const last=new Map(),completed=new Map()
   for(const s of events){
     s.handoffs=new Map()
+    if(s.phase==='serve')continue
+    if(s.phase==='start'){
+      for(const i of s.needs){
+        const prior=completed.get(s.r.id+'/'+i)
+        if(prior.cook!==s.cook)s.handoffs.set(prior,null)
+      }
+    }
+    if(s.phase!=='setup')completed.set(s.r.id+'/'+s.i,s)
     const take=(key,label)=>{
       const prior=last.get(key)
       if(prior&&prior.cook!==s.cook&&!s.handoffs.has(prior))s.handoffs.set(prior,label)
       last.set(key,s)
     }
-    take(s.r,null)
     if(s.phase!=='start'||!s.heatAfterWait)
       for(const k of s.resources)take(k,kitchenTools[k])
     if(s.station)take(s.station,['炉头 '+s.station,'Burner '+s.station])
   }
 }
 function handoffLinks(s){
-  return [...s.handoffs].map(([prior,label])=>{
-    const name=cookName(prior.cook)
+  const partner=s.partner===undefined?'':`<div class="plate-with">${s.phase==='serve'?t('接菜 · ','Stove · '):t('协助装盘 · ','Plating · ')}${displayName(s.partner)} · ${clockTime(team.at(s.end))}</div>`
+  return partner+[...s.handoffs].map(([prior,label])=>{
+    const name=displayName(prior.cook)
     const handoff=label?t('向'+name+'接手'+label[0],label[1]+' from '+name):
       t('接续'+name+'的','After '+name+' · ')+taskHeading(prior.phase,prior.i)
     const ready=prior.end+(prior.phase==='start'?prior.wait:0)
     const text=handoff+' · '+clockTime(team.at(ready))
-    return `<button class="handoff" data-from-task="${taskKey(prior)}" data-checked="${!!taskDone(prior,team.date)}">${icon('ArrowUpRight',14)}<span>${esc(text)}</span>${icon('Check',14)}</button>`
+    return `<button class="handoff" data-from-task="${taskKey(prior)}" data-checked="${!!taskDone(prior,team.date)}">${icon('ArrowUpRight',14)}<span>${text}</span>${icon('Check',14)}</button>`
   }).join('')
 }
 function teamSettings(dishes,steps,at,date){
-  const names=team.lanes.map((_,n)=>`<label>${t('厨师','Cook')} ${n+1}
-    <input data-cook-name="${n}" maxlength="24" autocomplete="off" value="${esc(meal.cookNames[n])}" placeholder="${t('姓名','Name')}"></label>`).join('')
-  return `<details class="team-settings"><summary>${icon('SlidersHorizontal',16)}${t('姓名、分工与出菜时间','Names, assignments & finish times')}${icon('ChevronDown',15)}</summary>
+  const names=team.lanes.map((lane,n)=>{
+    const roles=meal.cookRoles[n]||[]
+    const work=lane.reduce((sum,e)=>sum+e.end-e.start,0)
+    return `<div class="cook-roles" data-cook="${n}">
+      <label>${t('厨师','Cook')} ${n+1}
+        <input data-cook-name="${n}" maxlength="24" autocomplete="off" value="${esc(meal.cookNames[n])}" placeholder="${t('姓名','Name')}"></label>
+      <div class="role-options" role="group" aria-label="${cookLabel(n)}">
+        ${Object.entries(kitchenRoles).map(([role,label])=>`<button data-role="${role}" aria-pressed="${roles.includes(role)}">${roles.includes(role)?icon('Check',14):''}${t(...label)}</button>`).join('')}
+      </div><span>${work?durationLabel(work):t('暂无任务','No tasks')}</span>
+    </div>`
+  }).join('')
+  return `<details class="team-settings"><summary>${icon('SlidersHorizontal',16)}${t('分工偏好与主厨安排','Cook roles & dish leads')}${icon('ChevronDown',15)}</summary>
+    <p>${t('每人可多选偏好的工作，留空则自动分配。备料包括腌制、上浆和兑汁。','Pick any roles each cook prefers. Leave blank for flexibility. Prep includes marinating, coating and mixing seasonings.')}</p>
     <div class="cook-names">${names}</div>
-    <p>${t('自动分工可由不同的人备菜和掌勺。选定一人后，整道菜由同一人负责。','Auto can share prep between cooks. Pick a name to assign the entire dish to one person.')}</p>
+    <p>${t('主厨负责关键烹饪步骤，其他人可协助切配、备料和装盘。勾选「独立完成」即可一人包办。','The lead handles the main cooking. Others can help with prep and plating. Choose Solo for one person to do everything.')}</p>
     ${dishes.map(r=>{
       const tasks=steps.filter(s=>s.r===r)
       if(!tasks.length)return ''
-      const finish=at(tasks.at(-1).end)
-      const cooks=[...new Set(tasks.map(s=>s.cook))].map(cookLabel).join(' / ')
+      const finish=at(Math.max(...tasks.map(s=>s.end)))
+      const lead=tasks.findLast(s=>s.main).cook
+      const assigned=meal.owners[r.id]??meal.leads[r.id]
+      const helpers=[...new Set(team.events.filter(s=>s.r===r&&s.cook!==lead).map(s=>s.cook))]
       return `<div class="dish-owner">${gearTitle(r)}<time>${clockDate(finish)!==date?dayLabel(finish)+' · ':''}${clockTime(finish)}</time>
-        <select data-owner="${r.id}" aria-label="${esc(t('负责','Assign')+' · '+editionTitle(r))}">
-          <option value="">${t('自动','Auto')} · ${cooks}</option>
-          ${team.lanes.map((_,n)=>`<option value="${n}" ${meal.owners[r.id]===n?'selected':''}>${cookLabel(n)}</option>`).join('')}
-        </select></div>`
+        <div class="lead-choice">
+          <label>${t('主厨','Lead cook')}
+            <select data-lead="${r.id}" data-current="${lead}" aria-label="${esc(t('主厨','Lead cook')+' · '+editionTitle(r))}">
+              <option value="">${t('自动','Auto')} · ${cookLabel(lead)}</option>
+              ${team.lanes.map((_,n)=>`<option value="${n}" ${assigned===n?'selected':''}>${cookLabel(n)}</option>`).join('')}
+            </select>
+          </label>
+          <label><input type="checkbox" data-solo="${r.id}" ${meal.owners[r.id]!==undefined?'checked':''}
+            aria-label="${esc(t('独立完成','Solo')+' · '+editionTitle(r))}">${t('独立完成','Solo')}</label>
+          ${helpers.length?`<small>${t('协助','Helping')} · ${helpers.map(displayName).join(' / ')}</small>`:''}
+        </div></div>`
     }).join('')}
   </details>`
 }
@@ -76,8 +104,8 @@ function teamCard(s,col,row,end){
     <button class="open-task" data-open-task="${key}" aria-haspopup="dialog">
       <span class="card-image">${renderArt(image,stepArt(r,i,image[0]))}<small>AI${guide.rows.length>1?' · '+guide.rows.length:''}</small></span>
       <span class="card-heading">${esc(team.repeated.has(dish)?editionTitle(r):dish)}${icon('ChevronRight',16)}</span>
-      <span class="card-step">${heading}${s.station?' · '+t('炉头 ','Burner ')+s.station:''}</span>
-      <span class="card-guide">${phase==='setup'?esc(gearNames(s.resources)):esc(t(image[2],image[3]))}</span>
+      <span class="card-step">${heading}${phase==='setup'||phase==='serve'?'':' · '+t(...kitchenRoles[s.role])}${s.station?' · '+t('炉头 ','Burner ')+s.station:''}</span>
+      <span class="card-guide">${phase==='setup'?esc(gearNames(s.resources)):phase==='serve'?t('备好盛器，接菜上桌','Have a serving dish ready'):esc(t(image[2],image[3]))}</span>
     </button>
     ${phase==='start'&&s.wait?`<div class="card-wait">${icon('Clock3',14)}${s.finish?t('回来处理 ','Return '):t('等到 ','Wait until ')}${waitTime}</div>`:''}
     ${handoffLinks(s)}
@@ -97,7 +125,7 @@ function teamBoard(){
       const work=lane.reduce((a,s)=>a+s.end-s.start,0)
       const done=lane.filter(s=>taskDone(s,team.date)).length
       return `<button class="cook-column" data-cook="${n}" data-lane="${n}" style="grid-column:${n+2}" ${done===lane.length?'disabled':''}>
-        <strong>${cookLabel(n)}</strong><span><b>${done}/${lane.length}</b>${work?' · '+durationLabel(work):''}</span><small>${laneStatus(lane)}</small></button>`
+        <strong data-display-name="${n}">${cookLabel(n)}</strong><span><b>${done}/${lane.length}</b>${work?' · '+durationLabel(work):''}</span><small>${laneStatus(lane)}</small></button>`
     }).join('')}
     ${events.map(s=>{
       const line=row.get(s.start)
@@ -117,13 +145,15 @@ function personalList(){
   let day=''
   return lanes[cookFilter].map(s=>{
     const d=at(s.start)
-    const header=clockDate(d)===day?'':`<h3 class="date-rule">${dayLabel(d)} · ${cookLabel(cookFilter)}</h3>`
+    const header=clockDate(d)===day?'':`<h3 class="date-rule">${dayLabel(d)} · ${displayName(cookFilter)}</h3>`
     day=clockDate(d)
     return header+timeRow(s,at,number(s.r),date)
   }).join('')||`<p class="muted">${t('没有分配给这位厨师的任务。','No tasks assigned to this cook.')}</p>`
 }
 function teamTimeline(plan,dishes,at,date,notices){
-  const {events,steps,start}=plan
+  const {events,steps,start,savedMinutes}=plan
+  const cutting=events.filter(s=>s.role==='knife')
+  const extraBoard=cutting.some((s,i)=>i&&s.start<cutting[i-1].end)
   const lanes=Array.from({length:meal.cooks},(_,n)=>events.filter(s=>s.cook===n))
   const complete=events.filter(s=>taskDone(s,date)).length
   const first=at(start)
@@ -135,14 +165,16 @@ function teamTimeline(plan,dishes,at,date,notices){
     <div class="team-summary">
       <div><div class="kicker"><i></i>${t('预计开始','Start cooking')}</div>
         <div class="start-time">${clockDate(first)===date?'':dayLabel(first)+' · '}${clockTime(first)} ${icon('ArrowRight',22)} ${meal.serve}</div>
+        ${savedMinutes?`<div class="time-saved">${t('预计比一人做节省 '+durationLabel(savedMinutes),'Est. '+durationLabel(savedMinutes)+' saved vs. one cook')}</div>`:''}
       </div>
       <div class="team-stats"><div class="row"><span>${durationLabel(-start)} · ${t(meal.cooks+' 人协作',meal.cooks+' cooks')}</span><span id="tasks-done" aria-live="polite">${complete} / ${events.length}</span></div>
         <progress id="task-progress" value="${complete}" max="${events.length}"></progress></div>
       <button class="next-task primary" ${nextTeamTask()?'':'disabled'}>${t('下一项待办','Next unchecked task')}${icon('ArrowRight',16)}</button>
     </div>
     ${teamSettings(dishes,steps,at,date)}${notices}
+    ${extraBoard?`<p class="board-note">${t('有同时切配的任务，请每人备一套刀和砧板。','For simultaneous cutting, each cook needs a separate knife and board.')}</p>`:''}
     <div class="team-nav"><h2>${t('烹饪时间表','Cooking timeline')}</h2>
-      <div class="cook-filter">${['all',...lanes.keys()].map(n=>`<button data-filter-cook="${n}" aria-pressed="${cookFilter===n}">${n==='all'?t('全部','Everyone'):cookLabel(n)}</button>`).join('')}</div>
+      <div class="cook-filter">${['all',...lanes.keys()].map(n=>`<button data-filter-cook="${n}" aria-pressed="${cookFilter===n}">${n==='all'?t('全部','Everyone'):displayName(n)}</button>`).join('')}</div>
     </div>
     <p class="board-note">${cookFilter==='all'?t('点任务看做法，点列头跳到待办。空档已压缩。','Tap a task for directions or a column heading for the next action. Gaps are compressed.') :t('点交接提示查看前一项任务。','Select a handoff to see the preceding task.')}${cookFilter==='all'&&lanes.length>2?` <span class="pan-hint">${t('左右滑动查看更多人。','Swipe across for more cooks.')}</span>`:''}</p>
     ${cookFilter==='all'?teamBoard():personalList()}
@@ -192,21 +224,52 @@ function openTask(key){
   dlg.showModal()
   dlg.scrollTop=0
 }
-document.addEventListener('change',e=>{
-  const el=e.target,{cookName:n,owner}=el.dataset
-  if(n===undefined&&!owner)return
-  if(owner){
-    if(el.value==='')delete meal.owners[owner]
-    else meal.owners[owner]=Number(el.value)
-  }else meal.cookNames[n]=el.value.trim()
+function updateRoles(selector){
   updateMeal()
   $('.team-settings').open=true
-  if(owner)$(`[data-owner="${owner}"]`).focus({preventScroll:true})
+  $(selector).focus({preventScroll:true})
+}
+document.addEventListener('change',e=>{
+  const el=e.target,{cookName:n,lead,solo}=el.dataset
+  if(n!==undefined){
+    meal.cookNames[n]=el.value.trim()
+    // Keep the form mounted so the first tap after typing reaches its button.
+    persistMeal()
+    for(const label of document.querySelectorAll(`[data-display-name="${n}"]`))label.textContent=cookName(n)
+    for(const select of document.querySelectorAll('[data-lead]')){
+      select.options[+n+1].textContent=cookName(n)
+      select.options[0].textContent=t('自动','Auto')+' · '+cookName(+select.dataset.current)
+    }
+    el.closest('.cook-roles').querySelector('.role-options').setAttribute('aria-label',cookName(n))
+    return
+  }
+  if(lead){
+    if(el.value===''){
+      delete meal.leads[lead]
+      delete meal.owners[lead]
+    }else if(meal.owners[lead]!==undefined)meal.owners[lead]=Number(el.value)
+    else meal.leads[lead]=Number(el.value)
+    updateRoles(`[data-lead="${lead}"]`)
+  }
+  if(solo){
+    const current=Number($(`[data-lead="${solo}"]`).dataset.current)
+    if(el.checked){meal.owners[solo]=current;delete meal.leads[solo]}
+    else{meal.leads[solo]=current;delete meal.owners[solo]}
+    updateRoles(`[data-solo="${solo}"]`)
+  }
 })
 document.addEventListener('click',e=>{
   const button=e.target.closest('button')
   if(!button)return
   const d=button.dataset
+  if(d.role){
+    const n=button.closest('.cook-roles').dataset.cook
+    const roles=new Set(meal.cookRoles[n])
+    if(roles.has(d.role))roles.delete(d.role)
+    else roles.add(d.role)
+    meal.cookRoles[n]=[...roles]
+    updateRoles(`.cook-roles[data-cook="${n}"] [data-role="${d.role}"]`)
+  }
   if(d.filterCook!==undefined){
     const y=$('.team-nav').getBoundingClientRect().top
     cookFilter=d.filterCook==='all'?'all':Number(d.filterCook)

@@ -1,5 +1,5 @@
 const meal = {ids:[], adults:2, kids:0, servings:{}, yield:{}, edits:{}, checks:{},
-  serve:'19:00', burners:2, cooks:1, cookNames:[], owners:{}, extra:{}, done:{}}
+  serve:'19:00', burners:2, cooks:1, cookNames:[], cookRoles:[], leads:{}, owners:{}, extra:{}, done:{}}
 
 function mealInit() {
   const {edition=0,...saved} = load('meal',{})
