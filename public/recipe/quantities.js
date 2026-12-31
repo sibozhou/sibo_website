@@ -21,6 +21,7 @@ function ingredientKey(z) {
 
 // Count equivalent measures once. Preserve quantities for distinct preparations separately.
 const quantitySums = new Map(Object.entries({
+  '带皮2330克，取汁1300克':'2330克', // whole fruit only, juice is the yield
   '3个，2个分离蛋黄蛋清':'3个', '100克（约3个）':'100克', '腌料半个，另1个榨汁':'1.5个',
   '汁中50克，蒸蛋温水150克（见步骤）':'200克', '鱼香汁14小勺，可用水':'14小勺',
   '一两五':'75克', '一两半至二两':'75–100克', '两瓶盖':'2瓶盖', '两斤':'2斤',

@@ -1,5 +1,13 @@
 // Bilibili and YouTube are separate edits. Each shot has seconds, two labels and an optional matching diagram key.
 const biliMoments={
+  BV1huiXB9EkV:{4:[[497,'第二次煨，加入冬笋和香菇','Bamboo shoots and shiitakes in the second braise']]},
+  BV1LJ4m1s78U:{5:[[357,'面团放上托板','Dough on the board'],[368,'往沸水里削面','Shaving noodles into the pot']]},
+  BV17nbbzYEWs:[
+    [[591,'带皮鱼肉改刀','Cutting the fillet']],
+    [[629,'调酱汁','Mixing the sauce']],
+    [[738,'烤前刷汁','Brushing on the sauce']],
+    [[743,'鳗鱼烤制时间','Baking time for eel']]
+  ],
   BV1nU4y1e7ka:[
     [[28,'土豆滚刀块','Roll-cut potato pieces'],[56,'小火炸土豆','Frying the potatoes gently','fry']],
     [[76,'茄子滚刀块','Roll-cutting the eggplant'],[90,'青椒三角块','Cutting pepper triangles','triangle']],
@@ -49,13 +57,10 @@ const draftCues={
   'qSgmu7AdSjE':[12, 92, 176, 256],
   '2-bexVlEXxg':[10, 71, 114, 188],
   '0yU12JYTPY0':[9, 95, 121],
-  'e2592QD24pg':[17, 55, 101],
   'E0yTmVx4j8o':[8, 93, 145, 223],
-  'lVq8-9W7WhU':[15, 96, 113],
   'OtebqOG_BYk':[19, 28, 64, 147],
   '478_IKg9ISc':[24, 96, 181, 286],
   'p7CExuQQWiA':[16, 56, 114, 150],
-  'GO-30usPuQU':[106, 265, 342],
   '4aCrwDtTlfo':[22, 81, 255, 388],
 }
 
@@ -66,9 +71,10 @@ new ResizeObserver(([entry])=>{
   viewer.style.setProperty('--film-scale',Math.min(1,entry.contentRect.width/640))
 }).observe(viewer)
 function youtubeCue(r,i,shot=0){
-  return r.s[i][2]??youtubeMoments[r.y]?.[i]?.[shot]??draftCues[r.y]?.[i]
+  return r.s[i][2]??r.anchors?.[i]??youtubeMoments[r.y]?.[i]?.[shot]??draftCues[r.y]?.[i]
 }
 function youtubeLink(r,i,shot=0){
+  if(!r.y)return ''
   const yt=youtubeCue(r,i,shot)
   const label=yt===undefined?t('整期','Full episode'):(draftCues[r.y]?t('字幕草稿 ','Draft cue '):'')+timestamp(yt)
   return external(youtube(r.y,yt),'YouTube · '+label)
@@ -84,13 +90,13 @@ function stepShots(bvid,i){
   })
 }
 function filmButton(r,i,key){
-  if(!r.y)return ''
+  if(!r.y&&(!r.b||r.bTitle))return ''
   const sec=r.s[i][2]
   const shots=stepShots(r.b?.[0],i)
   const n=key&&shots?Math.max(0,shots.findIndex(s=>s[3]===key)):0
   const time=shots?.[n][0]??(canEmbedYT?youtubeCue(r,i):undefined)
   const caption=sec!==undefined?timestamp(sec):time!==undefined?
-    (shots?'Bilibili':t('字幕草稿','Draft cue'))+' · '+timestamp(time):t('站内看整期','Play full episode here')
+    (shots?'Bilibili':draftCues[r.y]?t('字幕草稿','Draft cue'):'YouTube')+' · '+timestamp(time):t('站内看整期','Play full episode here')
   const watch=`<button class="watch" data-film="${i}" ${n?'data-shot="'+n+'"':''} aria-haspopup="dialog">${icon('SquarePlay',17)}${caption}</button>`
   if(sec!==undefined)return canEmbedYT?watch:youtubeLink(r,i)
   return `<div class="film-links">${youtubeLink(r,i,n)}${canEmbedYT||r.b&&!r.bTitle?watch:''}</div>`

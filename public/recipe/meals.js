@@ -3,18 +3,20 @@ const meal = {ids:[], adults:2, shared:false, servings:{}, yield:{}, edits:{}, c
 function mealInit() {
   const {edition,...saved} = load('meal',{})
   // Earlier lists stored custom amounts by ingredient position.
-  if (!edition && saved.edits) {
-    for (const [id,edits] of Object.entries(saved.edits)) {
-      const map = byId.get(id)?.previousItems
-      if (map) saved.edits[id] = Object.fromEntries(Object.entries(edits)
-        .filter(([i])=>map[i]>=0).map(([i,value])=>[map[i],value]))
+  if (edition!==3 && saved.edits) {
+    for (const id of Object.keys(saved.edits)) {
+      const r=byId.get(id)
+      for(const map of [!edition&&r?.previousItems,r?.v2Items]){
+        if (map) saved.edits[id] = Object.fromEntries(Object.entries(saved.edits[id])
+          .filter(([i])=>map[i]>=0).map(([i,value])=>[map[i],value]))
+      }
     }
   }
   Object.assign(meal,saved)
   meal.ids = [...new Set(meal.ids)].filter(id=>byId.has(id))
 }
 function persistMeal() {
-  save('meal',{...meal,edition:2})
+  save('meal',{...meal,edition:3})
 }
 
 function portionCount(r) {

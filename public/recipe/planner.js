@@ -22,6 +22,7 @@ function portionPanel(r){
     <details><summary>${portionLine(r)}</summary>
       <div class="row"><span>${t('原方人数','Original yield')}</span>${adultCounter('base-'+r.id,yieldOf(r),t('原方人数','Original yield'))}</div>
       <p>${t('原方人数为备餐估算，可按实际出品修改。常用成人主菜参考量为每人去骨肉约150–200克，带骨肉约250–300克。','Yields are estimates. For a main dish, a typical planning portion is about 150–200 g of boneless meat or 250–300 g bone-in per adult. Adjust the yield to fit your batch.')}</p>
+      ${r.id==='BV1T5411W74R'?t('本期原方出12小碗，默认每位成人一碗。西瓜按带皮重量采购。','The episode yields 12 small bowls. Allow one per adult by default. Buy the watermelon by weight with the rind.'):''}
       ${r.id==='qXuAO6Jes_0'?t('本锅按每碗50克生猪肉、50克酱估算，面条按鲜面。','This batch assumes 50 g raw pork and 50 g pastes per bowl. The noodle estimate is for fresh noodles.'):''}
       <button data-revert-count="${r.id}">${t('恢复默认份量','Reset portions')}</button>
     </details>
@@ -83,7 +84,7 @@ function renderPlan(){
       <div class="row"><h2>${t('合并采购单','Shopping list')}</h2><span class="counter">${bought} / ${rows.length}</span></div>
       ${rows.length?`<progress value="${bought}" max="${rows.length}"></progress>
         <p class="muted">${t('展开食材可按菜品查看和修改用量。单位不能换算时分列。“需核对”表示有用量未计入合计。','Expand an ingredient to see or edit each dish’s share. Incompatible units are listed separately. “Check amounts” flags quantities excluded from the total.')}</p>
-        ${meal.ids.some(id=>['tips','captions'].includes(byId.get(id).level))?`<p class="notice scaled-note">${t('菜单包含字幕或技巧摘记，食材可能不全，请对照原片。','This meal includes captions or partial notes. Check the original episode for missing ingredients.')}</p>`:''}
+        ${meal.ids.some(id=>byId.get(id).rating.score===null)?`<p class="notice scaled-note">${t('菜单中有资料不全的版本，请对照原片补全食材。','Your meal includes incomplete versions. Check their episodes for missing ingredients.')}</p>`:''}
         ${rows.map(shoppingRow).join('')}
         ${bought?action('unshop',icon('RotateCcw',14)+t('清空勾选','Clear checks'),'reset'):''}`:
         `<div class="empty">${icon('ClipboardList',40)}<h3>${t('还没选菜','No dishes yet')}</h3><p>${t('点击菜品旁的加号，合并所需食材。','Use the plus on any recipe with ingredients to build one list.')}</p><a class="primary" href="#recipes">${t('浏览食谱','Browse recipes')}${icon('ArrowRight')}</a></div>`}

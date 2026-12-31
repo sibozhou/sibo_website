@@ -188,9 +188,10 @@ const VERSIONS = [
     ["8ZyKS0jioPY","笋鸡复炸，干辣椒拌白酒","Twice-fried chicken with baijiu and chiles",486],
     ["HzqrmwiYsFI","油爆鸡块，炸出金黄酥壳","Flash-fried for a golden crisp crust"]
   ]},
-  {name:["全家福","Happy Family"], aliases:"quanjiafu", editions:[
+  {name:["全家福","Happy Family"], aliases:"quanjiafu 什锦砂锅", editions:[
     ["CAfk3T43MoA","国宴版鲍鱼、鱼肚配鸽蛋","Banquet abalone, fish maw and pigeon eggs",793],
-    ["vU7hmK1eQQg","白肉猪肚什锦砂锅","Mixed clay pot with pork and pig stomach",346]
+    ["vU7hmK1eQQg","白肉猪肚什锦砂锅","Mixed clay pot with pork and pig stomach",346],
+    ["wb-JDN3I62r4","什锦砂锅，微博介绍配料与摆放","Mixed clay pot ingredients and presentation on Weibo"]
   ]},
   {name:["乌鱼蛋汤","Cuttlefish Roe Soup"], aliases:"烏魚蛋湯 wuyudantang", editions:[
     ["8jxlot6aE0k","清鸡汤用酸黄瓜汁调酸","Chicken broth soured with pickle brine",347],
@@ -506,13 +507,13 @@ const VERSIONS = [
   {name:["茄汆面","Eggplant Noodles"], aliases:"茄汆麵 qiecuanmian 茄子汆儿面 茄子拌面 茄子面", editions:[
     ["QP7np4FjlT4","土豆肉丁浇手擀面","Hand-rolled noodles with potato and pork",630],
     ["vWiHxErHKyk","黄豆烧茄子，现泼花椒油","Soybeans and sizzling Sichuan pepper oil",392],
-    ["wfnlqd1neAI","老北京茄子汆儿面配西瓜露","Beijing eggplant noodles and watermelon drink",327]
+    ["wfnlqd1neAI","老北京茄子汆儿面配西瓜露","Beijing eggplant noodles and watermelon dessert",327]
   ]},
-  {name:["西瓜露","Watermelon Drink"], aliases:"xigualu", editions:[
-    ["wfnlqd1neAI","老北京茄子汆儿面配西瓜露","Beijing eggplant noodles and watermelon drink",327],
-    ["BV1T5411W74R","西瓜露配方简版","Watermelon drink recipe at a glance"],
-    ["BV1Gi4y1x7Wd","老饭骨西瓜露配方详解","Lao Fan Gu’s watermelon recipe in detail"],
-    ["BV1Di4y1s7Cq","夏日消暑甜饮做法","Sweet watermelon cooler for summer"]
+  {name:["西瓜露","Watermelon Dessert"], aliases:"xigualu", editions:[
+    ["wfnlqd1neAI","老北京茄子汆儿面配西瓜露","Beijing eggplant noodles and watermelon dessert",327],
+    ["BV1T5411W74R","琼脂凝冻，砂板糖汁，原方12小碗","Agar jelly with slab sugar syrup, 12 small bowls"],
+    ["BV1Gi4y1x7Wd","配方发布说明，仅展示成品点缀","Recipe announcement and garnish only"],
+    ["BV1Di4y1s7Cq","夏日版，示范过滤和搅拌","Summer edition, straining and mixing"]
   ]},
   {name:["醋溜白菜","Vinegar Stir-Fried Cabbage"], aliases:"culiubaicai 醋熘白菜", editions:[
     ["dQqQBkt6DGQ","瓦片刀切帮，猪油旺火快炒","Curved slices flash-fried in lard",485],
@@ -573,7 +574,7 @@ const VERSIONS = [
   ]},
   {name:["酱油汆面","Soy Sauce Noodles"], aliases:"醬油汆麵 jiangyoucuanmian 酱油汆儿面", editions:[
     ["oDoQrjTkD9M","花椒油麻酱配香椿黄瓜","Peppercorn oil, sesame, toon and cucumber",285],
-    ["wb-J387b9wAI","老饭骨微博酱油汆儿面","Lao Fan Gu’s soy noodles on Weibo"]
+    ["wb-J387b9wAI","搭配老北京麻酱，微博单篇","Beijing sesame paste, Weibo post"]
   ]},
   {name:["盆菜","Poon Choi"], aliases:"pencai", editions:[
     ["gMuI7xEB2EA","干鲍熬汁，各料先煨入味","Ingredients simmered in dried abalone sauce",475],

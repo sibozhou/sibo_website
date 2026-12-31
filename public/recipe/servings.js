@@ -25,6 +25,7 @@ const servingGuides = {
 // Batch anchors from whole-recipe weights. Allow ~100 g flour or dry rice, 150–200 g
 // boneless meat or 250–300 g bone-in per adult. Rich pastries and sauces yield more portions.
 const servingBatches = {
+  BV1T5411W74R:12, // 西瓜露, 12 small bowls
   x64DnBAef0Y:3, // Three portions of honey sauce in the episode
   '糙米饭、蒸鲈鱼与蛤蜊豆腐汤':1,
   水炒鲜贝鸡蛋:3,炙子烤肉:3,松茸狮子头:3,扬州炒饭:3,宫保牛肋:3,香辣金钱蛋:3,叉烧肉:3,香辣排骨:3,麻香鸡排:3,苦瓜摊鸡蛋:3,汆水蛋:3,
