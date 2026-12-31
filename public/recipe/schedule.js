@@ -1,14 +1,16 @@
 // Offsets are whole minutes relative to serving. Each cook and equipment slot is [start, end).
 const referenceOnly=r=>/醉蟹|酱蟹|辣酱螃蟹|生腌|杀生鱼|生鱼片|刺身/.test(r.z)
 const heatTools=new Set([...burnerTools,'oven','rice','fryer','griddle','grill'])
-function dinnerPlan(recipes,burners,extra={},folded=false){
+const setupMinutes=4
+function dinnerPlan(recipes,burners,extra={},folded=false,portions=()=>2){
   const steps=[],events=[],excluded=[],busy=new Map(),jobs=[]
   for(const r of recipes){
     if(r.gap||!r.s.length||referenceOnly(r)){excluded.push(r);continue}
+    const count=portions(r)
     const tasks=cookwareFor(r).flatMap(({tools,burner},i)=>{
       // Two alternative shaping methods in this episode.
       if(r.id==='T7qONDNQ7WQ'&&i===(folded?3:4))return []
-      const time=stepTiming(r,i)
+      const time=stepTiming(r,i,count)
       const added=extra[r.id]?.[i]||0
       return [{r,i,tools,burner,resources:tools.filter(k=>heatTools.has(k)),...time,minutes:time.minutes+added,added}]
     })
@@ -37,8 +39,8 @@ function dinnerPlan(recipes,burners,extra={},folded=false){
       slots.push(['cook',start,end])
     }
     const first=tasks.find(s=>s.resources.length)
-    if(first){
-      length=2
+    if(first&&!first.heatAfterWait){
+      length=setupMinutes
       action(first,'setup',0,length)
       for(const key of first.resources)slots.push([key,0,length])
     }
@@ -46,9 +48,20 @@ function dinnerPlan(recipes,burners,extra={},folded=false){
       s.start=length
       length+=s.minutes
       s.end=length
-      for(const k of s.resources)slots.push([k,s.start,s.end])
-      if(s.burner)slots.push(['burner',s.start,s.end])
-      action(s,'start',s.start,s.end-s.wait-s.finish)
+      const resume=s.end-s.finish
+      const heatStart=s.heatAfterWait?resume:s.start
+      for(const k of s.resources)slots.push([k,heatStart,s.end])
+      if(s.burner)slots.push(['burner',heatStart,s.end])
+      const begin=s.heatAfterWait?{...s,burner:false,tools:s.tools.filter(k=>!heatTools.has(k))}:s
+      action(begin,'start',s.start,resume-s.wait)
+      // Put setup just before heating, even if the soak started yesterday.
+      const setupAt=s===first&&s.heatAfterWait?resume-setupMinutes:resume
+      if(setupAt<resume){
+        action(s,'setup',setupAt,resume)
+        for(const key of s.resources)slots.push([key,setupAt,resume])
+      }
+      // Leave a minute to switch tasks at each edge of a usable wait.
+      if(s.wait)slots.push(['cook',resume-s.wait,resume-s.wait+1],['cook',setupAt-1,setupAt])
       if(s.finish)action(s,'return',s.end-s.finish,s.end)
     }
     let start=-Infinity,station=0

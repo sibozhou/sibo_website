@@ -1,6 +1,7 @@
 // The same recipe step can appear before and after a wait. Numbers index only
 // this step's photos. Named techniques cover actions without their own photo.
 const timedImages={
+  'VReHIHL4rj4/1':{start:[0],return:[1]},
   '-ZGra58CNM0/2':{start:[0,1],return:[2]},
   'vPgUWvmjCRM/0':{start:[0],return:[1]},
   'SP4ikIjmJM4/3':{start:[0],return:[1]},
@@ -35,6 +36,15 @@ const timedImages={
   'FKgw_M7ayQ4/1':{advance:[0],start:[1]},
   // If a sentence runs across the wait, 'after' locates the first words
   // of the return action in each translation, without rewriting the method.
+  'nntdfAg1if8/4':{after:['用老抽调色','tint with dark soy']},
+  'ebXweSJ3ZTo/6':{after:['放进汤里','add to the soup']},
+  'QLU_5El4uXw/7':{after:['用刀片刻','make 3 cuts']},
+  'CLIHY65SVqM/0':{after:['用刀碾碎','crush with the flat']},
+  '1HWv9EfTYP4/1':{after:['过箩','sieve.']},
+  'qDKmbwiCmNE/4':{after:['点香油','Drizzle sesame oil']},
+  'nqHMWAbLldU/4':{after:['入冰水','Chill in ice water']},
+  'GNM98pBx_m0/4':{after:['小烤箱','Fully preheat']},
+  'jRSjhCewH3Y/0':{after:['洗净吸干','rinse and pat dry']},
   'KR4ikcdPuKM/4':{start:[0],return:[1]},
   'pvD_WPQg6uk/4':{start:[0],return:[1]},
   'VpJEKL757EE/4':{after:['次日冷透','Next day,'],start:[0],return:[1]},
@@ -190,7 +200,6 @@ const timedImages={
   'Pn0PyUe5tx8/5':{start:[0],return:[1]},
   'S8tkhKd3TeI/4':{start:[0],return:[1]},
   'ktLH_svorsM/4':{start:[0],return:[1]},
-  'nby6F_VzTWo/5':{start:[0],return:[1]},
   'xXVPqDovdcc/4':{start:[0],return:[1]},
   '1fPsrbj94b8/0':{advance:[0],start:[1]},
   'TRKEByNJsbE/1':{start:[0,1]},

@@ -60,7 +60,7 @@ function splitWait([zh,en],after){
   if(after){
     const a=zh.indexOf(after[0]),b=en.indexOf(after[1])
     if(a>0&&b>0)return [
-      [zh.slice(0,a).replace(/[，。]?$/,'。'),en.slice(0,b).replace(/[.,]? (?:and |then )?$/,'.')],
+      [zh.slice(0,a).replace(/(分钟|小时)后$/,'$1').replace(/[，。]?$/,'。'),en.slice(0,b).replace(/[.,]? (?:and |then )?$/,'.')],
       [zh.slice(a),en[b].toUpperCase()+en.slice(b+1)]
     ]
   }
@@ -82,13 +82,13 @@ function taskGuide(r,i,phase){
     return {r,i,rows,phase,text:setupText}
   }
   const timing=timedImages[r.id+'/'+i]
-  const overview=phase==='return'&&!timing?.return
+  const overview=!timing?.return&&(phase==='return'||phase==='start'&&!!timing?.after)
   const choice=overview?timing?.start:timing?.[phase]
   const items=findVisuals(r,i)
   let rows=items
   if(choice)rows=choice.map(k=>typeof k==='number'?items[k]:techniqueByKey.get(k))
-  else if(phase==='advance'&&/泡|浸/.test(r.s[i][0]))rows=[techniqueByKey.get('soak')]
-  const parts=phase!=='advance'&&timing?.return&&splitWait(r.s[i],timing.after)
+  else if(phase==='advance'&&!recipePhotos(r,i)&&/泡(?!打粉)|浸/.test(r.s[i][0]))rows=[techniqueByKey.get('soak')]
+  const parts=phase!=='advance'&&(timing?.return||timing?.after)&&splitWait(r.s[i],timing.after)
   return {r,i,rows,phase,text:parts?parts[phase==='start'?0:1]:r.s[i],split:!!parts,overview}
 }
 function taskImages({r,i,phase,rows,overview}){
@@ -127,8 +127,9 @@ function timeRow(s,at,number,date){
     </div>
   </div>`
 }
+const prepPortions=r=>baseServings(r)*portionFactor(r)
 function timeline(dishes){
-  const plan=dinnerPlan(dishes,meal.burners,meal.extra,meal.folded)
+  const plan=dinnerPlan(dishes,meal.burners,meal.extra,meal.folded,prepPortions)
   const {start,steps,events}=plan
   const now=new Date(),date=meal.dinnerDate||clockDate(now)
   const serve=new Date(date+'T'+meal.serve)
@@ -143,7 +144,7 @@ function timeline(dishes){
   return controls+`<div class="meal-layout dinner">
     <aside><div class="kicker"><i></i>${t('预计开始','Start cooking')}</div>
       <div class="start-time">${day(at(start))}${clockTime(at(start))}</div>
-      <div class="duration">${durationLabel(-start)} · ${t('一人操作','One cook')} · ${t('预计','Estimate')}</div>
+      <div class="duration">${durationLabel(-start)} · ${t('家庭厨房 · 一人操作','One home cook')} · ${t('预计','Estimate')}</div>
       ${plan.excluded.length||steps.some(s=>s.advance)?`<button data-jump=".run-sheet" class="late">${t('先查看提前准备或未排程的菜品','Review advance prep or unscheduled dishes')} ↓</button>`:''}
       <button class="next-task primary" ${complete===events.length?'disabled':''}>${t('下一项待办','Next unchecked task')}${icon('ArrowRight',16)}</button>
       ${at(start)<now-60000?`<p class="late">${t('计划开始时间已过。点“改为现在开始”可推算新的上菜时间。','The planned start has passed. Use Start now to shift dinner to the next available time.')}</p>`:''}
@@ -153,8 +154,8 @@ function timeline(dishes){
         return last?`<div class="ready"><b>${dishNo(r)}</b>${gearTitle(r)}<time>${day(at(last.end))}${clockTime(at(last.end))}</time></div>`:''
       }).join('')}
       <details class="method"><summary>${t('如何排程','How timing works')}</summary>
-        <p>${t('用每道菜的本版步骤倒排。每种主要锅具按一件、每步按顺序用一个炉头估算。每道热菜留两分钟备锅。小工具和保温设备另备。','The plan counts backward from serving. It assumes one of each main vessel, one burner per stove step and two minutes for setup per heated sequence. Have extra utensils and holding equipment ready.')}</p>
-        <p>${t('按明示时间和操作估算，只在部分等待期间穿插别的工作。遇到多种做法请核对排程所列锅具。用量变化不直接改变火候和时间。调整时间会重排整个菜单。','Time blocks include estimated work and stated durations. Other tasks can fit into selected waits. For alternatives, check which vessel is listed. Servings do not multiply cooking times. Adding time reschedules the meal.')}</p>
+        <p>${t('按一人在家做饭的速度倒排，计入取料、称量和刀工。每种主要锅具按一件计算，每次备锅留 '+setupMinutes+' 分钟。','The plan works back from serving time for one home cook. It includes gathering, measuring and cutting, with one of each main pan and '+setupMinutes+' minutes per cookware setup.')}</p>
+        <p>${t('切配、擀皮和包馅按份量调整。原方的火候和计时保持不变。等待时穿插其他任务，前后各留 1 分钟。','Cutting, rolling and filling adjust to portions. Recipe heat and timers stay the same. Other tasks can fit into waits with a minute to switch at either end.')}</p>
       </details>
     </aside>
     <section class="run-sheet">${notices}

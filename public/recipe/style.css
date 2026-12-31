@@ -180,6 +180,8 @@ ol li:first-child{padding-top:7px}
 .cook-head button{padding:7px;flex-shrink:0}
 #cook progress{margin-top:0}
 #cook .controls{position:sticky;bottom:0;padding:14px 0;margin-top:12px;background:var(--paper);border-top:1px solid var(--line)}
+.step-allowance{display:flex;align-items:center;gap:6px;margin-top:8px;color:var(--muted);font-size:13px;line-height:1.45;font-variant-numeric:tabular-nums}
+.step-allowance svg{flex-shrink:0}
 .time{display:inline-flex;min-height:34px;border:1px solid #d5b6a4;color:var(--red);padding:5px 11px;margin:13px 8px 0 0;font-variant-numeric:tabular-nums}
 .time:hover{background:#fff}
 #related h2{margin:45px 0 22px}

@@ -109,8 +109,11 @@ function renderPlan(){
 
 function updateMeal(){
   persistMeal()
-  if(selected)ingredients()
-  else if(page==='meal'){
+  if(selected){
+    ingredients()
+    for(const label of document.querySelectorAll('.directions [data-allowance]'))
+      label.querySelector('span').textContent=stepAllowance(selected,Number(label.dataset.allowance))
+  }else if(page==='meal'){
     const expanded=new Set([...document.querySelectorAll('[data-item][open]')].map(el=>el.dataset.item))
     renderPlan()
     for(const el of document.querySelectorAll('[data-item]'))el.open=expanded.has(el.dataset.item)

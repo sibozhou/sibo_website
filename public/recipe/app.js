@@ -332,7 +332,7 @@ function timestamp(s) {
 function times(zh){
   const found=new Set()
   const digits={半:0.5,一:1,两:2,二:2,三:3,四:4,五:5,六:6,七:7,八:8,九:9}
-  const normalized=zh.replace(/几十(?=分钟|秒)/g,'几')
+  const normalized=zh.replace(/，合计[1一]小时/g,'').replace(/一刻钟/g,'15分钟').replace(/几十(?=分钟|秒)/g,'几')
     .replace(/([一二三四五六七八九]?)十([一二三四五六七八九]?)(?=分钟|秒)/g,(_,a,b)=>(digits[a]||1)*10+(digits[b]||0))
     .replace(/([一两二三四五六七八九])(?=个?半?(?:小时|[-到至])|分[半钟]|秒)/g,a=>digits[a])
     .replace(/(\d+)个半(?=[-到至])/g,(_,n)=>Number(n)+0.5)
@@ -351,9 +351,19 @@ function times(zh){
 function stepTimer(s){
   return (selected.gap?[]:times(s[0])).map(n=>`<button class="time" data-time="${n}" aria-label="${t('计时','Start timer')} ${timestamp(n)}">${icon('Timer',16)} ${timestamp(n)}</button>`).join('')
 }
+function stepAllowance(r,i){
+  const {minutes,wait,advance}=stepTiming(r,i,prepPortions(r))
+  const total=durationLabel(minutes+(meal.extra[r.id]?.[i]||0))
+  return [t('预留 '+total,'Allow '+total),wait?t('含等待 '+durationLabel(wait),'includes '+durationLabel(wait)+' waiting'):'',
+    advance?t('提前准备另计','plus advance prep'):''].filter(Boolean).join(' · ')
+}
+function allowanceLabel(r,i){
+  if(r.gap||referenceOnly(r))return ''
+  return `<small class="step-allowance" data-allowance="${i}">${icon('Clock3',14)}<span>${stepAllowance(r,i)}</span></small>`
+}
 function step(r,i){
   const s=r.s[i]
-  return `<li><span class="num">${String(i+1).padStart(2,'0')}</span><div>${pair(s)}${stepTimer(s)}${filmButton(r,i)}${visuals(r,i)}</div></li>`
+  return `<li><span class="num">${String(i+1).padStart(2,'0')}</span><div>${pair(s)}${allowanceLabel(r,i)}${stepTimer(s)}${filmButton(r,i)}${visuals(r,i)}</div></li>`
 }
 function ingredients() {
   const r=selected
@@ -445,6 +455,7 @@ function cooking() {
     <details class="cook-amounts"><summary>${t('调整后用量','Adjusted ingredients')} · ${portionLine(r)}</summary>
       ${r.i.map(([z,e],i)=>{const p=ingredientPart(r,i);return `<div class="row">${pair([z,e])}<span>${amountText(scaledAmounts([p]))}<small>${amountTag(p)}</small></span></div>`}).join('')}</details>
     <div class="instruction" tabindex="-1" aria-live="polite">${pair(s)}</div>
+    ${allowanceLabel(r,current)}
     <div>${stepTimer(s)}</div>
     ${filmButton(r,current)}
     ${visuals(r,current)}

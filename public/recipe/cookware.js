@@ -59,7 +59,7 @@ function cookwareFor(r){
       else if(/烙(?!饼面)|煎(?:至|熟|到|制|出|香|黄|成|一下|两面)/.test(part))add(last==='griddle'?'griddle':'pan')
       else if(blanch)add('pot')
       else if(fry)add(['pan','clay','griddle'].includes(last)?last:'wok')
-      else if(/上汽后压|压\d+分钟/.test(part))add('pressure')
+      else if(/上汽后压|压(?:个|约)?\d+(?:[-–至到]\d+)?分钟/.test(part))add('pressure')
       else if(boil||/煮(?!好的)|煨|炖|煲|熬|焖|烧开|开锅|[大小中旺文]火|加热|锅[中内里]|下锅|起锅|勾芡|收汁/.test(part)){
         const defaultWok=/下锅|锅[中内里]|起锅|勾芡/.test(part)&&!boil
         add(last||(defaultWok?'wok':'pot'))
