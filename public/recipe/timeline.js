@@ -41,6 +41,7 @@ function planControls(dishes,start,date){
   return `<div class="plan-controls">
     <label>${t('用餐日期','Dinner date')}<input type="date" id="dinner-date" value="${date}" required></label>
     <label>${t('上菜时间','Serve at')}<input type="time" id="serve-at" value="${meal.serve}" required></label>
+    <label>${t('做饭人数','Cooks')}<select id="cooks">${[1,2,3,4,5,6].map(n=>`<option ${n===meal.cooks?'selected':''}>${n}</option>`).join('')}</select></label>
     <label>${t('炉头数','Burners')}<select id="burners">${[1,2,3,4].map(n=>`<option ${n===meal.burners?'selected':''}>${n}</option>`).join('')}</select></label>
     ${dishes.some(r=>r.id==='T7qONDNQ7WQ')?`<label>${t('葱油饼做法','Pancake style')}<select id="folded"><option value="0">${t('葱油卷饼','Scallion oil roll')}</option><option value="1" ${meal.folded?'selected':''}>${t('黄油叠饼','Butter folds')}</option></select></label>`:''}
     ${start?`<button class="line" data-start-now="${-start}">${icon('Clock3',16)}${t('改为现在开始','Start now')}</button>`:''}
@@ -52,7 +53,7 @@ function planNotes(plan,dishes){
   return `${plan.excluded.length?`<div class="gap"><strong>${t('未排入时间表','Not scheduled')}</strong>
     ${plan.excluded.map(r=>`<p><a href="#dish/${r.id}">${esc(editionTitle(r))}</a> · ${referenceOnly(r)?t('仅供技法参考，查看安全提示','Reference only. See safety guidance.'):t('做法不全，请对照原片单独安排','Incomplete method. Check the episode and time separately.')}</p>`).join('')}</div>`:''}
     ${reminders.length?`<div class="gap"><strong>${t('提前准备 · 未计入起始时间','Prepare ahead · outside the clock estimate')}</strong>
-      ${reminders.map(s=>`<details open><summary>${esc(editionTitle(s.r))} · ${t('步骤 ','Step ')}${s.i+1}</summary>${pair(s.r.s[s.i])}${taskLinks(s.r,s.i)}${taskImages(taskGuide(s.r,s.i,'advance'))}</details>`).join('')}</div>`:''}
+      ${reminders.map(s=>`<details open><summary>${meal.cooks>1?esc(cookName(s.cook))+' · ':''}${esc(editionTitle(s.r))} · ${t('步骤 ','Step ')}${s.i+1}</summary>${pair(s.r.s[s.i])}${taskLinks(s.r,s.i)}${taskImages(taskGuide(s.r,s.i,'advance'))}</details>`).join('')}</div>`:''}
     ${large.length?`<p class="notice scaled-note">${t('超过原方份量，若需分批请在对应步骤增加时间。','More than one original batch. Add time to affected steps if cooking in batches.')} ${large.map(r=>esc(t(r.z,r.e))).join(' · ')}</p>`:''}`
 }
 // Keep both languages on the same action, even when punctuation differs.
@@ -101,22 +102,29 @@ function taskLinks(r,i,phase='advance'){
   const key=recipePhotos(r,i)?.[panel]?.[4]
   return filmButton(r,i,key,false)
 }
+const taskKey=s=>s.r.id+'/'+s.i+'/'+s.phase
+const taskDone=(s,date)=>meal.doneDate===date&&meal.done[taskKey(s)]
 function timeRow(s,at,number,date){
+  const name=t(s.r.z,s.r.e)
+  const heading=taskHeading(s.phase,s.i)
+  return `<div class="time-row ${s.phase}" data-row="${taskKey(s)}">
+    <label><input type="checkbox" data-task="${taskKey(s)}" aria-label="${esc(name+' · '+heading)}" ${taskDone(s,date)?'checked':''}></label>
+    <div class="slot"><time>${clockTime(at(s.start))}</time><small>${durationLabel(s.end-s.start)}</small></div>
+    ${taskWork(s,at,number)}
+  </div>`
+}
+function taskWork(s,at,number){
   const {r,i,phase,wait}=s
   const setup=phase==='setup',begin=phase==='start'
-  const key=r.id+'/'+i+'/'+phase
-  const checked=meal.doneDate===date&&meal.done[key]
   const name=t(r.z,r.e)
   const heading=taskHeading(phase,i)
   const when=at(s.end+wait)
   const guide=taskGuide(r,i,phase)
   const step=pair(guide.text)
   const station=s.station?t('炉头 '+s.station,'Burner '+s.station):''
-  return `<div class="time-row ${phase}" data-row="${key}">
-    <label><input type="checkbox" data-task="${key}" aria-label="${esc(name+' · '+heading)}" ${checked?'checked':''}></label>
-    <div class="slot"><time>${clockTime(at(s.start))}</time><small>${durationLabel(s.end-s.start)}</small></div>
-    <div class="work">
+  return `<div class="work">
       <div class="task-head"><a href="#dish/${r.id}/${i+1}"><b>${number}</b> ${esc(name)}</a><span>${heading}</span></div>
+      ${s.handoffs?handoffLinks(s):''}
       <div class="task-body">
         <div>
           ${setup?`<p>${step}</p>`:begin?`${s.advance?`<strong>${t('完成提前准备后再做本步剩余操作。','Do only the work remaining after advance prep.')}</strong>`:''}${step}`:guide.split?step:
@@ -130,22 +138,23 @@ function timeRow(s,at,number,date){
         </div>
         ${taskImages(guide)}
       </div>
-    </div>
-  </div>`
+    </div>`
 }
 const prepPortions=r=>baseServings(r)*portionFactor(r)
 function timeline(dishes){
-  const plan=dinnerPlan(dishes,meal.burners,meal.extra,meal.folded,prepPortions)
+  const plan=dinnerPlan(dishes,meal.burners,meal.extra,meal.folded,prepPortions,meal.cooks,meal.owners)
   const {start,steps,events}=plan
   const now=new Date(),date=meal.dinnerDate||clockDate(now)
   const serve=new Date(date+'T'+meal.serve)
   const at=m=>new Date(serve.getTime()+m*60000)
   const controls=planControls(dishes,start,date)
   const notices=planNotes(plan,dishes)
+  if(!dishes.length)return controls+`<div class="empty">${icon('ChefHat',40)}<h3>${t('先选几道菜','Choose dishes to schedule')}</h3><p>${t('选好菜后，时间表会按做饭人数和炉头数分配任务。','The timeline will divide the work among your cooks and available burners.')}</p><a class="primary" href="#recipes">${t('选菜','Add dishes')}${icon('Plus')}</a></div>`
   if(!events.length)return controls+notices
+  if(meal.cooks>1)return controls+teamTimeline(plan,dishes,at,date,notices)
   const day=d=>clockDate(d)===date?'':dayLabel(d)+' · '
   const dishNo=r=>dishes.indexOf(r)+1
-  const complete=meal.doneDate===date?events.filter(s=>meal.done[s.r.id+'/'+s.i+'/'+s.phase]).length:0
+  const complete=meal.doneDate===date?events.filter(s=>taskDone(s,date)).length:0
   let prior=''
   return controls+`<div class="meal-layout dinner">
     <aside><div class="kicker"><i></i>${t('预计开始','Start cooking')}</div>
@@ -188,6 +197,11 @@ document.addEventListener('change',event=>{
     if(meal.doneDate!==date){meal.doneDate=date;meal.done={}}
     if(input.checked)meal.done[d.task]=true
     else delete meal.done[d.task]
+    if(meal.cooks>1){
+      persistMeal()
+      refreshTeam()
+      return
+    }
     const progress=$('#task-progress')
     progress.value=document.querySelectorAll('[data-task]:checked').length
     $('#tasks-done').textContent=progress.value+' / '+progress.max
@@ -200,18 +214,25 @@ document.addEventListener('change',event=>{
     if(!input.checkValidity()||!Number.isInteger(n)){input.value=input.defaultValue;return}
     meal.extra[d.id]??={}
     meal.extra[d.id][d.extra]=n
-    const row=input.closest('[data-row]')
+    const dialog=input.closest('#task-detail')
+    const row=dialog?$(`[data-row="${dialog.dataset.key}"]`):input.closest('[data-row]')
     const y=row.getBoundingClientRect().top
     updateMeal()
     const target=$(`[data-row="${row.dataset.row}"]`)
     window.scrollBy(0,target.getBoundingClientRect().top-y)
-    target.querySelector('summary').focus({preventScroll:true})
+    if(dialog)openTask(row.dataset.row)
+    else target.querySelector('.task-meta summary').focus({preventScroll:true})
     return
   }
   if(!input.closest('.plan-controls'))return
   if(!input.checkValidity()){input.value=input.defaultValue;return}
   if(input.id==='serve-at')meal.serve=input.value
   if(input.id==='dinner-date')meal.dinnerDate=input.value
+  if(input.id==='cooks'){
+    meal.cooks=Number(input.value)
+    cookFilter='all'
+    for(const id of Object.keys(meal.owners))if(meal.owners[id]>=meal.cooks)delete meal.owners[id]
+  }
   if(input.id==='burners')meal.burners=Number(input.value)
   if(input.id==='folded')meal.folded=input.value==='1'
   updateMeal()
@@ -221,6 +242,7 @@ document.addEventListener('click',event=>{
   const btn=event.target.closest('button')
   if(!btn)return
   if(btn.classList.contains('next-task')){
+    if(meal.cooks>1)return focusTask(nextTeamTask())
     const task=$('[data-task]:not(:checked)')
     task.closest('.time-row').scrollIntoView({block:'start'})
     task.focus({preventScroll:true})

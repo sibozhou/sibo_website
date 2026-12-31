@@ -2,8 +2,8 @@
 const referenceOnly=r=>/醉蟹|酱蟹|辣酱螃蟹|生腌|杀生鱼|生鱼片|刺身/.test(r.z)
 const heatTools=new Set([...burnerTools,'oven','rice','fryer','griddle','grill'])
 const setupMinutes=4
-function dinnerPlan(recipes,burners,extra={},folded=false,portions=()=>2){
-  const steps=[],events=[],excluded=[],busy=new Map(),jobs=[]
+function dinnerPlan(recipes,burners,extra={},folded=false,portions=()=>2,cooks=1,assignments={}){
+  const excluded=[],jobs=[]
   for(const r of recipes){
     if(r.gap||!r.s.length||referenceOnly(r)){excluded.push(r);continue}
     const count=portions(r)
@@ -26,13 +26,59 @@ function dinnerPlan(recipes,burners,extra={},folded=false,portions=()=>2){
     const length=hot.reduce((sum,s)=>sum+s.minutes,0)
     const immediate=/马上|立刻|趁热|趁脆|迅速|快速|翻炒/.test(r.s.slice(-2).map(s=>s[0]).join(''))
     const priority=last.wait||!last.resources.length?0:hot.some(s=>s.wait)?1:immediate?3:2
-    jobs.push({hot,prep,priority,length,deadline:0})
+    jobs.push({hot,prep,priority,length})
   }
 
+  jobs.sort((a,b)=>b.priority-a.priority||a.length-b.length)
+  let plan=scheduleKitchenBlocks(jobs,burners,cooks,assignments)
+  if(cooks>1&&jobs.length>1){
+    // Avoid passing a dish between cooks if one person can finish it just as soon.
+    const owners=Object.fromEntries(plan.steps.map(s=>[s.r.id,s.cook]))
+    if(plan.steps.some(s=>owners[s.r.id]!==s.cook)){
+      const grouped=scheduleKitchenBlocks(jobs,burners,cooks,owners)
+      if(grouped.start>=plan.start)plan=grouped
+    }
+    // Try one alternative: balance whole dishes, longest first. Include the
+    // hot sequence and active prep so shorter dishes can share another cook.
+    if(jobs.length>cooks){
+      const load=Array(cooks).fill(0),balanced={...assignments},pending=[]
+      for(const {hot,prep,length} of jobs){
+        const id=hot[0].r.id,pin=assignments[id]
+        const minutes=prep.flat().reduce((sum,s)=>sum+s.minutes-s.wait,length)
+        if(Number.isInteger(pin)&&pin>=0&&pin<cooks)load[pin]+=minutes
+        else pending.push({id,minutes})
+      }
+      for(const {id,minutes} of pending.sort((a,b)=>b.minutes-a.minutes)){
+        balanced[id]=load.indexOf(Math.min(...load))
+        load[balanced[id]]+=minutes
+      }
+      if(pending.some(({id})=>balanced[id]!==owners[id])){
+        const alternative=scheduleKitchenBlocks(jobs,burners,cooks,balanced)
+        if(alternative.start>plan.start)plan=alternative
+      }
+    }
+    // Shared cookware may make a different order of long waits faster. Keep
+    // the serial schedule as a feasible fallback with the same dish owners.
+    const solo=scheduleKitchenBlocks(jobs,burners,1,{})
+    if(solo.start>plan.start){
+      for(const s of [...solo.steps,...solo.events])s.cook=owners[s.r.id]
+      plan=solo
+    }
+  }
+  return {...plan,excluded}
+}
+function scheduleKitchenBlocks(jobs,burners,cooks,assignments){
+  const steps=[],events=[],busy=new Map(),load=Array(cooks).fill(0)
+  const crew=load.map((_,i)=>i)
+  // Count assigned work up front, even if that dish is placed later.
+  for(const {hot,prep} of jobs){
+    const pin=assignments[hot[0].r.id]
+    if(crew.includes(pin))for(const s of [...hot,...prep.flat()])load[pin]+=s.minutes-s.wait
+  }
   // Keep stove sequences together. Fit other dishes into a wait only if their
   // hands-on work, return actions, burner and cooking vessels are all free.
-  function place(tasks,deadline){
-    const slots=[],actions=[]
+  function place(block,deadline,preferred){
+    const tasks=block.map(s=>({...s})),slots=[],actions=[]
     let length=0
     function action(s,phase,start,end){
       actions.push({...s,phase,start,end})
@@ -64,46 +110,52 @@ function dinnerPlan(recipes,burners,extra={},folded=false,portions=()=>2){
       if(s.wait)slots.push(['cook',resume-s.wait,resume-s.wait+1],['cook',setupAt-1,setupAt])
       if(s.finish)action(s,'return',s.end-s.finish,s.end)
     }
-    let start=-Infinity,station=0
+    // A block stays with one person, including setup and returns. Prefer the
+    // same person for adjacent prep, then the lightest workload on ties.
+    const pin=assignments[tasks[0].r.id]
+    const candidates=crew.includes(pin)?[pin]:
+      crew.slice().sort((a,b)=>(b===preferred)-(a===preferred)||load[a]-load[b])
+    const resource=(key,c,b)=>key==='burner'?b:key==='cook'?'cook'+c:key
+    let start=-Infinity,station=0,cook
     const count=tasks.some(s=>s.burner)?burners:1
-    for(let b=1;b<=count;b++){
+    for(const c of candidates)for(let b=1;b<=count;b++){
       let at=deadline-length
       while(at>start){
         let next=at
         for(const [key,lo,hi] of slots){
-          const ranges=busy.get(key==='burner'?b:key)
+          const ranges=busy.get(resource(key,c,b))
           if(!ranges)continue
           for(const [a,z] of ranges)if(at+lo<z&&at+hi>a)next=Math.min(next,a-hi)
         }
-        if(next===at){start=at;station=b;break}
+        if(next===at){start=at;station=b;cook=c;break}
         at=next
       }
     }
     for(const [key,lo,hi] of slots){
-      const resource=key==='burner'?station:key
-      if(!busy.has(resource))busy.set(resource,[])
-      busy.get(resource).push([start+lo,start+hi])
+      const k=resource(key,cook,station)
+      if(!busy.has(k))busy.set(k,[])
+      busy.get(k).push([start+lo,start+hi])
+      if(key==='cook'&&cook!==pin)load[cook]+=hi-lo
     }
     for(const s of [...tasks,...actions]){
       s.start+=start
       s.end+=start
+      s.cook=cook
       if(s.burner&&s.phase!=='setup')s.station=station
     }
     steps.push(...tasks)
     events.push(...actions)
-    return start
+    return {deadline:start,owner:cook}
   }
   // Reserve the most time-sensitive finishes first, working backwards from dinner.
-  jobs.sort((a,b)=>b.priority-a.priority||a.length-b.length)
-  for(const job of jobs)job.deadline=place(job.hot,0)
-  const pending=jobs.filter(j=>j.prep.length)
+  const pending=jobs.map(j=>({...place(j.hot,0),prep:j.prep.slice()})).filter(j=>j.prep.length)
   while(pending.length){
     pending.sort((a,b)=>a.deadline-b.deadline)
     const job=pending.pop()
-    job.deadline=place(job.prep.pop(),job.deadline)
+    Object.assign(job,place(job.prep.pop(),job.deadline,job.owner))
     if(job.prep.length)pending.push(job)
   }
   steps.sort((a,b)=>a.start-b.start)
   events.sort((a,b)=>a.start-b.start)
-  return {steps,events,excluded,start:events[0]?.start||0}
+  return {steps,events,start:events[0]?.start||0}
 }
