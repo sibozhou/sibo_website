@@ -8,7 +8,7 @@ const biliMoments={
     [[234,'挂汁','Checking the glaze']]
   ],
   BV1FBsG6AEGA:[
-    [[115,'姜切丁','Dicing ginger'],[136,'带鱼改刀','Cutting hairtail'],[158,'带鱼段和鱿鱼圈','Hairtail sections and squid rings','fishCuts']],
+    [[115,'姜切丁','Dicing ginger'],[136,'带鱼横划浅刀','Scoring the hairtail'],[158,'带鱼段和鱿鱼圈','Hairtail sections and squid rings','fishCuts']],
     [[231,'开水烫鱼','Scalding the fish']],
     [[265,'炸香小料','Frying the aromatics']],
     [[270,'下鱼','Adding the fish'],[317,'加盖焖鱼','Covering the wok','fishBraise']],
@@ -57,145 +57,6 @@ const draftCues={
   'p7CExuQQWiA':[16, 56, 114, 150],
   'GO-30usPuQU':[106, 265, 342],
   '4aCrwDtTlfo':[22, 81, 255, 388],
-}
-
-// Separate Lao Fan Gu examples. Each pair refers to a video and a zero-based caption or chapter.
-const lessonCues={
-  crosshatch:['jTImkHK-l3I',42],
-  skinGrid:['PeIY_FTyhIA',46],
-  cross:['OHAE8fGxonQ',6],
-  shrimpBack:['7KL0DRKuKm8',6],
-  shell:['GocGdeL2ahc',2],
-  devein:['x64DnBAef0Y',25],
-  roll:['fG9boBo9OQg',36],
-  willow:['qJh0sMuZivs',0],
-  bias:['kvLep5XDwcE',35],
-  across:['p9rEI5ezxQQ',5],
-  diamond:['qkNhxqsPWZ4',32],
-  domino:['9jGg8lsGlfY',4],
-  scallion:['S169ctV_Dvc',41],
-  score:['jRSjhCewH3Y',19],
-  fillet:['bZeeoBm5pPA',0],
-  debone:['kYgkRNVqnxs',1],
-  trim:['IKCLukES7-s',7],
-  tenderize:['p9rEI5ezxQQ',6],
-  peel:['XN1DGUjeRVc',9],
-  grate:['DcpbK5BffQc',26],
-  smash:['32Gf4DAnpJg',26],
-  dice:['7Xf85_7exko',0],
-  julienne:['rhVwKmnQHik',1],
-  strips:['Rev4LJsvpfo',33],
-  segments:['mysEwCOC5X4',28],
-  cubes:['e5RWjsJP3Ng',48],
-  puree:['gX5KsCIcloc',38],
-  mash:['aXYJgE0dtNA',9],
-  minceMeat:['-q4dKbHWbfw',90],
-  mince:['QoluxOcb2lA',36],
-  chop:['kpA7rFpNE7Q',28],
-  slices:['bZeeoBm5pPA',4],
-  halve:['P-N0x8sJ9Ig',44],
-  star:['tev7R7qtpEk',54],
-  cassia:['Mlcc3edREa0',46],
-  bay:['G4CBtbGBy8Q',49],
-  peppercorn:['bw4qFvc1eCU',2],
-  chile:['bqKiCta9Yr0',77],
-  clove:['tev7R7qtpEk',23],
-  fennel:['Mlcc3edREa0',41],
-  tsaoko:['tev7R7qtpEk',43],
-  nutmeg:['Mlcc3edREa0',56],
-  chunks:['Pn0PyUe5tx8',19],
-  wedge:['Pn0PyUe5tx8',159],
-  doubleCoil:['YrK7oHWjHD4',85],
-  moonMold:['04C3ll-BaEw',111],
-  pleat:['lBbFpfyAV7M',124],
-  bun:['-q4dKbHWbfw',282],
-  stuff:['uFizmfmLkaw',37],
-  patty:['gWEh87L7T5M',84],
-  ball:['7KL0DRKuKm8',65],
-  foldDough:['085dZmraG4M',147],
-  rollUp:['GNM98pBx_m0',54],
-  seal:['085dZmraG4M',151],
-  fillWrapper:['04C3ll-BaEw',97],
-  crumbs:['pF0W66WuYFg',70],
-  flourCoat:['NmG6KB5NQ4o',163],
-  mixBatter:['bw4qFvc1eCU',3],
-  velvet:['qJh0sMuZivs',1],
-  doughRope:['gWEh87L7T5M',76],
-  portions:['QoluxOcb2lA',110],
-  rollOut:['7ScEUrKunjY',55],
-  proof:['GNM98pBx_m0',104],
-  knead:['8-p6cq6s8Ts',52],
-  doughMix:['ngBCZxri3-s',10],
-  restDough:['ngBCZxri3-s',95],
-  pale:['xTlNLLaaKh4',88],
-  golden:['d_FmTf3cv-k',24],
-  toasted:['085dZmraG4M',170],
-  auburn:['mysEwCOC5X4',192],
-  caramel:['VqpRL_s-HEU',105],
-  reduce:['GocGdeL2ahc',4],
-  thinGlaze:['UvDvRipKsNA',142],
-  thicken:['qkNhxqsPWZ4',94],
-  thick:['9EEI9DWwlqs',94],
-  simmer:['IKCLukES7-s',165],
-  rolling:['VgXbZspMnd8',77],
-  bubbling:['D6XF8uxwwJg',181],
-  skimFoam:['l-SaXhhOTHc',1],
-  skimFat:['Pn0PyUe5tx8',166],
-  redOil:['j3djtbkLcHA',152],
-  rendered:['VgXbZspMnd8',36],
-  translucent:['-duq0FIfowk',33],
-  bind:['hgN4RnKhH1E',133],
-  eggSet:['RT9tmSnpziI',64],
-  gel:['N2CtbhIhn_s',67],
-  coat:['bw4qFvc1eCU',6],
-  cool:['d_FmTf3cv-k',28],
-  chill:['lBbFpfyAV7M',102],
-  freeze:['kTrz1ByMTeU',62],
-  groundSpice:['1ZQaWTyra2E',40],
-  sauceCoat:['-duq0FIfowk',37],
-  heatOil:['pF0W66WuYFg',79],
-  lowFlame:['xTlNLLaaKh4',83],
-  highFlame:['Tgf3OzLID2o',137],
-  toast:['bw4qFvc1eCU',2],
-  pickOut:['8cVmzTx_jeI',197],
-  grain:['p9rEI5ezxQQ',5],
-  bird:['nqHMWAbLldU',15],
-  clean:['Tgf3OzLID2o',31],
-  poke:['XIFhuncNUQk',10],
-  prune:['GocGdeL2ahc',0],
-  scaleFish:['hgN4RnKhH1E',191],
-  pull:['qDKmbwiCmNE',63],
-  pressDown:['0RY7dX4iXKA',126],
-  sideDishes:['VgXbZspMnd8',90],
-  blanch:['bZeeoBm5pPA',8],
-  pressure:['l-SaXhhOTHc',2],
-  steam:['bw4qFvc1eCU',1],
-  braise:['8kBl5KVoDYw',128],
-  bake:['04C3ll-BaEw',137],
-  refry:['bw4qFvc1eCU',9],
-  fry:['kYgkRNVqnxs',4],
-  sear:['GocGdeL2ahc',1],
-  scent:['Tt959-hPKh0',56],
-  stirFry:['jsDifBvIFLo',6],
-  boil:['TemdMRwAEZQ',97],
-  drain:['TemdMRwAEZQ',107],
-  strain:['aXYJgE0dtNA',11],
-  cold:['v3nZmhE-zbQ',46],
-  marinate:['xHVWLsaLvGA',3],
-  soak:['Mlcc3edREa0',38],
-  beat:['G_xJARjG3lI',26],
-  mix:['bw4qFvc1eCU',3],
-  drizzle:['GocGdeL2ahc',4],
-  garnish:['YFE6_MR5VP4',60],
-  serve:['7KL0DRKuKm8',139],
-  spiceBag:['Mlcc3edREa0',151],
-  dip:['v3nZmhE-zbQ',41],
-  spread:['GNM98pBx_m0',49],
-  layer:['oIMCCi78aa4',66],
-  dry:['8cVmzTx_jeI',73],
-  season:['qJh0sMuZivs',4],
-  addLiquid:['bqKiCta9Yr0',92],
-  prep:['kYgkRNVqnxs',0],
 }
 
 // Local files cannot provide the HTTP referrer required by the YouTube embed.
@@ -278,60 +139,10 @@ function showFootage(i,shot=0){
     ${note?`<small>${note}</small>`:''}
     <div class="links">${src?ytLink:''}${bilibili}${visuals.length?action('diagrams',icon('Grid2X2',15)+t('本步图解','Diagrams'),'compare'):''}</div>
     <small>${t('在 YouTube 设置中选择画质。登录后，可在支持的视频上选择 Premium 画质。','For HD, open YouTube and use Settings → Quality. Sign in for Premium options where available.')}</small>
-    <div class="visual-source"><strong>${esc(editionTitle(r))}</strong>${pair(s)}</div>
-    ${lessons(r,i,visuals,!shots)}`
+    <div class="visual-source"><strong>${esc(editionTitle(r))}</strong>${pair(s)}</div>`
   if(!viewer.open)viewer.showModal()
   viewer.scrollTop=0
 }
 viewer.addEventListener('close',()=>{
   if(!viewer.open&&viewer.querySelector('.film-stage'))viewer.replaceChildren()
 })
-
-// Hand-checked demonstrations use the same step and shot indices as the video guide.
-const filmedExamples={
-  roll:['mJzFaN2Zb8o',1,0], triangle:['mJzFaN2Zb8o',1,1], refry:['mJzFaN2Zb8o',2,1],
-  sauceCoat:['mJzFaN2Zb8o',4,0], dice:['qXuAO6Jes_0',0,0], star:['qXuAO6Jes_0',2,0],
-  redOil:['qXuAO6Jes_0',3,1], thick:['GUmZznK7eZQ',4,1]
-}
-function julienneChapters(step){
-  const refs=[]
-  if(/肉丝|肉切丝/.test(step))refs.push(['jsDifBvIFLo',0])
-  if(/鱼丝|鱼肉切丝/.test(step))refs.push(['bZeeoBm5pPA',5])
-  const shredded=step.replace(/洋葱/g,'').split(/[，。；]/).filter(s=>/丝|切得与面条一样细/.test(s))
-  for(const [i,name] of ['土豆','尖椒','黄瓜','胡萝卜','姜','葱'].entries())
-    if(shredded.some(s=>s.includes(name)))refs.push(['rhVwKmnQHik',i+1])
-  return refs.length?refs:[lessonCues.julienne]
-}
-// Keep examples from other recipes visibly separate from the episode for this step.
-function lessons(r,i,rows,open=false){
-  const links=new Map()
-  function add(source,name,time){
-    const url=youtube(source.y,time)
-    links.set(url,external(url,name+' · '+t(source.z,source.e)+' · '+timestamp(time)))
-  }
-  for(const [key,,z,e] of rows){
-    const example=filmedExamples[key]
-    if(example){
-      const [id,step,shot]=example
-      const source=byId.get(id)
-      if(source!==r){
-        const time=youtubeCue(source,step,shot)
-        add(source,t(z,e),time)
-        continue
-      }
-    }
-    if(!lessonCues[key])continue
-    const refs=key==='julienne'?julienneChapters(r.s[i][0]):[lessonCues[key]]
-    for(const [id,n] of refs){
-      const source=byId.get(id)
-      if(source===r)continue
-      const [zh,en,time]=source.s[n]
-      add(source,source.level==='chapters'?t(zh,en):t(z,e),time)
-    }
-  }
-  if(!links.size)return ''
-  return `<details class="lessons" ${open?'open':''}>
-    <summary>${t('其他集的技法示例','Technique examples from other episodes')} (${links.size})</summary>
-    <small>${t('老饭骨 YouTube 画面、章节或字幕时间点。食材及用量以本步为准。','YouTube times come from video, chapters or captions. Follow this recipe for ingredients and amounts.')}</small>
-    ${[...links.values()].join('')}</details>`
-}

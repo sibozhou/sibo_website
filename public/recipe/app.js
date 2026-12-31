@@ -87,15 +87,16 @@ function countSteps(r) {
   return r.level==='chapters'?t(r.s.length+' 章',r.s.length+' chapters'):r.level==='captions'?t(r.s.length+' 条字幕',r.s.length+' cues'):t(r.s.length+' 步',r.s.length+(r.s.length===1?' step':' steps'))
 }
 function picture(r) {
-  const dish=dishArt(r)
-  const id=dish||sectionArt(r)
-  const caption=dish?t('AI 成品图','AI dish'):t('AI 主题图','AI theme')
-  return `<div class="picture tone${r.c}"><img src="${stillSrc(id)}" class="${id==='pork'?'pork':''}" loading="lazy" alt=""><small>${caption}</small></div>`
+  const id=dishArt(r)
+  if(!id)return ''
+  return `<div class="picture tone${r.c}"><img src="${stillSrc(id)}" class="${id==='pork'?'pork':''}" loading="lazy" alt=""><small>${t('AI 成品图','AI dish')}</small></div>`
 }
 function card(r) {
-  return `<article><a href="#dish/${r.id}">
-    ${picture(r)}<h3>${pair([r.z,r.e])}</h3>
+  const cover=picture(r)
+  return `<article${cover?'':' class="text-card"'}><a href="#dish/${r.id}">
+    ${cover}<h3>${pair([r.z,r.e])}</h3>
     ${r.variant?pair(r.variant,'variant'):''}
+    ${!cover&&r.i.length?`<p>${esc(r.i.slice(0,4).map(([z,e])=>t(z,e)).join(' · '))}</p>`:''}
     <div class="meta">${r.variant&&r.d?r.d.slice(0,4):icon(categories[r.c][2],16)+t(...categories[r.c])}<i></i>${r.level==='guide'?countSteps(r):t(...levels[r.level])}</div>
     </a>${compareButton(r,true)}${bookmark(r)}${mealButton(r,true)}</article>`
 }
@@ -227,7 +228,7 @@ function sourceIntro() {
   <details><summary>${t('范围、翻译与署名','Coverage, translation & credits')}</summary>
   <p>${t('索引收录了 YouTube 的 1,109 期上传和 1 场直播，以及哔哩哔哩公开列表中可读取的 1,267 条内容。另有 27 个位置无法读取。微博菜谱集共列有233条链接。字幕库另收录4期本次未能打开的节目。相近标题和片长用于匹配不同平台，剪辑可能不同。微博索引保留原有重复和可能的错链。','Indexed 1,109 YouTube uploads, one livestream and 1,267 accessible Bilibili entries. Another 27 Bilibili slots were unavailable. The Weibo list contains 233 links. Four extra episodes survive here as caption archives without accessible videos. Cross-platform matches use titles, dates where available and runtimes. Edits can differ. The Weibo index includes duplicate labels and possible link errors.')}</p>
   <p>${external('https://www.youtube.com/channel/UCBJmYv3Vf_tKcQr5_qmayXg/videos','YouTube')} &nbsp; ${external('https://www.bilibili.com/list/419872064','Bilibili')} &nbsp; ${external('https://www.weibo.com/ttarticle/p/show?id=2309404598070171009833','Weibo')}</p>
-  <p>${t('有步骤的菜谱按原视频说明整理，并非逐帧校对。中英文步骤对照整理，部分说明只涵盖某个环节。勾选清单由文字提取，可能遗漏或误识。剂量以中文步骤和原片为准。成品图与技法照片由 AI 生成。主题图展示食材或厨房场景，不能代表这道菜的成品。食材数量与刀工尺寸请以文字为准。用餐人数和标有“估算”的用量仅供备餐参考。','Methods are adapted from published descriptions. The full footage has not been independently reviewed. Some descriptions cover just one part of a dish. Extracted checklists can miss or misidentify ingredients. Check Chinese directions and the original video for quantities. Dish and technique images are AI illustrations. Theme images show ingredients or a kitchen scene. Use the written method for exact sizes and quantities. Serving yields and quantities marked as estimates are for meal planning.')}</p>
+  <p>${t('有步骤的菜谱按原视频说明整理，并非逐帧校对。中英文步骤对照整理，部分说明只涵盖某个环节。勾选清单由文字提取，可能遗漏或误识。剂量以中文步骤和原片为准。AI 成品图和步骤图按对应版本绘制，部分画面已对照原片抽查。未配专图的版本保留文字与适用的技法图解。食材数量与刀工尺寸请以文字为准。用餐人数和标有“估算”的用量仅供备餐参考。','Methods are adapted from published descriptions. The full footage has not been independently reviewed. Some descriptions cover just one part of a dish. Extracted checklists can miss or misidentify ingredients. Check Chinese directions and the original video for quantities. AI illustrations are specific to the selected edition. Selected scenes were checked against the original videos. Entries without a dedicated photo use text and applicable technique diagrams. Use the written method for exact sizes and quantities. Serving yields and quantities marked as estimates are for meal planning.')}</p>
   <p>老饭骨 · YouTube 野生字幕组 / ${external('https://github.com/immoonancient/YTSubtitles/tree/b737ee8637005b80f6915793ce9bf1f0ca009b58/subtitles/lao-fan-gu','immoonancient/YTSubtitles')} · ${external('https://creativecommons.org/licenses/by-nc-sa/4.0/','CC BY-NC-SA 4.0')}</p>
   <p>${t('字幕经筛选、断句合并、时间校准，个别译文已订正。改编字幕沿用原许可，仅限非商业用途。原片版权归原作者。','Selected captions have been reformatted, some lines merged or omitted, timings adjusted and some translations corrected. These adapted captions are shared under the same noncommercial license. Videos remain with their creators.')}</p>
   </details></div>`

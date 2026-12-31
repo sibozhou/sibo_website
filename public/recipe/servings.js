@@ -90,6 +90,7 @@ function estimatedAmount(r,i) {
   const row=Array.isArray(i)?i:r.i[i]
   if(!row||row[2]||r.z==='牛肉汉堡')return null
   const n=row[0], z=r.z, grams=q=>[q+' 克',q+' g'], ml=q=>[q+' 毫升',q+' ml']
+  if(r.id==='oQcvTxXNkp0'&&n==='青蒜')return null // Unmeasured garnish on the plated curry.
   const guide=servingGuides[r.id]
   if(guide) {
     const q=guide[1][n]

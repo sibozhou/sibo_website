@@ -78,6 +78,11 @@ h1 .pair>span+span{margin-top:5px}
 .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:35px 23px}
 article{position:relative}
 article>a{display:block}
+.text-card{border:1px solid var(--line);border-radius:14px;background:#fffefa}
+.text-card>a{padding:46px 14px 14px;height:100%;display:flex;flex-direction:column;overflow-wrap:anywhere}
+.text-card p{font-size:13px;line-height:1.5;color:var(--muted);margin-bottom:16px}
+.text-card .meta{margin-top:auto}
+article.text-card .mini{bottom:12px;right:12px}
 .picture{aspect-ratio:1.52;border-radius:14px;overflow:hidden;position:relative;isolation:isolate;background:#e6d4bf;color:#986945}
 .placeholder,.picture img{position:absolute;width:100%;height:100%;inset:0;object-fit:cover;transition:transform .35s}
 .placeholder{display:grid;place-content:center;z-index:-1;background:radial-gradient(circle at 25% 15%,#ffffff59,transparent 82%)}
@@ -116,6 +121,7 @@ main{min-height:68vh}
 .back{margin:23px 0}
 .back button{gap:8px;font-weight:500}
 .detail-top{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:5vw}
+.detail-top:not(:has(.picture)){display:block}
 .detail-top .picture{aspect-ratio:1.7}
 .detail-top section{display:flex;flex-direction:column;align-items:start;gap:18px}
 .detail-top h1 .pair>[lang=zh-Hans]{font:700 clamp(32px,3.5vw,54px)/1.2 var(--zh);letter-spacing:.8px}
@@ -334,19 +340,17 @@ dialog details .row{margin-top:12px}
 ol li>div{min-width:0;width:100%}
 .visuals,.cut-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(135px,100%),1fr));gap:12px;margin-top:15px;max-width:660px}
 .visual-tile{text-align:left;align-self:start;border-radius:11px}
-.visual-art,.example{display:block;position:relative;overflow:hidden}
+.visual-art{display:block;position:relative;overflow:hidden}
 .visual-art,.art-pair>*{background:#faf3e5;border-radius:11px;border:1px solid #e9ddcb}
 .visual-art{aspect-ratio:1.6}
 .visual-art b{position:absolute;right:5px;bottom:5px;display:grid;place-content:center;padding:4px;background:#fffcf5eb;border-radius:50%;color:#764e38}
 .visual-tile:hover .visual-art{border-color:#b36546}
 .visual-tile:hover b{background:var(--red);color:white}
-.diagram,.example{width:100%;display:block}
+.diagram{width:100%;display:block}
 .diagram{aspect-ratio:1.6}
-.visual-art .example{height:100%;object-fit:cover}
 .panel-photo{display:block;width:100%;aspect-ratio:1;background-repeat:no-repeat}
 .visual-art .panel-photo{position:absolute;top:50%;transform:translateY(-50%) scale(1.035)}
 .art-pair .panel-photo{max-width:min(400px,50dvh);align-self:center;clip-path:inset(1% round 10px)}
-.art-pair .example{max-height:55dvh;object-fit:contain}
 .visual-art small,#viewer .visual-art small{position:absolute;left:4px;top:4px;color:white;background:#24170bc9;font-size:10px;font-weight:600;padding:2px 6px;border-radius:5px;margin:0}
 .frame-credit{display:flex;gap:5px;align-items:center;flex-wrap:wrap;color:var(--muted);font-size:14px;margin-bottom:12px}
 .frame-credit a,.frame-diagram summary{color:var(--red)}
@@ -389,7 +393,6 @@ ol li>div{min-width:0;width:100%}
   .cook-options{width:100%}
   .cook-options button{flex:1 1 auto;width:auto!important;padding-inline:12px;font-size:14px;gap:8px;min-height:46px}
   #viewer{padding:0 16px 18px}
-  .art-pair .example:not(:only-child){aspect-ratio:1;max-width:min(62vw,30dvh)}
   .art-pair .diagram{max-height:25dvh}
 }
 
@@ -418,10 +421,6 @@ ol li>div{min-width:0;width:100%}
   .film-notes .links{gap:10px}
   #viewer .film-notes .compare{margin:0}
 }
-.lessons{margin:15px 0 0;padding:10px 13px;background:#f1eee6;border-radius:10px;font-size:14px;line-height:1.5}
-.lessons small{display:block;margin:6px 0;color:var(--muted);font-size:13px}
-.lessons .outside{display:flex;justify-content:space-between;padding:7px 0;gap:10px}
-.lessons a+a{border-top:1px solid var(--line)}
 
 /* Adult portions and meal planning */
 nav{gap:clamp(14px,2vw,29px)}
