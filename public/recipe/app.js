@@ -66,12 +66,13 @@ function notify(text) {
   toastJob=setTimeout(()=>$('#toast').classList.remove('on'),2000)
 }
 function header() {
+  const section=page==='saved'?'recipes':page
   document.documentElement.lang=lang==='zh'?'zh-Hans':'en'
   $('.skip').textContent=t('跳至正文','Skip to content')
   $('#mast').innerHTML=`
     <a href="#recipes" class="brand" lang="en">${siteTitle}</a>
-    <nav>${[['recipes','食谱','Recipes'],['meal','菜单','Meal plan',meal.ids.length],['saved','收藏','Saved',saved.size]].map(([id,zh,en,n])=>
-      `<a href="#${id}" ${page===id?'aria-current="page"':''}>${t(zh,en)}${n?`<small>${n}</small>`:''}</a>`).join('')}</nav>
+    <nav>${[['recipes','食谱','Recipe'],['meal','做菜','Let’s Cook',meal.ids.length]].map(([id,zh,en,n])=>
+      `<a href="#${id}" ${section===id?'aria-current="page"':''}>${t(zh,en)}${n?`<small>${n}</small>`:''}</a>`).join('')}</nav>
     <div class="switch" role="group" aria-label="${t('语言','Language')}">${[['en','EN'],['zh','中文']].map(([id,n])=>`<button data-lang="${id}" lang="${id}" aria-pressed="${lang===id}">${n}</button>`).join('')}</div>`
   $('#foot').innerHTML=`<span>${siteTitle}</span><a href="#sources">${t('非官方整理 · 资料来源','Independent collection · Sources')} ${icon('ArrowUpRight',15)}</a>`
 }
@@ -137,6 +138,10 @@ function collection() {
   if(page==='meal')return renderPlan()
   const home=page==='recipes',src=page==='sources'
   $('#main').innerHTML=`
+    ${src?'':`<div class="recipe-tabs" role="navigation" aria-label="${t('食谱','Recipe')}">
+      <a href="#recipes" ${home?'aria-current="page"':''}>${t('全部食谱','All recipes')}</a>
+      <a href="#saved" ${home?'':'aria-current="page"'}>${icon('Bookmark',16)}${t('收藏','Saved')}<small id="saved-count">${saved.size||''}</small></a>
+    </div>`}
     ${home?'<section id="feature" aria-label="Featured recipes"></section>':''}
     ${src?sourceIntro():''}
     <section id="library">
@@ -600,7 +605,7 @@ document.addEventListener('click',e=>{
       if(saved.has(d.id))saved.delete(d.id)
       else saved.add(d.id)
       save('saved',[...saved])
-      header()
+      if($('#saved-count'))$('#saved-count').textContent=saved.size||''
       for(const mark of document.querySelectorAll('.mark'))if(mark.dataset.id===d.id)mark.outerHTML=bookmark(byId.get(d.id),mark.className.replace('mark',''))
       if(!selected&&page==='saved')results()
       notify(saved.has(d.id)?t('已收藏','Recipe saved'):t('已移除','Removed from saved'))

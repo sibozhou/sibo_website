@@ -34,6 +34,13 @@ nav a{position:relative;padding-block:10px;gap:5px;font-weight:500}
 nav a[aria-current]:after{content:"";position:absolute;bottom:3px;inset-inline:0;height:1.5px;background:currentColor}
 nav a:hover,.outside:hover,footer a:hover,.reset:hover,.back button:hover,.switch button:hover,.slider button:hover,.card-actions button:hover{color:var(--red)}
 nav small{color:var(--red);font-weight:600;align-self:flex-start}
+.recipe-tabs,.recipe-tabs a{display:flex;align-items:center}
+.recipe-tabs{gap:28px;border-bottom:1px solid var(--line);font-size:14px;color:var(--muted)}
+main:has(#feature) .recipe-tabs{padding-inline:var(--gutter)}
+.recipe-tabs a{min-height:46px;gap:6px}
+.recipe-tabs a[aria-current],.recipe-tabs a:hover{color:var(--red)}
+.recipe-tabs a[aria-current]{font-weight:600;box-shadow:inset 0 -2px currentColor}
+.recipe-tabs small:empty{display:none}
 .switch{font-size:13px;margin-right:-10px}
 .switch button{color:var(--muted);padding:12px 11px;position:relative}
 .switch button+button:before{content:"";height:12px;position:absolute;top:calc(50% - 6px);left:0;border-left:1px solid var(--line)}
@@ -281,8 +288,8 @@ dialog details .row{margin-top:12px}
 @media(max-width:760px){
   :root{--gutter:5%}
   .masthead{height:auto;flex-wrap:wrap;padding:12px 0 0;row-gap:4px}
-  nav{order:1;width:100%;justify-content:space-between;gap:5px}
-  nav a{white-space:nowrap;min-height:44px}
+  nav{order:1;width:100%;gap:0}
+  nav a{flex:1;justify-content:center;white-space:nowrap;min-height:44px}
   nav a[aria-current]:after{bottom:-1px}
   .switch button{padding-inline:10px}
   #feature{padding:0 0 28px}
@@ -468,7 +475,9 @@ ol li>div{min-width:0;width:100%}
 /* Portions and meal planning */
 .meal-add.line[aria-pressed=true],.meal-add.line:hover{background:var(--ink);border-color:var(--ink);color:white}
 .meal-layout{display:grid;grid-template-columns:minmax(290px,38%) 1fr;gap:5%;margin:30px auto;align-items:start}
-.plan-heading .row{gap:12px;align-items:baseline}
+.plan-heading{padding:24px 0 16px;border-bottom:1px solid var(--line)}
+.meal-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px 24px}
+.meal-actions .room-bar.connected{flex:1 1 480px}
 .plan-heading a{white-space:nowrap}
 .menu-dishes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:14px 24px;list-style:none;padding:0;margin:4px 0 16px}
 .menu-dishes .gear-dish{white-space:normal;gap:12px;line-height:1.35;min-height:44px}
@@ -532,7 +541,8 @@ ol li>div{min-width:0;width:100%}
 }
 @media(max-width:760px){
   .meal-layout{display:block}.shop{margin-top:30px}
-  .plan-heading h1{font-size:30px}
+  .plan-heading{padding-top:16px}
+  .meal-actions{column-gap:16px}
   .menu-dishes{row-gap:10px}
   .menu-dishes .gear-dish .picture{width:46px}
 }
@@ -812,8 +822,8 @@ ol li>div{min-width:0;width:100%}
   .shop-options label{flex:1;padding-inline:7px}
 }
 /* Shared meal */
-.room-bar,.room-bar button{display:flex;align-items:center;gap:8px}
-.room-bar{gap:12px 24px;flex-wrap:wrap;margin:15px 0 10px;font-size:15px;font-weight:550}
+.room-bar,.room-bar button,.room-online{display:flex;align-items:center;gap:8px}
+.room-bar{gap:12px 24px;flex-wrap:wrap;font-size:15px;font-weight:550}
 .room-bar button,.room-online{color:var(--red);min-height:40px}
 .room-bar button:hover,.room-online:hover{text-decoration:underline}
 .room-bar.connected{border-block:1px solid var(--line);padding:6px 0;gap:2px 18px}
