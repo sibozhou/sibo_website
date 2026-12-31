@@ -396,7 +396,7 @@ function dish(){
   current=progress<r.s.length?progress:0
   document.title=editionTitle(r)+' · '+siteTitle
   $('#main').innerHTML=`
-    <div class="back">${action('back',icon('ArrowLeft',17)+t('返回','Back'))}${bookmark(r,'bordered')}</div>
+    <div class="back">${action('back',icon('ArrowLeft',17)+t('返回','Back'))}${bookmark(r)}</div>
     <div class="detail-top">
       ${picture(r)}
       <section>

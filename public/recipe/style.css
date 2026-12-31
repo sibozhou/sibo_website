@@ -93,8 +93,7 @@ article>a{display:flex;flex-direction:column;flex:1;gap:16px}
 .picture small{right:10px;bottom:10px}
 .plan-dish .picture small,.list .picture small{display:none}
 article>a:hover img{transform:scale(1.035)}
-article>a:hover h3,.bordered:hover{color:var(--red)}
-.bordered{border:1px solid var(--line);border-radius:50%}
+article>a:hover h3{color:var(--red)}
 .grid .text-card{border-top:1px solid var(--line);padding-top:20px}
 .text-card p{font-size:13px;color:var(--muted)}
 article h3{margin:7px 0}
@@ -134,7 +133,7 @@ footer{margin-top:72px;padding:22px 0 35px;gap:15px;border-top:1px solid var(--l
 footer a{gap:4px}
 main{min-height:68vh}
 .back{margin:23px 0}
-.back button{gap:8px;font-weight:500}
+.back button{justify-content:center;gap:8px;font-weight:500}
 .detail-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:center;gap:5%}
 .detail-top:not(:has(.picture)){display:block}
 .detail-top .picture{aspect-ratio:1.33}
