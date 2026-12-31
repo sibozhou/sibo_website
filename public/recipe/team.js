@@ -1,6 +1,6 @@
 // The team board and the personal list share one schedule and one check per action.
 let team, cookFilter='all'
-const cookName=n=>meal.cookNames[n]||t('厨师 '+(n+1),'Cook '+(n+1))
+const cookName=n=>meal.cookNames[n]||t('厨师','Cook ')+(n+1)
 const cookLabel=n=>esc(cookName(n))
 const displayName=n=>`<span data-display-name="${n}">${cookLabel(n)}</span>`
 const onDuty=s=>cookFilter==='all'||s.cook===cookFilter
@@ -38,10 +38,13 @@ function handoffLinks(s){
   const partner=s.partner===undefined?'':`<div class="plate-with">${s.phase==='serve'?t('接菜 · ','Stove · '):t('协助装盘 · ','Plating · ')}${displayName(s.partner)} · ${clockTime(team.at(s.end))}</div>`
   return partner+[...s.handoffs].map(([prior,label])=>{
     const name=displayName(prior.cook)
-    const handoff=label?t('向'+name+'接手'+label[0],label[1]+' from '+name):
-      t('接续'+name+'的','After '+name+' · ')+taskHeading(prior.phase,prior.i)
     const ready=prior.end+(prior.phase==='start'?prior.wait:0)
-    const text=handoff+' · '+clockTime(team.at(ready))
+    const time=clockTime(team.at(ready))
+    let text
+    if(!label)text=t('接续'+name+'的','After '+name+' · ')+taskHeading(prior.phase,prior.i)+' · '+time
+    else if(burnerTools.some(k=>kitchenTools[k]===label))
+      text=t(time+' 起可从'+name+'那里取'+label[0],time+' · Get the '+label[1].toLowerCase()+' from '+name)
+    else text=t(name+'预计 '+time+' 用完'+label[0],time+' · '+name+' finishes with '+label[1])
     return `<button class="handoff" data-from-task="${taskKey(prior)}" data-checked="${!!taskDone(prior,team.date)}">${icon('ArrowUpRight',14)}<span>${text}</span>${icon('Check',14)}</button>`
   }).join('')
 }
@@ -50,7 +53,7 @@ function teamSettings(dishes,steps,at,date){
     const roles=meal.cookRoles[n]||[]
     const work=lane.reduce((sum,e)=>sum+e.end-e.start,0)
     return `<div class="cook-roles" data-cook="${n}">
-      <label>${t('厨师','Cook')} ${n+1}
+      <label>${t('厨师','Cook ')}${n+1}
         <input data-cook-name="${n}" maxlength="24" autocomplete="off" value="${esc(meal.cookNames[n])}" placeholder="${t('姓名','Name')}"></label>
       <div class="role-options" role="group" aria-label="${cookLabel(n)}">
         ${Object.entries(kitchenRoles).map(([role,label])=>`<button data-role="${role}" aria-pressed="${roles.includes(role)}">${roles.includes(role)?icon('Check',14):''}${t(...label)}</button>`).join('')}
