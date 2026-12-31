@@ -57,9 +57,6 @@ function ingredientRows(r){
       ${part.origin==='unknown'?'':amountText(amount)}${info?`<small>${info}</small>`:''}</button></div>`
   }).join('')
 }
-function scaledNote(r){
-  return `<p class="notice scaled-note">${t('以下保留原方用量。备料请看调整后的清单，时间、火候和刀工尺寸不随人数倍增。','Directions keep the original amounts. Use your adjusted ingredient list for quantities. Keep times, heat and cut sizes independent of the serving multiplier.')}</p>`
-}
 function shoppingRow(row,i){
   const {key,z,e,amount,parts}=row
   const purchased=meal.checks[key]===row.check

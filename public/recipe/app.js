@@ -360,7 +360,6 @@ function ingredients() {
   $('#ingredients').innerHTML=`<div class="row"><h2>${t('食材','Ingredients')}</h2><span class="counter">${checked.length} / ${r.i.length}</span></div>
     <progress max="${r.i.length}" value="${checked.length}"></progress>
     ${portionPanel(r)}
-    <p class="muted">${t('点击用量可修改或查看原数。估算只供备料，未知数量请核对原片。','Tap any amount to edit it or see the original. Estimates are for shopping. Check missing amounts in the video.')}</p>
     ${ingredientRows(r)}
     ${checked.length?action('reset',icon('RotateCcw',14)+t('清空勾选','Clear checks'),'reset'):''}`
 }
@@ -417,8 +416,6 @@ function dish(){
         ${r.cues?action('transcript',r.reading?t('返回分步做法','Back to instructions'):chapters?t('查看原片章节','View video chapters'):t('查看时间轴字幕','View timed captions'),'line'):''}
         ${caption?`<p class="notice">${r.y?t('按本集字幕整理。时间码对应原片。','Adapted from this episode’s timed captions by '):t('仅有字幕档案，原片无法核实。','Archive only. The original video could not be verified. ')} ${external(r.credit,'老饭骨 · YTSubtitles')} · ${external('https://creativecommons.org/licenses/by-nc-sa/4.0/','CC BY-NC-SA 4.0')}</p>`:''}
         ${r.gap?`<div class="gap"><strong>${t('待核实','Missing details')}</strong>${pair(r.gap)}</div>`:''}
-        ${r.i.length&&!r.reading?scaledNote(r):''}
-        ${r.s.length&&!r.reading?visualNotice(r):''}
         ${r.reading?chapters?'<div id="cues"></div>':`
           <label class="search cue-find">${icon('Search')}<input type="search" id="cue-query" placeholder="${t('搜索字幕…','Search captions…')}"></label><div id="cues"></div>`:
           r.s.length?`<ol>${r.s.map((s,i)=>step(r,i)).join('')}</ol>`:
@@ -447,13 +444,10 @@ function cooking() {
     <div class="kicker">${t('步骤','Step')} ${current+1} / ${r.s.length}</div>
     <details class="cook-amounts"><summary>${t('调整后用量','Adjusted ingredients')} · ${portionLine(r)}</summary>
       ${r.i.map(([z,e],i)=>{const p=ingredientPart(r,i);return `<div class="row">${pair([z,e])}<span>${amountText(scaledAmounts([p]))}<small>${amountTag(p)}</small></span></div>`}).join('')}</details>
-    ${scaledNote(r)}
     <div class="instruction" tabindex="-1" aria-live="polite">${pair(s)}</div>
     <div>${stepTimer(s)}</div>
     ${filmButton(r,current)}
     ${visuals(r,current)}
-    ${visualNotice(r)}
-
     <div class="row controls"><button class="line" data-action="previous" ${current===0?'disabled':''}>${icon('ArrowLeft')}${t('上一步','Back')}</button>
     ${action(last?'finish':'next',last?t('完成','Finish')+icon('Check'):t('下一步','Next')+icon('ArrowRight'),'primary')}</div>`
   cook.append(timerNode)

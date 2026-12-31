@@ -161,8 +161,7 @@ function timeline(dishes){
     <section class="run-sheet">${notices}
       <div class="row"><h2>${t('烹饪时间表','Cooking timeline')}</h2><span class="counter" id="tasks-done">${complete} / ${events.length}</span></div>
       <progress id="task-progress" value="${complete}" max="${events.length}"></progress>
-      <p class="muted">${t('时间格为预计操作时段。按原步骤掌握实际火候和时长，留在厨房照看炉灶。用量见各菜的调整清单。','Times are planning estimates. Follow the recipe for actual cooking durations, stay with the stove and use each dish’s adjusted quantities.')}</p>
-      <p class="muted visual-notice">${icon('Search',15)}${t('点图放大。AI 本步图对应所选版本，AI 技法图使用示例食材。','Tap to enlarge. AI step images show this recipe. AI technique photos use sample ingredients.')}</p>
+      <p class="muted">${t('时间格为预计操作时段。按原步骤掌握实际火候和时长，留在厨房照看炉灶。','Times are estimates. Follow the recipe’s cooking times and stay with the stove.')}</p>
       ${events.map(s=>{
         const d=at(s.start)
         const heading=clockDate(d)!==prior?`<h3 class="date-rule">${dayLabel(d)}</h3>`:''

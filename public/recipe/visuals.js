@@ -359,14 +359,6 @@ function visuals(r,i){
   if(recipePhotos(r,i))return panels
   return `<details class="technique"><summary>${icon('Grid2X2',16)}${t('查看技法参考图','View technique photos')} · ${items.length}</summary>${panels}</details>`
 }
-function visualNotice(r){
-  const count=photoStepCount(r)
-  const text=count?t('本版有 '+count+' 步配专图。图片为 AI 示意，点图放大。用量和尺寸以文字为准。',
-    'AI illustrations for '+count+' of '+r.s.length+' steps in this edition. Tap to enlarge. Follow the written measurements.'):
-    t('本版暂无专用步骤图。AI 技法图以示例食材演示操作，实际食材和尺寸以本步文字为准。',
-      'This edition has no dedicated step images yet. AI technique photos use sample ingredients. Follow the written steps for ingredients and sizes.')
-  return `<p class="notice visual-notice">${icon('Search',15)}${text}</p>`
-}
 const viewer=document.querySelector('#viewer')
 let taskView
 const visualRows=i=>selected?findVisuals(selected,i):taskView.rows
@@ -376,9 +368,9 @@ function showVisual(i,n,board=false){
   const row=rows[n], [key,,z,e,zh,en]=row
   const frame=stepArt(r,board?-1:i,key)
   const sec=r.s[i][2]
-  const credit=frame.kind==='step'?t('AI 步骤示意 · 数量和尺寸以食谱为准','AI step illustration · Follow the written quantities and dimensions'):
-    frame.kind==='tool'?t('AI 厨具示意 · 请以实际厨具为准','AI cookware reference · Adapt to your kitchen'):
-    t('AI 技法参考 · 示例食材可能不同，请按本步文字备料。','AI technique reference · Example ingredients may differ. Use the ingredients in this step.')
+  const credit=frame.kind==='step'?t('AI 步骤示意','AI step illustration'):
+    frame.kind==='tool'?t('AI 厨具示意','AI cookware reference'):
+    t('AI 技法参考','AI technique reference')
   const where=!selected?taskHeading(taskView.phase,i):sec!==undefined?timestamp(sec):(r.level==='tips'?t('笔记','Note'):t('步骤','Step'))+' '+(i+1)
   const count=rows.length
   const sequence=!!selected&&!board&&!cook.open&&sec===undefined
