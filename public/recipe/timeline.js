@@ -200,8 +200,13 @@ document.addEventListener('change',event=>{
   if(d.task){
     const date=$('#dinner-date').value
     if(meal.doneDate!==date){meal.doneDate=date;meal.done={}}
-    if(input.checked)meal.done[d.task]=true
+    if(input.checked)meal.done[d.task]=roomName()||true
     else delete meal.done[d.task]
+    if(kitchen){
+      persistMeal()
+      refreshRoomChecks()
+      return
+    }
     if(meal.cooks>1){
       persistMeal()
       refreshTeam()

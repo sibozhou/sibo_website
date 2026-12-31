@@ -31,6 +31,7 @@ function mealInit() {
     if(typeof n==='number')meal.servings[id]={adults:n,kids:0}
 }
 function persistMeal() {
+  if(typeof kitchen!=='undefined'&&kitchen)return syncKitchen()
   save('meal',{...meal,edition:7})
 }
 

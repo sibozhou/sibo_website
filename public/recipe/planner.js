@@ -57,30 +57,71 @@ function ingredientRows(r){
       ${part.origin==='unknown'?'':amountText(amount)}${info?`<small>${info}</small>`:''}</button></div>`
   }).join('')
 }
+const shopLabels={buy:['我来买','Will buy'],have:['已有','Already have']}
+function shoppingClaim(row){
+  const entry=meal.checks[row.key]
+  if(entry===row.check)return {status:'have'}
+  if(entry?.check===row.check&&Object.hasOwn(shopLabels,entry.status))return entry
+}
+function shoppingByline(row,claim){
+  if(claim?.by)return claim.by+' · '+t(...shopLabels[claim.status])
+  const n=row.parts.length
+  return t(n+' 项',n===1?'1 entry':n+' entries')
+}
+function shoppingTotals(rows){
+  const claims=rows.map(shoppingClaim)
+  const have=claims.filter(c=>c?.status==='have').length
+  const buy=claims.filter(c=>c?.status==='buy').length
+  const open=rows.length-have-buy
+  return `<div class="row"><h2>${t('合并采购单','Shopping list')}</h2><span class="counter">${have} / ${rows.length}</span></div>
+    ${rows.length?`<progress aria-label="${t('已有食材','Ingredients on hand')}" value="${have}" max="${rows.length}"></progress>
+      <div class="shop-counts"><span>${t('已有','Already have')} · ${have}</span><span>${t('待购买','Will buy')} · ${buy}</span><span>${t('未认领','Unclaimed')} · ${open}</span></div>`:''}`
+}
 function shoppingRow(row,i){
   const {key,z,e,amount,parts}=row
-  const purchased=meal.checks[key]===row.check
+  const claim=shoppingClaim(row)
   const notes=[parts.some(p=>p.origin==='estimate')?t('含估算','Estimated'):'',amount[2]?t('需核对','Check amounts'):''].filter(Boolean)
   return `<div class="shopping-row">
-    <label><input data-shop="${i}" type="checkbox" aria-label="${esc(t(z,e))}" ${purchased?'checked':''}></label>
-    <details data-item="${esc(key)}"><summary><span>${pair([z,e])}<small>${t(parts.length+' 项',parts.length===1?'1 entry':parts.length+' entries')}</small></span>
+    <details data-item="${esc(key)}"><summary><span>${pair([z,e])}<small data-shop-by>${esc(shoppingByline(row,claim))}</small></span>
       <strong>${amountText(amount)}${notes.length?`<small>${notes.join(' · ')}</small>`:''}</strong>${icon('ChevronDown',16)}</summary>
       ${parts.map(part=>`<div class="breakdown"><a href="#dish/${part.r.id}">${esc(editionTitle(part.r))}<small>${esc(t(...part.r.i[part.i]))}</small></a><button class="amt" data-amount="${part.i}" data-recipe="${part.r.id}">${amountText(scaledAmounts([part]))}<small>${amountTag(part)||t('编辑','Edit')}</small></button></div>`).join('')}
-    </details></div>`
+    </details>
+    <div class="shop-options" role="group" aria-label="${esc(t(z,e))}">
+      ${Object.entries(shopLabels).map(([status,label])=>`<label><input data-shop="${i}" data-status="${status}" type="checkbox" aria-label="${esc(t(...label)+' · '+t(z,e))}" ${claim?.status===status?'checked':''}>${t(...label)}</label>`).join('')}
+    </div></div>`
+}
+// Keep expanded amounts, focus and scroll positions intact on live updates.
+function refreshShopping(){
+  const totals=$('#shop-totals')
+  if(!totals)return
+  const rows=shoppingList()
+  totals.innerHTML=shoppingTotals(rows)
+  const byKey=new Map(rows.map(row=>[row.key,row]))
+  for(const item of document.querySelectorAll('.shop [data-item]')){
+    const row=byKey.get(item.dataset.item)
+    if(!row)continue
+    const claim=shoppingClaim(row)
+    item.querySelector('[data-shop-by]').textContent=shoppingByline(row,claim)
+    for(const input of item.parentElement.querySelectorAll('[data-shop]'))
+      input.checked=claim?.status===input.dataset.status
+  }
+  const reset=$('.shop [data-action="unshop"]')
+  if(reset)reset.hidden=!rows.some(shoppingClaim)
 }
 function renderPlan(){
   const view=location.hash.split('/')[1]
   const heading=`<section class="intro plan-heading"><div class="kicker"><i></i>${t('备餐','Meal planner')}</div>
     <div class="row"><h1>${t('我的菜单','My meal')}</h1><a href="#recipes" class="line">${icon('Plus',16)}${t('选菜','Add dishes')}</a></div>
+    ${roomBar()}
     ${meal.ids.length||view==='timeline'?mealTabs(view):''}</section>`
   document.title=t('我的菜单','My meal')+' · '+siteTitle
   if(view==='timeline'||meal.ids.length&&view==='tools'){
     const dishes=meal.ids.map(id=>byId.get(id))
     $('#main').innerHTML=heading+(view==='timeline'?timeline(dishes):equipmentList(dishes))
+    if(kitchen){roomStatus();refreshRoomChecks()}
     return
   }
   const rows=shoppingList()
-  const bought=rows.filter(r=>meal.checks[r.key]===r.check).length
   $('#main').innerHTML=heading+`
     <div class="meal-layout"><aside>
       <h2>${t('用餐人数','Servings')}</h2>
@@ -97,14 +138,15 @@ function renderPlan(){
         </div>`
       }).join('')}
     </aside><section class="shop">
-      <div class="row"><h2>${t('合并采购单','Shopping list')}</h2><span class="counter">${bought} / ${rows.length}</span></div>
-      ${rows.length?`<progress value="${bought}" max="${rows.length}"></progress>
+      <div id="shop-totals" aria-live="polite">${shoppingTotals(rows)}</div>
+      ${rows.length?`
         <p class="muted">${t('展开食材可按菜品查看和修改用量。单位不能换算时分列。“需核对”表示有用量未计入合计。','Expand an ingredient to see or edit each dish’s share. Incompatible units are listed separately. “Check amounts” flags quantities excluded from the total.')}</p>
         ${meal.ids.some(id=>byId.get(id).rating.score===null)?`<p class="notice scaled-note">${t('菜单中有资料不全的版本，请对照原片补全食材。','Your meal includes incomplete versions. Check their episodes for missing ingredients.')}</p>`:''}
         ${rows.map(shoppingRow).join('')}
-        ${bought?action('unshop',icon('RotateCcw',14)+t('清空勾选','Clear checks'),'reset'):''}`:
+        ${roomName()?'':`<button class="reset" data-action="unshop" ${rows.some(shoppingClaim)?'':'hidden'}>${icon('RotateCcw',14)}${t('清空勾选','Clear checks')}</button>`}`:
         `<div class="empty">${icon('ClipboardList',40)}<h3>${t('还没选菜','No dishes yet')}</h3><p>${t('点击菜品旁的加号，合并食材、查看厨具并安排烹饪时间。','Add dishes with the plus button to plan cooking times, cookware and shopping.')}</p><a class="primary" href="#recipes">${t('浏览食谱','Browse recipes')}${icon('ArrowRight')}</a></div>`}
     </section></div>`
+  roomStatus()
 }
 
 function updateMeal(){
@@ -188,16 +230,18 @@ document.addEventListener('click',event=>{
     delete meal.servings[d.revertCount];delete meal.yield[d.revertCount];updateMeal()
   }
   if(d.amount!==undefined)editAmount(byId.get(d.recipe),+d.amount)
-  if(d.action==='unshop'){meal.checks={};updateMeal()}
+  if(d.action==='unshop'&&!roomName()){meal.checks={};updateMeal()}
 })
 document.addEventListener('change',event=>{
   const input=event.target
   if(input.dataset.count)changeCount(input,input.valueAsNumber)
   if(input.dataset.shop!==undefined){
-    const row=shoppingList()[+input.dataset.shop]
-    if(input.checked)meal.checks[row.key]=row.check
-    else delete meal.checks[row.key]
-    updateMeal()
-    $(`[data-shop="${input.dataset.shop}"]`).focus({preventScroll:true})
+    const key=input.closest('.shopping-row').querySelector('[data-item]').dataset.item
+    const row=shoppingList().find(r=>r.key===key)
+    if(!row)return
+    if(input.checked)meal.checks[key]={check:row.check,status:input.dataset.status,by:roomName()}
+    else delete meal.checks[key]
+    persistMeal()
+    refreshShopping()
   }
 })
