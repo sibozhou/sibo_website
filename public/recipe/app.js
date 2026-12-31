@@ -518,7 +518,11 @@ document.addEventListener('click',e=>{
       showVisual(+viewer.dataset.step,+d.visual,true)
       viewer.querySelector('#visual-title').scrollIntoView()
     }
-    else showVisual(+button.closest('[data-for-step]').dataset.forStep,+d.visual)
+    else{
+      const {forStep,recipe,phase}=button.closest('[data-for-step]').dataset
+      if(recipe)taskView=taskGuide(byId.get(recipe),+forStep,phase)
+      showVisual(+forStep,+d.visual)
+    }
   }
   if(d.direction)turnVisual(+d.direction)
   if(d.lang) {
@@ -559,7 +563,7 @@ document.addEventListener('click',e=>{
     case 'diagrams':showVisual(+viewer.dataset.step,0);break
     case 'closeVisual':viewer.close();break
     case 'compareCuts':{
-      const i=+viewer.dataset.step, n=+viewer.dataset.item, row=findVisuals(selected,i)[n]
+      const i=+viewer.dataset.step, n=+viewer.dataset.item, row=visualRows(i)[n]
       viewer.dataset.from=n
       showVisual(i,Math.max(0,knifeBoard.findIndex(c=>c===row||c[0]===row[6])),true)
       break

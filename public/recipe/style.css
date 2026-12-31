@@ -598,7 +598,20 @@ ol li>div{min-width:0;width:100%}
 .slot{padding-top:20px}
 .slot time{display:block;font-size:18px;font-weight:500}
 .slot small{color:var(--muted)}
-.work{padding:20px 0 22px;border-bottom:1px solid var(--line);line-height:1.6}
+.work{padding:20px 0 22px;border-bottom:1px solid var(--line);line-height:1.6;container-type:inline-size}
+.run-sheet .visuals{display:flex;flex-wrap:wrap;gap:12px;margin-top:12px}
+.run-sheet .visuals>.muted{width:100%;margin:0 0 -8px}
+.run-sheet .visual-tile{width:min(148px,calc(50% - 6px))}
+.run-sheet .visual-tile .pair{font:500 13px/1.4 var(--sans);margin:5px 0 0}
+@container (min-width:420px){
+  .task-body:has(.visual-tile:only-child){display:grid;grid-template-columns:1fr 136px;gap:20px}
+  .task-body .visuals:has(.visual-tile:only-child){margin:0}
+  .task-body .visual-tile:only-child{width:100%}
+}
+@container (min-width:580px){
+  .task-body:has(.visual-tile:nth-child(2):last-child){display:grid;grid-template-columns:1fr 260px;gap:20px}
+  .task-body .visuals:has(.visual-tile:nth-child(2):last-child){margin:0}
+}
 .time-row:has(:checked) .slot,.time-row:has(:checked) .work{opacity:.55}
 .task-head,.task-meta{justify-content:space-between;gap:6px 15px;flex-wrap:wrap}
 .task-head{margin-bottom:8px}

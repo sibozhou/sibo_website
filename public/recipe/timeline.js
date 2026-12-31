@@ -52,38 +52,77 @@ function planNotes(plan,dishes){
   return `${plan.excluded.length?`<div class="gap"><strong>${t('未排入时间表','Not scheduled')}</strong>
     ${plan.excluded.map(r=>`<p><a href="#dish/${r.id}">${esc(editionTitle(r))}</a> · ${referenceOnly(r)?t('仅供技法参考，查看安全提示','Reference only. See safety guidance.'):t('做法不全，请对照原片单独安排','Incomplete method. Check the episode and time separately.')}</p>`).join('')}</div>`:''}
     ${reminders.length?`<div class="gap"><strong>${t('提前准备 · 未计入起始时间','Prepare ahead · outside the clock estimate')}</strong>
-      ${reminders.map(s=>`<details open><summary>${esc(editionTitle(s.r))} · ${t('步骤 ','Step ')}${s.i+1}</summary>${pair(s.r.s[s.i])}</details>`).join('')}</div>`:''}
+      ${reminders.map(s=>`<details open><summary>${esc(editionTitle(s.r))} · ${t('步骤 ','Step ')}${s.i+1}</summary>${pair(s.r.s[s.i])}${taskImages(taskGuide(s.r,s.i,'advance'))}</details>`).join('')}</div>`:''}
     ${large.length?`<p class="notice scaled-note">${t('超过原方份量，若需分批请在对应步骤增加时间。','More than one original batch. Add time to affected steps if cooking in batches.')} ${large.map(r=>esc(t(r.z,r.e))).join(' · ')}</p>`:''}`
 }
-// Only split when both translations have a sentence boundary after the timed action.
-function splitWait([zh,en]){
+// Keep both languages on the same action, even when punctuation differs.
+function splitWait([zh,en],after){
+  if(after){
+    const a=zh.indexOf(after[0]),b=en.indexOf(after[1])
+    if(a>0&&b>0)return [
+      [zh.slice(0,a).replace(/[，。]?$/,'。'),en.slice(0,b).replace(/[.,]? (?:and |then )?$/,'.')],
+      [zh.slice(a),en[b].toUpperCase()+en.slice(b+1)]
+    ]
+  }
   const a=zh.match(/^(.+(?:分钟|小时)[^。]*。)(.+)$/)
   const b=en.match(/^(.+(?:minutes?|hours?)[^.]*\.)\s+(.+)$/i)
   if(a&&b&&!/分钟|小时|同时|期间/.test(a[2])&&!/meanwhile|minutes?|hours?/i.test(b[2]))return [[a[1],b[1]],[a[2],b[2]]]
+}
+const setupText=['清理操作台，洗净并备好这道菜的锅具。','Clear the work surface and set out clean cookware.']
+function taskHeading(phase,i){
+  const label=t('步骤 ','Step ')+(i+1)
+  if(phase==='advance')return t('提前准备','Prepare ahead')+' · '+label
+  if(phase==='setup')return t('准备锅具','Set up')
+  return phase==='return'?t('回到','Return to ')+label:label
+}
+function taskGuide(r,i,phase){
+  if(phase==='setup'){
+    const tools=cookwareFor(r)[i].tools.filter(k=>heatTools.has(k))
+    const rows=tools.map(k=>['tool-'+k,null,...kitchenTools[k],...setupText,vesselArt[k]])
+    return {r,i,rows,phase,text:setupText}
+  }
+  const timing=timedImages[r.id+'/'+i]
+  const overview=phase==='return'&&!timing?.return
+  const choice=overview?timing?.start:timing?.[phase]
+  const items=findVisuals(r,i)
+  let rows=items
+  if(choice)rows=choice.map(k=>typeof k==='number'?items[k]:techniqueByKey.get(k))
+  else if(phase==='advance'&&/泡|浸/.test(r.s[i][0]))rows=[techniqueByKey.get('soak')]
+  const parts=phase!=='advance'&&timing?.return&&splitWait(r.s[i],timing.after)
+  return {r,i,rows,phase,text:parts?parts[phase==='start'?0:1]:r.s[i],split:!!parts,overview}
+}
+function taskImages({r,i,phase,rows,overview}){
+  return `<div class="visuals" data-for-step="${i}" data-recipe="${r.id}" data-phase="${phase}">
+    ${overview?`<small class="muted">${t('整步图解','Whole step overview')}</small>`:''}
+    ${rows.map((row,n)=>visualTile(row,n,r,i)).join('')}</div>`
 }
 function timeRow(s,at,number,date){
   const {r,i,phase,wait}=s
   const setup=phase==='setup',begin=phase==='start'
   const key=r.id+'/'+i+'/'+phase
-  const label=t('步骤 ','Step ')+(i+1)
   const checked=meal.doneDate===date&&meal.done[key]
   const name=t(r.z,r.e)
-  const heading=setup?t('准备锅具','Set up'):begin?label:t('回到','Return to ')+label
+  const heading=taskHeading(phase,i)
   const when=at(s.end+wait)
-  const parts=s.finish&&splitWait(r.s[i])
-  const step=pair(parts?parts[begin?0:1]:r.s[i])
+  const guide=taskGuide(r,i,phase)
+  const step=pair(guide.text)
   const station=s.station?t('炉头 '+s.station,'Burner '+s.station):''
   return `<div class="time-row ${phase}" data-row="${key}">
     <label><input type="checkbox" data-task="${key}" aria-label="${esc(name+' · '+heading)}" ${checked?'checked':''}></label>
     <div class="slot"><time>${clockTime(at(s.start))}</time><small>${durationLabel(s.end-s.start)}</small></div>
     <div class="work">
       <div class="task-head"><a href="#dish/${r.id}/${i+1}"><b>${number}</b> ${esc(name)}</a><span>${heading}</span></div>
-      ${setup?`<p>${t('清理操作台，洗净并备好这道菜的锅具。','Clear the work surface and set out clean cookware.')}</p>`:begin?`${s.advance?`<strong>${t('完成提前准备后再做本步剩余操作。','Do only the work remaining after advance prep.')}</strong>`:''}${step}`:parts?step:
-        `<details open><summary>${t('等候结束，完成本步后续操作','Wait over. Finish the remaining actions in this step.')}</summary>${step}</details>`}
-      ${begin&&wait?`<div class="waiting">${icon('Clock3',15)}<span>${t('预计等候','Wait')} ${durationLabel(wait)} · ${clockTime(at(s.end))} – ${clockDate(when)===clockDate(at(s.start))?'':dayLabel(when)+' '}${clockTime(when)}${s.finish?t(' 回来处理',' · return then'):''}</span></div>`:''}
-      <div class="task-meta"><span>${[station,gearNames(setup?s.resources:s.tools)].filter(Boolean).join(' · ')}</span>
-        ${begin?`<details><summary>${s.added?'+'+durationLabel(s.added):t('增加时间','Add time')}</summary>
-          <label>${t('额外操作时间（分钟）','Extra hands-on minutes')}<input type="number" min="0" max="1440" step="1" value="${s.added}" data-extra="${i}" data-id="${r.id}"></label></details>`:''}
+      <div class="task-body">
+        <div>
+          ${setup?`<p>${step}</p>`:begin?`${s.advance?`<strong>${t('完成提前准备后再做本步剩余操作。','Do only the work remaining after advance prep.')}</strong>`:''}${step}`:guide.split?step:
+            `<details open><summary>${t('等候结束，完成本步后续操作','Wait over. Finish the remaining actions in this step.')}</summary>${step}</details>`}
+          ${begin&&wait?`<div class="waiting">${icon('Clock3',15)}<span>${t('预计等候','Wait')} ${durationLabel(wait)} · ${clockTime(at(s.end))} – ${clockDate(when)===clockDate(at(s.start))?'':dayLabel(when)+' '}${clockTime(when)}${s.finish?t(' 回来处理',' · return then'):''}</span></div>`:''}
+          <div class="task-meta"><span>${[station,gearNames(setup?s.resources:s.tools)].filter(Boolean).join(' · ')}</span>
+            ${begin?`<details><summary>${s.added?'+'+durationLabel(s.added):t('增加时间','Add time')}</summary>
+              <label>${t('额外操作时间（分钟）','Extra hands-on minutes')}<input type="number" min="0" max="1440" step="1" value="${s.added}" data-extra="${i}" data-id="${r.id}"></label></details>`:''}
+          </div>
+        </div>
+        ${taskImages(guide)}
       </div>
     </div>
   </div>`
@@ -123,6 +162,7 @@ function timeline(dishes){
       <div class="row"><h2>${t('烹饪时间表','Cooking timeline')}</h2><span class="counter" id="tasks-done">${complete} / ${events.length}</span></div>
       <progress id="task-progress" value="${complete}" max="${events.length}"></progress>
       <p class="muted">${t('时间格为预计操作时段。按原步骤掌握实际火候和时长，留在厨房照看炉灶。用量见各菜的调整清单。','Times are planning estimates. Follow the recipe for actual cooking durations, stay with the stove and use each dish’s adjusted quantities.')}</p>
+      <p class="muted visual-notice">${icon('Search',15)}${t('点图放大。AI 步骤图对应所选版本，技法图解仅示意操作。','Tap to enlarge. AI images show the selected recipe. Diagrams illustrate technique.')}</p>
       ${events.map(s=>{
         const d=at(s.start)
         const heading=clockDate(d)!==prior?`<h3 class="date-rule">${dayLabel(d)}</h3>`:''

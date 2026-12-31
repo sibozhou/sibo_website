@@ -356,15 +356,19 @@ function visualNotice(r){
   return `<p class="notice visual-notice">${icon('Search',15)}${text}</p>`
 }
 const viewer=document.querySelector('#viewer')
+let taskView
+const visualRows=i=>selected?findVisuals(selected,i):taskView.rows
 function showVisual(i,n,board=false){
-  const rows=board?knifeBoard:findVisuals(selected,i)
+  const r=selected||taskView.r
+  const rows=board?knifeBoard:visualRows(i)
   const row=rows[n], [key,,z,e,zh,en]=row
-  const frame=stepArt(selected,board?-1:i,key)
-  const sec=selected.s[i][2]
-  const where=sec!==undefined?timestamp(sec):(selected.level==='tips'?t('笔记','Note'):t('步骤','Step'))+' '+(i+1)
+  const frame=stepArt(r,board?-1:i,key)
+  const sec=r.s[i][2]
+  const setup=!selected&&taskView.phase==='setup'
+  const where=!selected?taskHeading(taskView.phase,i):sec!==undefined?timestamp(sec):(r.level==='tips'?t('笔记','Note'):t('步骤','Step'))+' '+(i+1)
   const count=rows.length
-  const sequence=!board&&!cook.open&&sec===undefined
-  const nav=count>1||(sequence&&selected.s.length>1)
+  const sequence=!!selected&&!board&&!cook.open&&sec===undefined
+  const nav=count>1||(sequence&&r.s.length>1)
   viewer.dataset.step=i
   viewer.dataset.item=n
   viewer.dataset.count=count
@@ -376,16 +380,16 @@ function showVisual(i,n,board=false){
       ${nav?`<button data-direction="-1" aria-label="${t('上一图','Previous illustration')}">${icon('ChevronLeft')}</button><button data-direction="1" aria-label="${t('下一图','Next illustration')}">${icon('ChevronRight')}</button>`:''}
       <button ${label('closeVisual',t('关闭','Close'))}>${icon('X',22)}</button>
     </div></div>
-    ${board?`<div class="cut-grid">${rows.map((row,n)=>visualTile(row,n,selected,-1)).join('')}</div>`: ''}
+    ${board?`<div class="cut-grid">${rows.map((row,n)=>visualTile(row,n,r,-1)).join('')}</div>`: ''}
     <h2 id="visual-title">${pair([z,e])}</h2>
-    ${board?'':filmButton(selected,i,frame?.cue||key)}
+    ${board||!selected?'':filmButton(r,i,frame?.cue||key)}
     <div class="art-pair">${renderArt(row,frame)}</div>
     ${frame?`<div class="frame-credit">${t('AI 步骤示意 · 数量和尺寸以食谱为准','AI step illustration · Follow the written quantities and dimensions')}</div>`:''}
-    ${frame?'':`<p>${pair([zh,en])}</p>`}
+    ${frame||setup?'':`<p>${pair([zh,en])}</p>`}
     ${key==='jig'?external('https://www.wenxuecity.com/book/?act=view&bookID=60521827&chapterID=6665078',t('传统刀工参考','Traditional knife-cut reference')):''}
-    ${frame?'':`<small>${t('通用技法图解，非本菜实物 · 不按比例','General technique diagram · Illustrative shapes only, not to scale')}</small>`}
+    ${frame?'':`<small>${setup?t('建议厨具','Suggested cookware'):t('通用技法图解，非本菜实物 · 不按比例','General technique diagram · Illustrative shapes only, not to scale')}</small>`}
     ${!board&&knifeBoard.some(c=>c===row||c[0]===row[6])?action('compareCuts',icon('Grid2X2',16)+t('对照常见刀工','Compare cuts'),'compare'):''}
-    ${board?action('backToStep',icon('ArrowLeft',16)+t('返回本步图解','Back to this step'),'compare'):`<div class="visual-source"><strong>${where} · ${esc(t(selected.z,selected.e))}</strong>${pair(selected.s[i])}</div>`}`
+    ${board?action('backToStep',icon('ArrowLeft',16)+t('返回本步图解','Back to this step'),'compare'):`<div class="visual-source"><strong>${where} · ${esc(selected?t(r.z,r.e):editionTitle(r))}</strong>${pair(selected?r.s[i]:taskView.text)}</div>`}`
   if(!viewer.open)viewer.showModal()
   if(board)viewer.querySelectorAll('.cut-grid button')[n].setAttribute('aria-pressed','true')
   viewer.scrollTop=0
