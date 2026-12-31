@@ -6,10 +6,12 @@ const roomName=()=>kitchen?.name||''
 const sameRoomData=(a,b)=>JSON.stringify(a)===JSON.stringify(b)
 function sharedMeal(){
   const {ids,adults,kids,burners,cooks,serve}=meal
+  // A new room only imports active cooks. Inside it, temporarily hidden slots stay reserved.
+  const slots=kitchen?Math.max(cooks,meal.cookNames.length,meal.cookRoles.length):cooks
   const result={ids,adults,kids,burners,cooks,serve,folded:!!meal.folded,
     dinnerDate:meal.dinnerDate||clockDate(new Date()),
-    cookNames:Array.from({length:cooks},(_,i)=>meal.cookNames[i]||''),
-    cookRoles:Array.from({length:cooks},(_,i)=>meal.cookRoles[i]||[])}
+    cookNames:Array.from({length:slots},(_,i)=>meal.cookNames[i]||''),
+    cookRoles:Array.from({length:slots},(_,i)=>meal.cookRoles[i]||[])}
   for(const k of ['servings','edits','yield','extra','leads','owners'])
     result[k]=Object.fromEntries(Object.entries(meal[k]).filter(([id])=>ids.includes(id)))
   result.checks={}
@@ -220,15 +222,21 @@ function watchKitchen(r){
 }
 function rememberCook(){
   const {code,token,expires,name}=kitchen
+  const slot=meal.cookNames.indexOf(name)
   save('roomName',name)
-  try{sessionStorage.setItem('lfg.room',JSON.stringify({code,token,expires,name}))}catch{}
+  try{sessionStorage.setItem('lfg.room',JSON.stringify({code,token,expires,name,slot}))}catch{}
+}
+function renameCook(name){
+  kitchen.name=name
+  rememberCook()
+  $('[data-room=name]').textContent=name
 }
 function enterRoom(data,name,code){
   const {token,revision,expires}=data
   const session={code:code||data.code,token,name,expires}
   const r=kitchen={...session,revision,confirmed:data.meal,personal:structuredClone(meal),backoff:1000}
-  rememberCook()
   replaceMeal(data.meal)
+  rememberCook()
   cookFilter='all'
   r.expiry=setTimeout(()=>{if(kitchen===r)leaveRoom(true)},Math.max(0,expires-Date.now()))
   drawRoom()
@@ -256,17 +264,22 @@ function roomDialog(mode){
     const name=form.elements.nickname.value.trim()
     if(!name)return form.elements.nickname.focus()
     if(rename){
-      kitchen.name=name
-      rememberCook()
+      const slot=meal.cookNames.indexOf(kitchen.name)
+      if(name!==kitchen.name&&meal.cookNames.includes(name)){
+        form.querySelector('[role=alert]').textContent=t('该名字已占用，请换一个。','That name is taken. Choose another.')
+        return
+      }
+      if(slot>=0)meal.cookNames[slot]=name
+      renameCook(name)
       dlg.close()
-      $('[data-room=name]').textContent=name
+      if(slot>=0){persistMeal();drawRoom()}
       return
     }
     const submit=form.querySelector('[type=submit]')
     submit.disabled=true
     try{
       const code=form.elements.code?.value
-      const data=await roomRequest(mode,joining?{code}:{meal:sharedMeal()})
+      const data=await roomRequest(mode,joining?{code,name}:{meal:sharedMeal(),name})
       if(!dlg.open||!form.isConnected)return
       dlg.close()
       enterRoom(data,name,code)
@@ -302,7 +315,8 @@ window.addEventListener('DOMContentLoaded',async()=>{
   dlg.innerHTML=`<h2 id="room-title">${t('正在连接房间','Connecting to room')}</h2>`
   dlg.showModal()
   try{
-    const data=await roomRequest('read',{code:entry.code,token:entry.token})
+    // Claim a slot once for sessions opened before automatic assignment.
+    const data=await roomRequest('read',{code:entry.code,token:entry.token,name:entry.slot===undefined?entry.name:undefined})
     if(dlg.open)enterRoom(data,entry.name,entry.code)
   }catch(e){
     if(e.message==='410')sessionStorage.removeItem('lfg.room')

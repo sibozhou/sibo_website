@@ -235,7 +235,9 @@ function updateRoles(selector){
 document.addEventListener('change',e=>{
   const el=e.target,{cookName:n,lead,solo}=el.dataset
   if(n!==undefined){
+    const previous=meal.cookNames[n]
     meal.cookNames[n]=el.value.trim()
+    if(previous&&previous===roomName()&&meal.cookNames[n])renameCook(meal.cookNames[n])
     // Keep the form mounted so the first tap after typing reaches its button.
     persistMeal()
     for(const label of document.querySelectorAll(`[data-display-name="${n}"]`))label.textContent=cookName(n)
