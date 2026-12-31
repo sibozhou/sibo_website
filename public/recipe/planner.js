@@ -146,7 +146,6 @@ function renderPlan(){
     </aside><section class="shop">
       <div id="shop-totals" aria-live="polite">${shoppingTotals(rows)}</div>
       ${rows.length?`
-        <p class="muted">${t('展开食材可按菜品查看和修改用量。单位不能换算时分列。“需核对”表示有用量未计入合计。','Expand an ingredient to see or edit each dish’s share. Incompatible units are listed separately. “Check amounts” flags quantities excluded from the total.')}</p>
         ${meal.ids.some(id=>byId.get(id).rating.score===null)?`<p class="notice scaled-note">${t('菜单中有资料不全的版本，请对照原片补全食材。','Your meal includes incomplete versions. Check their episodes for missing ingredients.')}</p>`:''}
         ${rows.map(shoppingRow).join('')}
         ${roomName()?'':`<button class="reset" data-action="unshop" ${rows.some(shoppingClaim)?'':'hidden'}>${icon('RotateCcw',14)}${t('清空勾选','Clear checks')}</button>`}`:

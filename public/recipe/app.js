@@ -416,7 +416,6 @@ function dish(){
           ${mealButton(r)}${r.y||r.b&&!r.bTitle?action('openGuide',icon('SquarePlay',18)+t('原片导览','Video guide'),'line'):''}`:mealButton(r)}</div>`:''}
       </section>
     </div>
-    ${r.tip?`<div class="tip">${icon('ChefHat',24)}${pair(r.tip)}</div>`:''}
     ${r.s.length&&referenceOnly(r)?`<div class="tip warning">${icon('CircleAlert')}${pair(['本期含生食或腌制水产。仅供了解技法，腌制不能可靠杀灭寄生虫。请彻底煮熟后食用。','This episode discusses raw or cured seafood. Curing does not reliably kill parasites. Treat the demonstration as reference only and cook seafood thoroughly.'])}</div>`:''}
     ${r.i.length&&r.s.length?`<div class="jump">
       <button data-jump="#ingredients">${t('食材','Ingredients')}</button>
