@@ -14,7 +14,7 @@ const servingGuides = {
   dSu3RcS_EmI:[2,{猪通脊:150,葱:5,姜:5,黄酒:5,玉米淀粉:40,料酒:5,老抽:2,水淀粉:10}],
   '6mm-RuknFIY':[2,{西红柿:200,葱:5,水淀粉:5,小葱:3,食用油:15}],
   SP4ikIjmJM4:[4,{五花肉:175,芹菜:10,胡萝卜:15,洋葱:15,黄酒:20,姜:5,小葱:10,食用油:5,白糖:5,冰糖老抽:5,冰糖:5}],
-  vPgUWvmjCRM:[2,{带鱼:250,鸡蛋液:25,葱:10,姜:5,蒜:5,香油:2,干辣椒:1,甜面酱:5,黄豆酱油:5,醋:5,糖:3}],
+  vPgUWvmjCRM:[2,{带鱼:250,葱:10,姜:5,蒜:5,香油:2,干辣椒:1,甜面酱:5,黄豆酱油:5,醋:5,糖:3}],
   _2y1YbNTOMo:[2,{带鱼:250,洋葱:20,芹菜:15,胡萝卜:15,花椒:1,姜:5,小葱:10,黄酒:10,玉米淀粉:15}],
   h18CcvASg8Q:[2,{带鱼:300,洋葱:20,芹菜:15,胡萝卜:15,黄酒:10,玉米淀粉:20,姜:5,花椒:1,葱:10,干辣椒:1,冰糖老抽:2,香油:2,香菜:3}],
   '9EEI9DWwlqs':[2,{带鱼:300,葱:10,姜:5,黄酒:10,芝麻:3}],
@@ -41,6 +41,8 @@ const servingBatches = {
   蘸汁牛肋:6,蘸水羊肉:6,东坡牛肉:6,黄瓜三吃:6,脆炸时蔬:6,樟茶芝麻鸭排:6,炒红果:8,酱烧牛肋:8,香酥牛肉:10,
   捞汁小海鲜:10,二伯醉蟹:15,盟主醉蟹:15,清蒸桂鱼:20, // sauce made with 2.5 kg water
   馋酱:50, // 1.15 kg of seafood and ham, plus an infused oil batch
+  BV1164y1F7hv:3, // One packet serves three.
+  BV1cRgVzJEa7:5, // Ten eggs, estimated at two per adult.
   // Identical titles with different batch sizes.
   'Du4-GauB1QQ':12,aRvk20MHF9Y:6,djKuRnVBfqA:3,nH1czWvmY9o:15,rUs2d_SKmgM:4,
   '-ZGra58CNM0':15,yCaNRoPY65w:10,'478_IKg9ISc':10,kKGoeBkxcoc:8,'Ev4LcA-xXjs':5,'aT-5iomrlK8':20,'04C3ll-BaEw':12,xwJf2J5SFd0:5,'48qp32flKlU':4

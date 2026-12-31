@@ -44,7 +44,7 @@ const VERSIONS = [
   ]},
   {name:["扬州炒饭","Yangzhou Fried Rice"], aliases:"揚州炒飯 yangzhouchaofan", editions:[
     ["6pWP6cy8BZI","先用蛋黄拌匀米饭，出锅前沿锅边淋少许鸡汤。","Coat the rice with egg yolks first. Drizzle chicken stock around the wok near the end.",483],
-    ["BV1si4y1V7H1","配料有海参丁、金华火腿丁和熟鸡肉。","The mix includes diced sea cucumber, Jinhua ham and cooked chicken."]
+    ["BV1si4y1V7H1","先炒蛋，再放熟配料和米饭，出锅撒炸干贝丝。","Scramble the egg, add the cooked mix-ins and rice, then finish with fried scallop strands."]
   ]},
   {name:["沙琪玛","Sachima"], aliases:"沙琪瑪 shaqima", editions:[
     ["2AekUU8CL8w","橙汁和麦芽糖熬成糖浆，再拌入金桔粒。","Simmer orange juice and maltose into a syrup, then stir in diced kumquat.",701],
@@ -366,7 +366,7 @@ const VERSIONS = [
   ]},
   {name:["乾隆白菜","Qianlong Cabbage Salad"], aliases:"qianlongbaicai 麻酱拌白菜", editions:[
     ["CvU8cmkxOUA","麻酱里加镇江香醋和蜂蜜，拌到菜叶挂汁、盆底不积汁。","Blend sesame paste with Zhenjiang vinegar and honey, then toss until the dressing coats the leaves without pooling."],
-    ["BV1ch41147Tq","麻酱先与糖搅匀，再加镇江香醋调至细滑。","Stir sugar into the sesame paste before mixing in Zhenjiang vinegar until smooth."],
+    ["BV1ch41147Tq","麻酱先拌白糖，加香醋，用矿泉水澥开，最后加蜂蜜。","Stir sugar and vinegar into sesame paste, thin with mineral water and finish with honey."],
     ["BV1Aa1WzBEfN","改良版用手轻拌嫩白菜叶，装盘时向上堆起。","In this variation, gently dress the tender leaves by hand and pile them high on the plate."],
     ["BV1i1s26sEm9","原版顺着叶片纵向分开，麻酱加酱油调匀。","The original version separates the leaves lengthwise and blends sesame paste with soy sauce."],
     ["BV1c5DvBtEQU","白菜叶手撕小片，拌入香醋、蜂蜜和酱油调的麻酱汁。","Tear the leaves into small pieces and toss with a sesame dressing flavored with vinegar, honey and soy sauce."]
@@ -618,7 +618,7 @@ const VERSIONS = [
   ]},
   {name:["酸梅汤","Sour Plum Drink"], aliases:"酸梅湯 suanmeitang", editions:[
     ["BV1PX4y1n7Ht","酸梅汤加冰，插一小枝迷迭香点缀。","Serve over ice with a small sprig of rosemary."],
-    ["BV1164y1F7hv","桂花风味，煮汤的小料先装进料包。","For this osmanthus version, bundle the aromatics in a sachet before simmering."]
+    ["BV1164y1F7hv","一包配1.5升水，最后15分钟加桂花和冰糖，冷藏浸泡一夜。","Use 1.5 L water per packet. Add osmanthus and rock sugar for the final 15 minutes, then steep overnight in the refrigerator."]
   ]},
   {name:["葱油","Scallion Oil"], aliases:"蔥油 congyou", editions:[
     ["BV1ZMopBvEdJ","小葱先下，蒜粒后放，还用大葱、紫洋葱和香菜。","Fry scallions before the garlic, with bunching onions, red onion and cilantro in the mix."],
@@ -715,6 +715,8 @@ const VERSIONS = [
 
 // Independent episode credits. Full name, English name, optional on-screen name.
 const chefsByEdition = {
+  "-ZGra58CNM0":["李师傅","Li"],
+  "UVQwAKil1L0":["徐萌","Xu Meng"],
   "u9XrtajClEU":["杜伯伯","Du Bobo"],
   "LE0hdsuBI-Y":["七爷","Qi Ye"],
   "jg3lN1hga8U":["七爷","Qi Ye"],

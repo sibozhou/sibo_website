@@ -22,6 +22,8 @@ function mealInit() {
       }
     }
   }
+  // This slot used to repeat the pork mixture. Its new ingredient is sugar.
+  if(edition<6&&saved.edits?.fgFnTnB7zuA)delete saved.edits.fgFnTnB7zuA[11]
   Object.assign(meal,saved)
   meal.ids = [...new Set(meal.ids)].filter(id=>byId.has(id))
   // Older per-dish overrides stored just the adult count.
@@ -29,7 +31,7 @@ function mealInit() {
     if(typeof n==='number')meal.servings[id]={adults:n,kids:0}
 }
 function persistMeal() {
-  save('meal',{...meal,edition:5})
+  save('meal',{...meal,edition:6})
 }
 
 function dinerCounts(id) {
