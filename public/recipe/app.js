@@ -328,15 +328,6 @@ function times(zh){
 function stepTimer(s){
   return (selected.gap?[]:times(s[0])).map(n=>`<button class="time" data-time="${n}" aria-label="${t('计时','Start timer')} ${timestamp(n)}">${icon('Timer',16)} ${timestamp(n)}</button>`).join('')
 }
-function caution(r) {
-  const raw=referenceOnly(r)
-  return `${raw?`<div class="tip warning">${icon('CircleAlert')}${pair(['本期含生食或腌制水产。仅供了解技法，腌制不能可靠杀灭寄生虫。请彻底煮熟后食用。','This episode discusses raw or cured seafood. Curing does not reliably kill parasites. Treat the demonstration as reference only and cook seafood thoroughly.'])}</div>`:''}
-  <details class="safety"><summary>${icon('ShieldCheck',17)}${t('食品安全与计量说明','Food safety & measurements')}</summary>
-    <p>${t('大陆市制1斤为500克，1两为50克。原文的勺没有固定容量。油温用成数描述，并非精确温度。范围计时仅供参考，计时结束后请检查熟度。','In mainland measures, 1 jin is 500 g and 1 liang is 50 g. Spoon sizes are unspecified. Traditional oil-heat levels are approximate. A timer is a reminder. Check doneness before serving.')}</p>
-    <p>${t('家庭厨房请避免冲洗生肉和禽肉。生熟分开并冷藏腌制。用温度计检查中心温度，禽肉74°C，碎猪牛羊肉71°C，鱼63°C。整切猪牛羊肉63°C并静置3分钟。压力锅务必按说明完全泄压再开盖。','Avoid washing raw meat or poultry. Separate raw and cooked foods and marinate in the refrigerator. Check poultry at 74°C, ground pork, beef or lamb at 71°C, and fish at 63°C. Rest whole cuts of pork, beef or lamb for 3 minutes after reaching 63°C. Follow the pressure cooker manual and release pressure fully before opening.')}</p>
-    <p>${external('https://www.foodsafety.gov/food-safety-charts/safe-minimum-internal-temperatures','FoodSafety.gov')} · ${external('https://ask.fsis.usda.gov/article/Should-I-wash-chicken-or-other-poultry-before-cooking','USDA')} · ${external('https://www.cdc.gov/paragonimus/about/','CDC')} · ${external('https://www.fda.gov/food/buy-store-serve-safe-food/selecting-and-serving-fresh-and-frozen-seafood-safely','FDA')} · ${external('https://www.cdc.gov/clonorchis/about/','CDC Clonorchis')} · ${external('https://ask.fsis.usda.gov/article/At-what-temperature-should-I-hold-hot-foods','USDA 60°C')}</p>
-  </details>`
-}
 function step(r,i){
   const s=r.s[i]
   return `<li><span class="num">${String(i+1).padStart(2,'0')}</span><div>${pair(s)}${stepTimer(s)}${filmButton(r,i)}${visuals(r,i)}</div></li>`
@@ -385,7 +376,7 @@ function dish(){
       </section>
     </div>
     ${r.tip?`<div class="tip">${icon('ChefHat',24)}${pair(r.tip)}</div>`:''}
-    ${r.s.length?caution(r):''}
+    ${r.s.length&&referenceOnly(r)?`<div class="tip warning">${icon('CircleAlert')}${pair(['本期含生食或腌制水产。仅供了解技法，腌制不能可靠杀灭寄生虫。请彻底煮熟后食用。','This episode discusses raw or cured seafood. Curing does not reliably kill parasites. Treat the demonstration as reference only and cook seafood thoroughly.'])}</div>`:''}
     ${r.i.length&&r.s.length?`<div class="jump">
       <button data-jump="#ingredients">${t('食材','Ingredients')}</button>
       <button data-jump=".directions">${t('步骤','Steps')}</button>

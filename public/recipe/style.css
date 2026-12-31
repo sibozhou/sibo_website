@@ -23,7 +23,7 @@ input{accent-color:var(--red)}
 .wrap,#feature+#library{margin-inline:var(--gutter)}
 main:has(#feature){margin-inline:0}
 header{border-bottom:1px solid var(--line)}
-.masthead,nav,nav a,.brand,.switch,.kicker,.stats,.actions,.primary,.mark,.slider,.meta,.line,.tools,.search,.chips,.find,.row,.outside,.back,.back button,.links,.tip,.reset,.time,.cue,.safety summary,.controls button,footer,footer a,#timer:not(:empty),.view,.applied,.applied button,.card-actions,.mini{display:flex;align-items:center}
+.masthead,nav,nav a,.brand,.switch,.kicker,.stats,.actions,.primary,.mark,.slider,.meta,.line,.tools,.search,.chips,.find,.row,.outside,.back,.back button,.links,.tip,.reset,.time,.cue,.controls button,footer,footer a,#timer:not(:empty),.view,.applied,.applied button,.card-actions,.mini{display:flex;align-items:center}
 .masthead,.row,.tools,.back,footer{justify-content:space-between}
 .skip{position:fixed;top:0;left:1rem;transform:translateY(-110%);z-index:10;padding:12px;background:white}
 .skip:focus{transform:none}
@@ -114,7 +114,7 @@ article .variant,.source-list .variant{font-size:14px;margin:8px 0 0}
 .card-actions .compare{margin-right:auto}
 .card-actions .mini:first-child,.card-actions .mark:first-child{margin-left:auto}
 .detail-top .variant{font-size:16px}
-.meta,.muted,.notice,.safety p,.intro p,.intro details,.source-list small{color:var(--muted)}
+.meta,.muted,.notice,.intro p,.intro details,.source-list small{color:var(--muted)}
 .meta{font-size:13px;gap:9px;flex-wrap:wrap}
 .list article{display:grid;grid-template-columns:1fr 190px;border-bottom:1px solid var(--line);gap:3%;padding:20px 0;align-items:center}
 .list article>a{display:grid;grid-template-columns:108px 1fr 198px;gap:5%;align-items:center}
@@ -155,11 +155,7 @@ aside{border-top:2px solid var(--ink);padding:20px;background:#f0efe9}
 .body h2,#related h2{font-size:29px;letter-spacing:-.6px}
 .directions{padding-top:20px;border-top:2px solid var(--ink)}
 .directions h2,.intro h1{margin-bottom:15px}
-.safety{margin-top:20px;border-bottom:1px solid var(--line);padding:0 0 20px}
-.safety summary{font-size:14px;color:#666056;gap:7px}
-.safety summary:after{content:'+';margin-left:auto}
-.safety[open] summary:after{content:'−'}
-.safety p,.notice{font-size:14px;margin:10px 0}
+.notice{font-size:14px;margin:10px 0}
 .muted{font-size:13px;line-height:1.55;margin-bottom:10px}
 .counter{color:var(--red);font-weight:650}
 progress{height:5px;width:100%;border:0;margin:14px 0 16px;display:block;border-radius:6px;overflow:hidden;background:#ebe7dd}
