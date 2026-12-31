@@ -2,15 +2,23 @@ const meal = {ids:[], adults:2, kids:0, servings:{}, yield:{}, edits:{}, checks:
   serve:'19:00', burners:2, extra:{}, done:{}}
 
 function mealInit() {
-  const {edition,...saved} = load('meal',{})
+  const {edition=0,...saved} = load('meal',{})
   delete saved.shared
   // Earlier lists stored custom amounts by ingredient position.
-  if (edition!==4 && saved.edits) {
+  if (edition<5 && saved.edits) {
     for (const id of Object.keys(saved.edits)) {
       const r=byId.get(id)
-      for(const map of [!edition&&r?.previousItems,edition!==3&&r?.v2Items,r?.v3Items]){
-        if (map) saved.edits[id] = Object.fromEntries(Object.entries(saved.edits[id])
-          .filter(([i])=>map[i]>=0).map(([i,value])=>[map[i],value]))
+      for(const map of [!edition&&r?.previousItems,edition<3&&r?.v2Items,edition<4&&r?.v3Items,r?.v4Items]){
+        if (!map) continue
+        const edits={}
+        for(const [i,value] of Object.entries(saved.edits[id])){
+          const j=map[i]
+          if(!(j>=0))continue
+          // A cook may have entered separate amounts for both names of sesame oil.
+          const prior=edits[j]
+          edits[j]=prior&&map===r.v4Items?prior.map((v,k)=>v+'+'+value[k]):value
+        }
+        saved.edits[id]=edits
       }
     }
   }
@@ -21,7 +29,7 @@ function mealInit() {
     if(typeof n==='number')meal.servings[id]={adults:n,kids:0}
 }
 function persistMeal() {
-  save('meal',{...meal,edition:4})
+  save('meal',{...meal,edition:5})
 }
 
 function dinerCounts(id) {

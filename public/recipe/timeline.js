@@ -16,7 +16,7 @@ function dishTools(r,compact=false){
   return `<details class="dish-tools" ${compact?'':'open'}><summary>${title} · ${list.length}</summary>${body}<p class="muted">${note}</p></details>`
 }
 function gearTitle(r,thumbnail=false){
-  return `<a class="gear-dish" href="#dish/${r.id}">${thumbnail?picture(r):''}<span>${pair([r.z,r.e])}${r.variant?pair(r.variant,'variant'):''}</span></a>`
+  return `<a class="gear-dish" href="#dish/${r.id}">${thumbnail?picture(r):''}<span>${pair([r.z,r.e])}${mealByline(r)}</span></a>`
 }
 function equipmentList(dishes){
   const kits=dishes.map(r=>({r,keys:allTools(r)}))

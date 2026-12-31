@@ -92,7 +92,7 @@ function renderPlan(){
       ${meal.ids.map(id=>{
         const r=byId.get(id)
         return `<div class="plan-dish">
-          <div class="row"><a href="#dish/${id}">${picture(r)}<span>${pair([r.z,r.e])}${r.variant?pair(r.variant,'variant'):''}</span></a>
+          <div class="row"><a href="#dish/${id}">${picture(r)}<span>${pair([r.z,r.e])}${mealByline(r)}</span></a>
           <button data-meal="${id}" aria-label="${esc(t('移出菜单','Remove')+' · '+editionTitle(r))}">${icon('X')}</button></div>
           ${dinerControls(r)}
           <small>${portionLine(r)}</small>

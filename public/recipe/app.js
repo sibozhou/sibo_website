@@ -24,13 +24,16 @@ function pair([z,e],cl='') {
   return `<span class="pair ${cl}"><span lang="${t('zh-Hans','en')}">${esc(t(z,e))}</span></span>`
 }
 const byId = new Map(RECIPES.map(r => [r.id,r]))
-for(const r of RECIPES)if(!r.other)r.rating=complexity(r)
+for(const r of RECIPES)if(!r.other){
+  r.rating=complexity(r)
+  r.chef=chefsByEdition[r.id]
+}
 mealInit()
 for(const family of VERSIONS){
   for(const [id,z,e,bSeconds] of family.editions){
     const r=byId.get(id)
     r.variant=[z,e]
-    r.bSeconds=bSeconds
+    if(bSeconds)r.bSeconds=bSeconds
     r.families??=[]
     r.families.push(family)
   }
@@ -46,7 +49,7 @@ function familyMatches(f,q){
 }
 const searchText = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[\s’'&·-]/g,'')
 const index = new Map(RECIPES.map(r=>[r.id,searchText([r.z,r.e,...r.i.map(p=>p.slice(0,2).join(' ')),...(r.tech||[]),r.alias||'',
-  ...(r.families||[]).flatMap(f=>[...f.name,f.aliases]),...(r.variant||[]),r.d].join(' '))]))
+  ...(r.families||[]).flatMap(f=>[...f.name,f.aliases]),...(r.chef||[]),...(r.variant||[]),r.d].join(' '))]))
 let page, selected, slide=0, query='', group=0, level='', sort='', source='all', limit=24, scrollYBefore=0
 let checked=[], current=0, timer=load('timer',null), toastJob
 const filterDialog=$('#filters'), cook=$('#cook'), versionDialog=$('#versions')
@@ -109,9 +112,9 @@ function card(r) {
   return `<article${cover?'':' class="text-card"'}><a href="#dish/${r.id}">
     ${cover}
     <div class="name">
-      <div class="meta">${r.variant&&r.d?r.d.slice(0,4):t(...categories[r.c])}<i></i>${hasPhotoGuide(r)?t(r.s.length+' 步配图',r.s.length+' illustrated steps'):t(...levels[r.level])}</div>
+      <div class="meta">${r.families?editionDate(r):t(...categories[r.c])}<i></i>${hasPhotoGuide(r)?t(r.s.length+' 步配图',r.s.length+' illustrated steps'):t(...levels[r.level])}</div>
       <h3>${pair([r.z,r.e])}</h3>
-      ${r.variant?pair(r.variant,'variant'):''}
+      ${chefLine(r)}
       ${!cover&&r.i.length?`<p>${esc(r.i.slice(0,4).map(([z,e])=>t(z,e)).join(' · '))}</p>`:''}
     </div>
     ${scoreLine(r,true)}
@@ -140,7 +143,7 @@ function collection() {
     <div class="tools">
       <h2>${src?t('来源索引','Source index'):home?t('食谱索引','Recipe index'):t('我的收藏','Saved recipes')} <span id="total" aria-live="polite"></span></h2>
       <div class="find">
-        <label class="search">${icon('Search')}<input id="q" type="search" value="${esc(query)}" aria-label="${t('搜索','Search')}" placeholder="${src?t('搜索来源','Search sources'):t('菜名、拼音或食材','Dish or ingredient')}"></label>
+        <label class="search">${icon('Search')}<input id="q" type="search" value="${esc(query)}" aria-label="${t('搜索','Search')}" placeholder="${src?t('搜索来源','Search sources'):t('菜名、主厨、拼音或食材','Dish, chef or ingredient')}"></label>
         ${src?'':`<button class="line${sort||level?' active':''}" ${label('filters',t('筛选与排序','Filter and sort'))}>${icon('SlidersHorizontal',17)}<span>${t('筛选','Filters')}</span></button>${viewSwitch()}`}
       </div>
     </div>
@@ -165,7 +168,7 @@ function results() {
     list=source==='w'?WEIBO.filter(w=>searchText(w.title+w.en).includes(q)):
     RECIPES.filter(r=>matched(r)&&(source==='all'||(source==='other'?r.other:r[source])))
   } else {
-    list=entries.filter(r=>(!savedPage||saved.has(r.id))&&(!group||r.c===group)&&(!level||r.level===level||level==='photos'&&dishArt(r)||level==='gallery'&&hasPhotoGuide(r)||level==='methods'&&r.rating.score!==null||level==='versions'&&r.variant||level==='missing'&&r.rating.score===null)&&matched(r))
+    list=entries.filter(r=>(!savedPage||saved.has(r.id))&&(!group||r.c===group)&&(!level||r.level===level||level==='photos'&&dishArt(r)||level==='gallery'&&hasPhotoGuide(r)||level==='methods'&&r.rating.score!==null||level==='versions'&&r.families||level==='missing'&&r.rating.score===null)&&matched(r))
     if(scoreOrders[sort])orderByScore(list,sort)
     if(q&&!sort){
       const score=r=>[r.z,r.e].some(x=>searchText(x)===q)?0:searchText(r.z+r.e+r.alias).includes(q)||r.families?.some(f=>familyMatches(f,q))?1:2
@@ -215,7 +218,7 @@ function external(url,text) {
 }
 const youtube=(id,sec=0)=>'https://www.youtube.com/watch?v='+id+(sec?'&t='+Math.floor(sec)+'s':'')
 function links(r) {
-  const duration=sec=>(r.variant||r.bSeconds)&&sec?' '+timestamp(sec):''
+  const duration=sec=>(r.families||r.bSeconds)&&sec?' '+timestamp(sec):''
   const cut=r.bTitle?' · '+t(...r.bTitle):''
   return [r.y&&external(youtube(r.y),'YouTube'+duration(r.sec)),
     ...(r.b||[]).map((b,i)=>external('https://www.bilibili.com/video/'+b+'/', 'Bilibili'+(i?' '+(i+1):'')+duration(r.bSeconds||r.sec)+cut)),
@@ -223,8 +226,27 @@ function links(r) {
     !r.y&&r.credit&&external(r.credit,t('字幕档案','Caption archive')),
     r.url&&external(r.url,r.draft?t('字幕草稿','Subtitle draft'):t('补充来源','Reference'))].filter(Boolean).join('')
 }
+function editionDate(r){
+  if(r.d)return r.d
+  if(r.b)return 'Bilibili '+timestamp(r.bSeconds||r.sec)
+  return r.w?'Weibo':t('字幕档案','Caption archive')
+}
+function chefLine(r,showUnknown=false){
+  if(!r.chef)return showUnknown?pair(['主厨待核实','Chef unconfirmed'],'variant muted'):''
+  const [zh,en,alias]=r.chef
+  const joint=zh.includes('、')
+  const nickname=alias&&!joint&&!r.z.includes(alias)?'（'+alias+'）':''
+  return pair(['主厨 · '+zh+nickname,(joint?'Chefs ':'Chef ')+en],'variant')
+}
+function editionLabel(r){
+  return [r.chef&&t(...r.chef),r.families&&editionDate(r)].filter(Boolean).join(' · ')
+}
 function editionTitle(r){
-  return t(r.z,r.e)+(r.variant?' · '+t(...r.variant):'')
+  return [t(r.z,r.e),editionLabel(r)].filter(Boolean).join(' · ')
+}
+function mealByline(r){
+  const label=editionLabel(r)
+  return label?`<span class="variant">${esc(label)}</span>`:''
 }
 function compareButton(r,compact=false){
   if(!r.families)return ''
@@ -261,9 +283,10 @@ function compare(r,tab=Math.max(0,r.families.findIndex(f=>familyMatches(f,search
       <div class="edition" ${r===d?'aria-current="true"':''}>
         <a href="#dish/${d.id}">
           <div class="edition-summary">
-            <span class="meta">${r===d?`<b>${icon('Check',14)}${selected?.id===d.id?t('当前版本','Current'):t('已选版本','Selected')}</b>`:''}${d.d||t('日期不详','Undated')} · ${t(...levels[d.level])}</span>
+            <span class="meta">${r===d?`<b>${icon('Check',14)}${selected?.id===d.id?t('当前版本','Current'):t('已选版本','Selected')}</b>`:''}${editionDate(d)} · ${t(...levels[d.level])}</span>
             ${d.z!==f.name[0]?pair([d.z,d.e],'edition-name'):''}
-            ${pair(d.variant,'variant')}
+            ${chefLine(d,true)}
+            ${pair(d.variant,'edition-note')}
             ${hasPhotoGuide(d)?`<small class="with-photos">${t('本版每步配图','Photos for every step')}</small>`:''}
           </div>
           ${scoreLine(d)}
@@ -296,7 +319,7 @@ function sourceRow(r) {
       r.url.includes('/7455253905/')?t('原索引链接指向另一账号，内容待核实。','This indexed link points to another account. Destination unconfirmed.'):''
     return `<div class="row"><div>${pair([r.title,r.en])}${note?`<small>${note}</small>`:''}</div>${external(r.url,'Weibo')}</div>`
   }
-  const name=pair([r.z,r.e])+(r.variant?pair(r.variant,'variant'):'')
+  const name=pair([r.z,r.e])+chefLine(r)
   return `<div class="row"><div>${r.other?name:`<a href="#dish/${r.id}">${name}</a>`}<small>${[r.d,r.other?t('其他节目','Other video'):t(...levels[r.level])].filter(Boolean).join(' · ')}</small></div><div class="links">${links(r)}</div></div>`
 }
 function timestamp(s) {
@@ -343,9 +366,13 @@ function ingredients() {
 }
 function readChecks(r){
   const names=load('ingredients.'+r.id,null)
-  if(names)return r.i.flatMap(([name],i)=>names.includes(name)?[i]:[])
+  if(names){
+    const marked=new Set(names.map(name=>name==='快乐油'||name==='欢乐油'?'香油':name))
+    return r.i.flatMap(([name],i)=>marked.has(name)?[i]:[])
+  }
   // Earlier copies saved positions. Map those to the corrected list once it changes.
-  return load('checked.'+r.id,[]).map(i=>r.originalChecks?r.originalChecks[i]:i).filter(i=>i>=0&&i<r.i.length)
+  const indices=load('checked.'+r.id,[]).map(i=>r.originalChecks?r.originalChecks[i]:i)
+  return [...new Set(indices)].filter(i=>i>=0&&i<r.i.length)
 }
 function storeChecks(){
   save('ingredients.'+selected.id,checked.map(i=>selected.i[i][0]))
@@ -366,9 +393,9 @@ function dish(){
       <section>
         <div class="edition-tools"><div class="kicker"><i></i>${t(...levels[r.level])}</div>${compareButton(r)}</div>
         <h1>${pair([r.z,r.e])}</h1>
-        ${r.variant?pair(r.variant,'variant'):''}
+        ${chefLine(r,true)}
         <div>${scoreLine(r)}${scoreHelp()}</div>
-        <div class="meta">${[r.d||(r.variant?t('日期不详','Undated'):''),r.sec&&!r.variant&&!r.bSeconds?t('视频 '+timestamp(r.sec),'Video '+timestamp(r.sec)):'',r.s.length?countSteps(r):''].filter(Boolean).join(' &nbsp; · &nbsp; ')}</div>
+        <div class="meta">${[r.families?editionDate(r):r.d,r.sec&&!r.families&&!r.bSeconds?t('视频 '+timestamp(r.sec),'Video '+timestamp(r.sec)):'',r.s.length?countSteps(r):''].filter(Boolean).join(' &nbsp; · &nbsp; ')}</div>
         <div class="links">${links(r)}</div>
         ${r.y&&Math.abs(r.bSeconds-r.sec)>60?`<p class="muted">${t('两平台片长相差超过一分钟，请按平台核对时间点。','Runtimes differ by over a minute. Use the timestamps for your platform.')}</p>`:''}
         ${r.i.length?`<div class="cook-options">${hasSteps?`${action('cook',icon('ChefHat',21)+(current?t('继续烹饪','Resume cooking'):t('开始烹饪','Start cooking')),'primary')}

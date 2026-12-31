@@ -216,7 +216,8 @@ dialog h2{font-size:27px}
 .edition>a>svg{position:absolute;right:0;top:50%;color:var(--red)}
 .edition>a:hover .variant,.edition>a:hover .variant>span{color:var(--red)}
 .edition-name{display:block;font-weight:650;margin-top:7px}
-.edition .variant{margin-top:6px}
+.edition .variant{margin:6px 0 0}
+.edition-note{display:block;margin:5px 0;color:var(--muted);font-size:14px;line-height:1.55}
 .edition .outside{font-size:13px}
 .rating{display:flex;align-items:baseline;flex-wrap:wrap;gap:3px 15px;font-size:13px;line-height:1.6;color:var(--muted)}
 .rating strong{font-size:14px;color:var(--red);font-variant-numeric:tabular-nums}
