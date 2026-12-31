@@ -69,7 +69,7 @@ function header() {
   document.documentElement.lang=lang==='zh'?'zh-Hans':'en'
   $('.skip').textContent=t('跳至正文','Skip to content')
   $('#mast').innerHTML=`
-    <a href="#recipes" class="brand">Recipe <span lang="zh-Hans">菜谱</span></a>
+    <a href="#recipes" class="brand" lang="en">${siteTitle}</a>
     <nav>${[['recipes','食谱','Recipes'],['meal','菜单','Meal plan',meal.ids.length],['saved','收藏','Saved',saved.size]].map(([id,zh,en,n])=>
       `<a href="#${id}" ${page===id?'aria-current="page"':''}>${t(zh,en)}${n?`<small>${n}</small>`:''}</a>`).join('')}</nav>
     <div class="switch" role="group" aria-label="${t('语言','Language')}">${[['en','EN'],['zh','中文']].map(([id,n])=>`<button data-lang="${id}" lang="${id}" aria-pressed="${lang===id}">${n}</button>`).join('')}</div>`
