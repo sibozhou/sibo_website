@@ -8,7 +8,7 @@ const categories = [
   ['主食','Staples'], ['汤羹','Soups'], ['甜点与饮品','Sweets & Drinks'], ['其他','Other']
 ]
 const levels = {
-  guide:['精编食谱','Detailed guide'], edited:['双语做法','Bilingual method'],
+  guide:['精编食谱','Detailed guide'], edited:['分步做法','Step-by-step method'],
   chapters:['分段视频','Video chapters'], captions:['字幕整理做法','From timed captions'],
   tips:['技巧摘记','Partial notes'], video:['原片索引','Source only']
 }
@@ -18,10 +18,10 @@ function load(key, fallback) {
 function save(key,value) {
   try { localStorage.setItem('lfg.'+key, JSON.stringify(value)) } catch { notify(t('浏览器无法保存更改','Storage unavailable in this browser')) }
 }
-let lang = load('lang','both')
+let lang = load('lang','en')==='zh'?'zh':'en'
 const t = (zh,en) => lang === 'zh' ? zh : en
 function pair([z,e],cl='') {
-  return `<span class="pair ${cl}">${lang==='en'?'':'<span lang="zh-Hans">'+esc(z)+'</span>'}${lang==='zh'?'':'<span lang="en">'+esc(e)+'</span>'}</span>`
+  return `<span class="pair ${cl}"><span lang="${t('zh-Hans','en')}">${esc(t(z,e))}</span></span>`
 }
 const byId = new Map(RECIPES.map(r => [r.id,r]))
 for(const r of RECIPES)if(!r.other)r.rating=complexity(r)
@@ -64,11 +64,12 @@ function notify(text) {
 }
 function header() {
   document.documentElement.lang=lang==='zh'?'zh-Hans':'en'
+  $('.skip').textContent=t('跳至正文','Skip to content')
   $('#mast').innerHTML=`
     <a href="#recipes" class="brand">Recipe <span lang="zh-Hans">菜谱</span></a>
     <nav>${[['recipes','食谱','Recipes'],['meal','菜单','Meal plan',meal.ids.length],['saved','收藏','Saved',saved.size],['sources','来源','Sources']].map(([id,zh,en,n])=>
       `<a href="#${id}" ${page===id?'aria-current="page"':''}>${t(zh,en)}${n?`<small>${n}</small>`:''}</a>`).join('')}</nav>
-    <div class="switch" role="group" aria-label="语言 · Language">${[['zh','中文'],['both','双语'],['en','EN']].map(([id,n])=>`<button data-lang="${id}" aria-label="${id==='both'?'双语 · Bilingual':n}" aria-pressed="${lang===id}">${n}</button>`).join('')}</div>`
+    <div class="switch" role="group" aria-label="${t('语言','Language')}">${[['en','EN'],['zh','中文']].map(([id,n])=>`<button data-lang="${id}" lang="${id}" aria-pressed="${lang===id}">${n}</button>`).join('')}</div>`
   $('#foot').innerHTML=`<span>${siteTitle}</span><a href="#sources">${t('非官方整理 · 资料来源','Independent collection · Sources')} ${icon('ArrowUpRight',15)}</a>`
 }
 function hero() {
@@ -395,7 +396,7 @@ function dish(){
       <section class="directions">
         <h2>${r.reading?countSteps(r):hasSteps?t('做法','Instructions'):r.s.length?t('已核实的部分','Documented steps'):t(...levels[r.level])}</h2>
         ${chapters&&!r.reading?`<p class="notice">${t('只按本集章节核实了操作顺序，未提供的细节见下方。','Only the sequence is confirmed by this episode’s chapter list. Missing details are listed below.')}</p>`:''}
-        ${r.cues?action('transcript',r.reading?t('返回分步做法','Back to instructions'):chapters?t('查看原片章节','View video chapters'):t('查看双语字幕','View timed captions'),'line'):''}
+        ${r.cues?action('transcript',r.reading?t('返回分步做法','Back to instructions'):chapters?t('查看原片章节','View video chapters'):t('查看时间轴字幕','View timed captions'),'line'):''}
         ${caption?`<p class="notice">${r.y?t('按本集字幕整理。时间码对应原片。','Adapted from this episode’s timed captions by '):t('仅有字幕档案，原片无法核实。','Archive only. The original video could not be verified. ')} ${external(r.credit,'老饭骨 · YTSubtitles')} · ${external('https://creativecommons.org/licenses/by-nc-sa/4.0/','CC BY-NC-SA 4.0')}</p>`:''}
         ${r.gap?`<div class="gap"><strong>${t('待核实','Missing details')}</strong>${pair(r.gap)}</div>`:''}
         ${r.i.length&&!r.reading?scaledNote(r):''}

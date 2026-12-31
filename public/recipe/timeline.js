@@ -67,7 +67,7 @@ function timeRow(s,at,number,date){
   const key=r.id+'/'+i+'/'+phase
   const label=t('步骤 ','Step ')+(i+1)
   const checked=meal.doneDate===date&&meal.done[key]
-  const name=lang==='both'?r.z+' · '+r.e:t(r.z,r.e)
+  const name=t(r.z,r.e)
   const heading=setup?t('准备锅具','Set up'):begin?label:t('回到','Return to ')+label
   const when=at(s.end+wait)
   const parts=s.finish&&splitWait(r.s[i])
