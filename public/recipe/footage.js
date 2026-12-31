@@ -143,7 +143,7 @@ function showFootage(i,shot=0){
   $('.film-notes').innerHTML=`
     ${shots?`<div class="film-shots">${shots.map(([sec,z,e],n)=>`<button data-film="${i}" data-shot="${n}" aria-pressed="${n===shot}"><b>${timestamp(sec)}</b>${pair([z,e])}</button>`).join('')}</div>`:''}
     ${note?`<small>${note}</small>`:''}
-    <div class="links">${src?ytLink:''}${bilibili}${visuals.length?action('diagrams',icon('Grid2X2',15)+t('本步图解','Diagrams'),'compare'):''}</div>
+    <div class="links">${src?ytLink:''}${bilibili}${visuals.length?action('diagrams',icon('Grid2X2',15)+t('本步图片','Step images'),'compare'):''}</div>
     <small>${t('在 YouTube 设置中选择画质。登录后，可在支持的视频上选择 Premium 画质。','For HD, open YouTube and use Settings → Quality. Sign in for Premium options where available.')}</small>
     <div class="visual-source"><strong>${esc(editionTitle(r))}</strong>${pair(s)}</div>`
   if(!viewer.open)viewer.showModal()

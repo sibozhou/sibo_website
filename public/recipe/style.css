@@ -392,22 +392,19 @@ ol li>div{min-width:0;width:100%}
 .visual-tile{text-align:left;align-self:start;border-radius:4px}
 .visual-art{display:block;position:relative;overflow:hidden}
 .visual-art,.art-pair>*{background:#faf3e5;border-radius:4px;border:1px solid #e9ddcb}
-.visual-art{aspect-ratio:1.6}
+.visual-art{aspect-ratio:1}
 .visual-art b{position:absolute;right:5px;bottom:5px;display:grid;place-content:center;padding:4px;background:#fffcf5eb;border-radius:50%;color:#764e38}
 .visual-tile:hover .visual-art{border-color:#b36546}
 .visual-tile:hover b{background:var(--red);color:white}
-.diagram{width:100%;display:block}
-.diagram{aspect-ratio:1.6}
 .panel-photo{display:block;width:100%;aspect-ratio:1;background-repeat:no-repeat}
-.visual-art:has(.panel-photo){aspect-ratio:1}
-.visual-art .panel-photo{transform:scale(1.05)}
 
 .with-photos{color:var(--red);font-weight:550}
 .technique{margin:12px 0 0}
 .technique summary{font-size:13px;color:var(--muted);cursor:pointer}
 .technique summary svg{vertical-align:middle;margin-right:6px}
-.art-pair .panel-photo{max-width:min(400px,50dvh);align-self:center;clip-path:inset(2.5% round 10px)}
-.visual-art small,#viewer .visual-art small{position:absolute;left:4px;top:4px;color:white;background:#24170bc9;font-size:10px;font-weight:600;padding:2px 6px;border-radius:5px;margin:0}
+.art-pair .panel-photo{max-width:min(400px,50dvh);align-self:center;border-radius:8px}
+#viewer .cut-grid small{display:none}
+.visual-art small{position:absolute;left:4px;top:4px;color:white;background:#24170bc9;font-size:10px;font-weight:600;padding:2px 6px;border-radius:5px;margin:0}
 .frame-credit{display:flex;gap:5px;align-items:center;flex-wrap:wrap;color:var(--muted);font-size:14px;margin-bottom:12px}
 .frame-credit a{color:var(--red)}
 .visual-tile .pair{display:block;margin:7px 1px 0;font:550 14px/1.35 -apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif}
@@ -415,7 +412,6 @@ ol li>div{min-width:0;width:100%}
 #viewer>.row:first-child{position:sticky;top:0;padding:15px 0 10px;background:var(--paper);z-index:1}
 #viewer [data-action=closeVisual]{padding:7px;margin-right:-7px}
 .art-pair{margin:16px auto;display:flex;align-items:stretch;justify-content:center;gap:12px}
-.art-pair .diagram{max-width:500px}
 .art-pair>*{min-width:0}
 #viewer p{font-size:17px;line-height:1.6}
 #viewer small{display:block;margin:9px 0;color:var(--muted)}
@@ -444,7 +440,6 @@ ol li>div{min-width:0;width:100%}
   .cook-options{width:100%}
   .cook-options button{flex:1 1 auto;width:auto!important;padding-inline:12px;font-size:14px;gap:8px;min-height:46px}
   #viewer{padding:0 16px 18px}
-  .art-pair .diagram{max-height:25dvh}
 }
 
 /* Original footage */

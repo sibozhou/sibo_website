@@ -1,28 +1,28 @@
 // The same recipe step can appear before and after a wait. Numbers index only
 // this step's photos. Named techniques cover actions without their own photo.
 const timedImages={
-  'SP4ikIjmJM4/3':{start:['braise'],return:[0]},
-  'SP4ikIjmJM4/4':{start:[0],return:['skimFat','season']},
-  'SP4ikIjmJM4/5':{start:['braise'],return:[0]},
+  'SP4ikIjmJM4/3':{start:[0],return:[1]},
+  'SP4ikIjmJM4/4':{start:[0],return:[1,2]},
+  'SP4ikIjmJM4/5':{start:[0],return:[1]},
   'mysEwCOC5X4/0':{start:[0],return:[1]},
-  'BV1T5411W74R/5':{start:['chill'],return:[0]},
+  'BV1T5411W74R/5':{start:[0],return:[1]},
   'ihLr7GbOm4k/6':{start:[0,1],return:[2]},
   'BWl1c8Hy9ls/2':{start:[0,1],return:[2]},
-  'eNPN-mKkY8c/0':{advance:['soak'],start:[0],return:[1]},
-  'IxpP0UBtVBY/3':{start:[0],return:['drain']},
-  'luQ9ykesDDs/5':{start:[0],return:['steam']},
+  'eNPN-mKkY8c/0':{advance:[0],start:[1],return:[2]},
+  'IxpP0UBtVBY/3':{start:[0],return:[1]},
+  'luQ9ykesDDs/5':{start:[0],return:[1]},
   '-Ar32umP72Q/4':{start:[0],return:[1]},
-  '-Ar32umP72Q/5':{start:['braise'],return:[0,1]},
+  '-Ar32umP72Q/5':{start:[0],return:[1,2]},
   '6jUbFnJN7gw/0':{start:[0],return:[1]},
-  '1xNAUaDDCGU/2':{start:[0],return:['drain']},
-  'dLCOs8NDROo/4':{start:['knead','restDough'],return:[0]},
+  '1xNAUaDDCGU/2':{start:[0],return:[1]},
+  'dLCOs8NDROo/4':{start:[0],return:[1]},
   'DZJ9HStdLk8/3':{start:[0],return:[1]},
   'Tx6PZtPEKVQ/6':{advance:[0],start:[1,2]},
   'PGBH-yDsTR8/7':{advance:[0],start:[1]},
   '8kBl5KVoDYw/0':{advance:[0],start:[1]},
   // Advance prep is shown above the clock, separately from same-day work.
-  'ihLr7GbOm4k/4':{advance:['soak']},
-  '6pWP6cy8BZI/0':{advance:['soak']},
+  'ihLr7GbOm4k/4':{advance:[0],start:[1]},
+  '6pWP6cy8BZI/0':{advance:[0],start:[1]},
   'MIvn57ENxvU/2':{advance:['marinate','chill']},
   'qFMaYB-s-bc/1':{advance:['steam','chill']},
   'TRKEByNJsbE/8':{advance:['cool','chill']},
@@ -156,7 +156,7 @@ const timedImages={
   '0pgDhZFtcn8/3':{start:['braise'],return:['steam','strain']},
   'VoDG4S5XbFY/1':{start:['blanch','steam'],return:['chunks','blanch']},
   'BIxjLqBrH8A/2':{start:['steam'],return:['eggSet']},
-  'klJObo8G_JE/0':{start:['doughMix','restDough'],return:['knead']},
+  'klJObo8G_JE/0':{start:[0],return:[1]},
   'pOFaEChAzBM/1':{start:['steam'],return:['knead']},
   'CULo4nUgrP0/4':{start:['steam'],return:['garnish']},
   'QgBR_5jbtvc/3':{start:['flourCoat','steam'],return:['release']},
@@ -191,34 +191,3 @@ const timedImages={
   'nby6F_VzTWo/5':{start:['braise'],return:['serve']},
   'xXVPqDovdcc/4':{start:['ball','steam']},
 }
-
-const vesselArt=(()=>{
-  const p=(d,c='none')=>`<path d="${d}" fill="${c}"/>`
-  const oval=(x,y,w,h,c)=>`<ellipse cx="${x}" cy="${y}" rx="${w}" ry="${h}" fill="${c}"/>`
-  const jade='#71969b',iron='#494a46',steel='#838c87',milk='#fffaf0',clay='#ad623c',wood='#dda660'
-  const shade='<ellipse cx="120" cy="131" rx="83" ry="7" fill="#e8dac5" stroke="none"/>'
-  const rings=y=>p(`M44 ${y}q76 34 152 0`)
-  return {
-    wok:shade+p('M48 61 20 30Q4 20 9 41l28 27M192 61l28-31q16-10 11 11l-28 27',wood)+
-      p('M22 55C50 155 190 155 218 55Z',iron)+oval(120,55,98,30,steel)+oval(120,58,88,24,'#696b67')+p('M62 60q12 12 63 12'),
-    pot:techniqueByKey.get('braise')[6],
-    pan:shade+p('M141 74l74-46q23-7 14 12l-79 48Z',wood)+p('M16 78l7 28c10 27 122 27 132 0l7-28Z',iron)+
-      oval(89,78,73,27,steel)+oval(89,82,65,19,'#686862')+oval(219,37,4,3,milk),
-    clay:shade+p('M60 65Q2 47 13 69l39 16M180 65q58-18 47 4l-39 16',clay)+
-      p('M34 60Q32 123 88 129h64q56-6 54-69Z',clay)+oval(120,60,86,22,'#f1d19c')+
-      p('M44 59Q120-25 196 59q-76 34-152 0Z','#84442f')+p('M110 36l-5-13h30l-5 13q-10 5-20 0',clay)+oval(120,23,15,5,wood),
-    steamer:shade+p('M44 34v78q76 34 152 0V34Z',wood)+rings(40)+rings(58)+rings(65)+rings(87)+rings(94)+
-      oval(120,34,76,20,'#ffdd97')+p('M68 26l40 23M97 20l50 27M132 19l40 22M68 41l40-22M97 48l50-28M132 49l40-23'),
-    pressure:techniqueByKey.get('pressure')[6],
-    oven:shade+p('M33 15h174v114H33Z',jade)+p('M45 50h150v67H45Z',iron)+p('M56 64h128v41H56Z','#b8ccc6')+
-      p('M59 52h122v7H59ZM56 95h128l-7-8H63Z',steel)+[64,94,175].map(x=>oval(x,33,9,9,milk)).join(''),
-    rice:shade+p('M52 45v62q0 24 68 24t68-24V45Z',milk)+oval(120,44,68,24,jade)+
-      p('M82 41V25q38-18 76 0v16h-9V31q-29-11-58 0v10Z',iron)+p('M91 81h58v33H91Z',jade)+p('M102 87h36v11h-36Z',iron)+oval(120,106,5,3,clay),
-    fryer:techniqueByKey.get('airFry')[6],
-    griddle:shade+oval(120,46,74,39,jade)+oval(120,47,66,32,iron)+p('M38 94v18q82 38 164 0V94Z',jade)+
-      oval(120,94,82,24,iron)+oval(120,94,72,18,'#656560')+p('M89 116h62v15H89Z',steel)+oval(105,123,4,3,clay)+oval(135,123,4,3,milk),
-    grill:shade+p('M93 79l-25 54M147 79l25 54M120 80v45M80 107h80')+
-      p('M40 40q12 55 80 55t80-55Z',clay)+oval(120,40,80,26,iron)+
-      '<path d="M63 25h114M48 35h144M48 45h144M63 55h114M90 18v44M150 18v44" stroke="#cbd6cf"/>'
-  }
-})()

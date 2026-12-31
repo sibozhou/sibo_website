@@ -1,26 +1,15 @@
-// Botanical symbols for spice identification when a step has no dedicated photograph.
-const spiceDiagrams={
-  star:Array.from({length:8},(_,i)=>`<g transform="rotate(${45*i} 120 75)"><path d="M120 75Q91 40 120 14Q148 37 120 75" fill="#bf7849"/><ellipse cx="120" cy="46" rx="8" ry="16" fill="#793d22"/></g>`).join(''),
-  cassia:'<path d="M51 87L166 24Q199 18 196 57L78 122Z" fill="#bc7549"/><path d="M78 122C24 131 33 66 70 85S70 132 60 107Q52 96 68 101L190 38" fill="#e6ae7d"/>',
-  bay:'<path d="M48 122Q57 36 192 24Q170 116 48 122Z" fill="#96a55b"/><path d="M32 132L173 37M82 99L97 56M82 99L134 100M119 73L134 43M119 73L161 71"/>',
-  peppercorn:'<g fill="#bc5640"><path d="M120 98Q48 101 65 57Q99 43 120 98M120 98Q87 19 132 25Q163 44 120 98M120 98Q166 28 184 69Q188 103 120 98"/><path d="M120 98L106 124"/></g><circle cx="123" cy="68" r="15" fill="#362721"/>',
-  chile:'<path d="M42 118Q80 96 113 46Q131 19 170 59Q132 122 42 118Z" fill="#d44c32"/><path d="M125 37Q163 43 168 66L174 42L198 30L193 24L163 35Z" fill="#879459"/><path d="M76 105L123 65L140 58M99 102L137 78"/>',
-  clove:'<g transform="rotate(30 120 76)" fill="#a76640"><circle cx="120" cy="43" r="17"/><path d="M109 106L106 71L96 52L111 57L120 51L143 51L132 71L128 110Q116 139 109 106Z"/></g>',
-  fennel:[-28,0,28].map(y=>`<g transform="translate(0 ${y}) rotate(-15 120 75)"><path d="M74 72Q103 56 166 75Q162 86 149 84Q110 74 74 82Z" fill="#b7b077"/><path d="M81 76Q116 69 156 80"/></g>`).join(''),
-  tsaoko:'<path d="M57 78Q60 33 139 32Q174 43 184 75Q175 106 134 118Q62 114 57 78Z" fill="#8f5741"/><path d="M58 78Q122 20 182 75M58 78Q132 58 182 75M58 78Q132 94 182 75M58 78Q124 128 182 75" stroke="#dda47c"/>',
-  nutmeg:'<ellipse cx="120" cy="75" ry="44" rx="56" fill="#b97748"/><ellipse cx="120" cy="75" ry="37" rx="48" fill="#e7bc87"/><path d="M85 50L103 67L93 73L72 75M109 40L128 62L119 75L141 93L141 106M143 43L139 60L154 64L149 78L166 81M81 96L108 84L114 110"/>'
-}
 const spiceVisuals=[
-  ['star',/八角|大料(?!包)/,'八角','Star anise','深褐色果瓣呈小船状，围绕中心排列。','Look for a star of dark, boat-shaped pods.'],
-  ['cassia',/桂皮|肉桂(?!粉)/,'桂皮','Cassia bark','厚树皮卷成弧形，内侧较平滑。','Thick, curved strips with a smoother inner surface.'],
-  ['bay',/香叶|月桂叶/,'香叶','Bay leaf','椭圆形，叶尖窄，中脉明显。','An oval leaf with a pointed tip and a prominent midrib.'],
-  ['peppercorn',/(?<!青|绿)花椒(?!油|粉|面|盐|水|酱|酒)/,'花椒','Sichuan pepper','小果皮常开裂呈杯形。图示为红花椒。','Look for split, cup-shaped husks. This example is red Sichuan pepper.'],
-  ['chile',/干辣椒(?!粉|面)/,'干辣椒','Dried chile','干燥的外皮有褶皱。品种不同，长短也不同。','Dried pods have wrinkled skins. Their length varies by variety.'],
-  ['clove',/丁香(?!鱼)/,'丁香','Cloves','一头膨大，另一端是细短的梗。','Look for nail-shaped buds with rounded heads and narrow stems.'],
-  ['fennel',/小茴香|茴香籽/,'小茴香','Fennel seeds','浅绿色的细籽，微弯，表面有纵向条纹。','The pale green seeds curve slightly and have fine lengthwise ridges.'],
-  ['tsaoko',/草果/,'草果','Tsaoko','深褐色椭圆形果壳有纵棱，里面是成团的籽。','A dark oval pod with lengthwise ridges encloses a cluster of seeds.'],
-  ['nutmeg',/肉[蔻寇]|肉豆蔻/,'肉蔻','Nutmeg','浅棕色卵形种子。切开后能看到深浅相间的纹路。','The tan oval seeds have a marbled interior when cut.'],
-].map(row=>[...row,spiceDiagrams[row[0]]])
+  ["star",/八角|大料(?!包)/,"八角","Star anise","深褐色果瓣呈小船状，围绕中心排列。","Look for a star of dark, boat-shaped pods."],
+  ["cassia",/桂皮|肉桂(?!粉)/,"桂皮","Cassia bark","厚树皮卷成弧形，内侧较平滑。","Thick, curved strips with a smoother inner surface."],
+  ["bay",/香叶|月桂叶/,"香叶","Bay leaf","椭圆形，叶尖窄，中脉明显。","An oval leaf with a pointed tip and a prominent midrib."],
+  ["peppercorn",/(?<!青|绿)花椒(?!油|粉|面|盐|水|酱|酒)/,"花椒","Sichuan pepper","小果皮常开裂呈杯形。图示为红花椒。","Look for split, cup-shaped husks. This example is red Sichuan pepper."],
+  ["chile",/干辣椒(?!粉|面)/,"干辣椒","Dried chile","干燥的外皮有褶皱。品种不同，长短也不同。","Dried pods have wrinkled skins. Their length varies by variety."],
+  ["clove",/丁香(?!鱼)/,"丁香","Cloves","一头膨大，另一端是细短的梗。","Look for nail-shaped buds with rounded heads and narrow stems."],
+  ["fennel",/小茴香|茴香籽/,"小茴香","Fennel seeds","浅绿色的细籽，微弯，表面有纵向条纹。","The pale green seeds curve slightly and have fine lengthwise ridges."],
+  ["tsaoko",/草果/,"草果","Tsaoko","深褐色椭圆形果壳有纵棱，里面是成团的籽。","A dark oval pod with lengthwise ridges encloses a cluster of seeds."],
+  ["nutmeg",/肉[蔻寇]|肉豆蔻/,"肉蔻","Nutmeg","浅棕色卵形种子。切开后能看到深浅相间的纹路。","The tan oval seeds have a marbled interior when cut."]
+]
+
 // Selected sequences for the detailed guides and unusual step wording, by episode and zero-based step.
 const visualSelections={
   "rhVwKmnQHik":{0:'prep',1:'julienne',2:'julienne',3:'julienne',4:'julienne',5:'julienne',6:'julienne'},
@@ -113,10 +102,10 @@ const visualSelections={
   "9EEI9DWwlqs":{1:'rollUp',3:'fry'},
   "eZqg2C8wsoI":{2:'simmer'},
   "CvU8cmkxOUA":{3:'sauceCoat'},
-  "WeZDxAtxixA":{1:'across'},
-  "fUZ3AynK0Wg":{3:'strips'},
+  "WeZDxAtxixA":{1:'slices toast',3:'bake golden'},
+  "fUZ3AynK0Wg":{1:'doughMix knead',3:'strips'},
   "9jGg8lsGlfY":{2:'mix'},
-  "1ZYCZAa30Bc":{4:'prep'},
+  "1ZYCZAa30Bc":{2:'soak blanch drain',4:'prep'},
   "jRSjhCewH3Y":{1:'mince'},
   "VgXbZspMnd8":{4:'sideDishes'},
   "p14_3HovbyI":{2:'mix',3:'season'},
@@ -137,7 +126,7 @@ const visualSelections={
   "248xwUT6QEg":{3:'boil'},
   "gMuI7xEB2EA":{1:'prep'},
   "rDPlZTBzP-M":{1:'heatOil'},
-  "Zt6ARLXgzwA":{3:'caramel'},
+  "Zt6ARLXgzwA":{3:'caramel',4:'sauceCoat'},
   "jCZdOpJTqoM":{0:'prep'},
   "W4NT46UVeSo":{0:'prep'},
   "iMqlVJc-dhY":{0:'prep'},
@@ -145,7 +134,7 @@ const visualSelections={
   "AhXUsVBc_uo":{2:'boil'},
   "oTL1AO-XBMY":{3:'pickOut'},
   "AlKLJnrFa_Y":{0:'fillet'},
-  "cWOaGoVBIWA":{0:'devein'},
+  "cWOaGoVBIWA":{0:'shrimpBack'},
   "Y7KolMqdsZQ":{0:'boil',2:'prep'},
   "C5g24D1-FEs":{0:'boil'},
   "ji9H45GbJC8":{2:'stuff',3:'braise'},
@@ -154,7 +143,7 @@ const visualSelections={
   "dgjHS2eIti8":{0:'debone',1:'debone',2:'trim',3:'slices'},
   "gH9cEcwXW44":{1:'prune'},
   "XcSBFG_hBCE":{3:'mix'},
-  "hK1pKWR7zOM":{0:'scaleFish',1:'pressDown'},
+  "hK1pKWR7zOM":{0:'scaleFish',1:'boardCloth'},
   "LE0hdsuBI-Y":{0:'stirFry',2:'serve'},
   "_-IKULcCFM0":{0:'slices segments prep',1:'marinate',2:'heatOil scent highFlame stirFry'},
   "mKMRaR7tpy4":{0:'segments blanch mash',2:'fry refry'},
@@ -200,7 +189,7 @@ const visualSelections={
   "lDhEmxBrdgY":{0:'chunks boil lowFlame',1:'scent stirFry',2:'ladle',3:'mix',4:'sideDishes'},
   "7cC48VVxKRg":{0:'shell devein shrimpBack',1:'julienne blanch slices segments',2:'dry velvet',3:'shrimpLoop',4:'blanch',5:'mix'},
   "RBppdnJsdKQ":{3:'season'},
-  "bVzZgpeE1K8":{1:'season',0:'mix'},
+  "bVzZgpeE1K8":{0:'mix',1:'season'},
   "QP7np4FjlT4":{3:'season'},
   "qLXKIyJqUVA":{4:'season'},
   "xW-j7Nedev0":{5:'season'},
@@ -215,16 +204,16 @@ const visualSelections={
   "d4vzmqyX8Bg":{0:'boil'},
   "6jI-aaPaR1w":{0:'boil'},
   "Ik1ASY8R7Mg":{1:'boil'},
-  "e4zWjY_Gx88":{4:'boil'},
+  "e4zWjY_Gx88":{0:'crayfishVein mince',4:'boil'},
   "_jVzrTLbYVo":{1:'dry'},
   "vPgUWvmjCRM":{0:'dry'},
-  "8YRl53ZEszY":{2:'dry',0:'slices soak'},
+  "8YRl53ZEszY":{0:'slices soak',2:'dry'},
   "La11ztQA-y8":{0:'dry'},
   "VMWr-GkiamM":{1:'dry'},
   "hIOHFSY0Ycw":{4:'layer'},
   "vzYCRzVt7ds":{4:'layer'},
   "6M0b7zLQl8Q":{7:'layer'},
-  "Qh2sfmVheaA":{7:'layer',0:'bird'},
+  "Qh2sfmVheaA":{0:'bird',7:'layer'},
   "8ZyFbQDmLG8":{5:'flourCoat'},
   "u9lNKakkD84":{2:'flourCoat'},
   "BZhdXheAO_4":{4:'flourCoat'},
@@ -237,18 +226,18 @@ const visualSelections={
   "i_hOO2G-apc":{0:'mince'},
   "xSrx6KRGTtc":{0:'prep'},
   "0AYDTzSvnls":{0:'prep',3:'debone'},
-  "TG8ZNB6YKPg":{1:'slices prep',0:'prune'},
-  "Ra1omTs-IS4":{1:'prep',0:'bird'},
+  "TG8ZNB6YKPg":{0:'prune',1:'slices prep'},
+  "Ra1omTs-IS4":{0:'bird',1:'prep'},
   "tyMSCLHukm4":{1:'prep'},
   "M6y8HFjSIy0":{0:'prep'},
   "Z8Rb3j2QJuA":{5:'stirFry'},
   "zVNcfdTI7Ek":{4:'stirFry'},
-  "ijJF4M0Es88":{3:'stirFry',0:'stirFry groundSpice segments'},
+  "ijJF4M0Es88":{0:'stirFry groundSpice segments',1:'across velvet',3:'stirFry'},
   "108YqrjQ17I":{0:'stirFry'},
   "VlFDKEE1hwc":{0:'stirFry'},
   "ppNAToBhR_I":{0:'soak dry'},
   "3qMZaKicH5o":{3:'mix'},
-  "RTLN8KKt1Pk":{4:'cool',1:'thickBeef soak'},
+  "RTLN8KKt1Pk":{1:'thickBeef soak',4:'cool'},
   "-_l5awqsk4E":{2:'strain mix',6:'addLiquid'},
   "AhmhPQpmZ7o":{4:'addLiquid'},
   "jmAz5FWez7U":{3:'serve'},
@@ -267,7 +256,7 @@ const visualSelections={
   "yh5RYzxMozk":{0:'prune'},
   "WKrtpatmQhw":{1:'mash'},
   "uuw0eT1fkSE":{2:'pickOut'},
-  "NypR05ltjW8":{4:'pickOut'},
+  "NypR05ltjW8":{2:'pressure',4:'pickOut'},
   "7pug9s6Dia8":{2:'proof'},
   "Vdl6BY-Eh20":{2:'pressure'},
   "6p4kwOoKGSs":{1:'soak'},
@@ -287,9 +276,41 @@ const visualSelections={
   "A0xah7f-Quc":{0:'grain',2:'grain'},
   "Nu4bz77rI4E":{0:'grain'},
   "s6CMSTQcrmw":{0:'toast'},
-  "gI-JRGfUjZs":{0:'clam'},
   "W_xEzF6MdyY":{2:'julienne'},
   "aBjVXeOUO4Y":{0:'marinate'},
+  "sub--PIiY48tA2Y":{4:'reduce scent'},
+  "QoluxOcb2lA":{2:'mix'},
+  "Ope_ow82QKU":{4:'reduce thicken drizzle sauceCoat'},
+  "NF30CVGHYAQ":{1:'mixBatter'},
+  "BdAlZDLRk5o":{3:'fry toasted drain'},
+  "SVCxFu7ID1g":{0:'score'},
+  "Dal0VbnlPDM":{3:'fry drain'},
+  "i4ULds3CL1w":{4:'scent stirFry garnish rollUp'},
+  "qSgmu7AdSjE":{0:'doughMix knead'},
+  "CVrXrkwYXN8":{3:'drizzle mix rollUp'},
+  "ccHSTTEaqoM":{4:'groundSpice dice'},
+  "LqYbJuRXgNA":{5:'scent drizzle garnish'},
+  "40gYs0KrPeA":{0:'seed slices'},
+  "4-unNNxyOd0":{3:'ball skimFoam'},
+  "xXVPqDovdcc":{4:'ball boil steam'},
+  "BV1fF411N7na":{1:'ball'},
+  "gX5KsCIcloc":{2:'puree boil'},
+  "Ev4LcA-xXjs":{0:'fillet crosshatch'},
+  "XIFhuncNUQk":{3:'pressure'},
+  "G_lp5owPq8c":{6:'mix pleat boil'},
+  "84mKugr-wfA":{2:'grill'},
+  "hPuqfDICyD8":{1:'boil lowFlame'},
+  "08fRFMSfc5s":{5:'bun fillWrapper restDough steam'},
+  "ThrRgoNZL_I":{3:'boil steam'},
+  "rx6pN-XOidc":{2:'soak',6:'garnish'},
+  "OHAE8fGxonQ":{4:'smoke lowFlame'},
+  "kOC6tWMmUPY":{6:'pressure'},
+  "rpM0aYMC0dA":{4:'stirFry scent drizzle garnish'},
+  "iNEfirPy53Q":{3:'stirFry',6:'stirFry'},
+  "SBL3YQRC1HA":{3:'chop mix'},
+  "segJRyG6-oM":{4:'thicken drizzle'},
+  "vmZf_0ldZa4":{0:'chop bind'},
+  "sl1nqmec6Gc":{0:'crayfishVein slices'},
 }
 const illustrationRules=[...garnishVisuals,...cutVisuals,...shapeVisuals,...textureVisuals,...methodVisuals]
 const techniqueByKey=new Map([...illustrationRules,...spiceVisuals].map(row=>[row[0],row]))
@@ -324,19 +345,15 @@ function findVisuals(r,i){
   return matches.filter(([k])=>keys.has(k)).sort((a,b)=>position(a)-position(b))
 }
 function renderArt(row,frame){
-  const [key,,z,e,,,body]=row
-  if(frame){
-    const {sheet,x,y,rows}=frame
-    return `<span role="img" aria-label="${esc(t(z,e))}" class="panel-photo" style="background-image:url('${stillSrc(sheet)}');background-size:300% ${rows*100}%;background-position:${x}% ${y}%"></span>`
-  }
-  const svg=key==='fishCuts'?techniqueByKey.get('crossFish')[6]:techniqueByKey.get(body)?.[6]||body
-  return `<svg aria-hidden="true" class="diagram" viewBox="0 0 240 150" fill="none" stroke="#513b2c" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">${svg}</svg>`
+  const {sheet,x,y,width,height,kind}=frame
+  return `<span role="img" aria-label="${esc(t(row[2],row[3]))}" class="panel-photo" data-kind="${kind}" style="background-image:url('${stillSrc(sheet)}');background-size:${width}% ${height}%;background-position:${x}% ${y}%"></span>`
 }
 function visualTile(row,n,r,i){
   const [key,,z,e]=row
   const frame=stepArt(r,i,key)
+  const badge=frame.kind==='step'?t('AI 本步','AI step'):frame.kind==='tool'?t('AI 厨具','AI tool'):t('AI 技法','AI technique')
   return `<button class="visual-tile" data-visual="${n}" aria-haspopup="dialog">
-    <span class="visual-art">${renderArt(row,frame)}${frame?`<small>${t('AI 本步','AI step')}</small>`:''}<b aria-hidden="true">${icon('Search',13)}</b></span>
+    <span class="visual-art">${renderArt(row,frame)}<small>${badge}</small><b aria-hidden="true">${icon('Search',13)}</b></span>
     ${pair([z,e])}</button>`
 }
 function visuals(r,i){
@@ -345,14 +362,14 @@ function visuals(r,i){
   if(r.s[i][2]!==undefined)return `<span class="cue-cuts" data-for-step="${i}">${items.map((row,n)=>`<button data-visual="${n}" aria-haspopup="dialog">${icon('Search',14)}${esc(t(row[2],row[3]))}</button>`).join('')}</span>`
   const panels=`<div class="visuals" data-for-step="${i}">${items.map((row,n)=>visualTile(row,n,r,i)).join('')}</div>`
   if(recipePhotos(r,i))return panels
-  return `<details class="technique"><summary>${icon('Grid2X2',16)}${t('查看技法图解','View technique diagrams')} · ${items.length}</summary>${panels}</details>`
+  return `<details class="technique"><summary>${icon('Grid2X2',16)}${t('查看技法参考图','View technique photos')} · ${items.length}</summary>${panels}</details>`
 }
 function visualNotice(r){
   const count=photoStepCount(r)
   const text=count?t('本版有 '+count+' 步配专图。图片为 AI 示意，点图放大。用量和尺寸以文字为准。',
     'AI illustrations for '+count+' of '+r.s.length+' steps in this edition. Tap to enlarge. Follow the written measurements.'):
-    t('本版暂无步骤照片。下方图解仅说明通用技法，食材和切法以本步文字为准。',
-      'This edition has no step photos yet. The diagrams illustrate general techniques. Use the written steps for the ingredients and cuts.')
+    t('本版暂无专用步骤图。AI 技法图以示例食材演示操作，实际食材和尺寸以本步文字为准。',
+      'This edition has no dedicated step images yet. AI technique photos use sample ingredients. Follow the written steps for ingredients and sizes.')
   return `<p class="notice visual-notice">${icon('Search',15)}${text}</p>`
 }
 const viewer=document.querySelector('#viewer')
@@ -364,7 +381,9 @@ function showVisual(i,n,board=false){
   const row=rows[n], [key,,z,e,zh,en]=row
   const frame=stepArt(r,board?-1:i,key)
   const sec=r.s[i][2]
-  const setup=!selected&&taskView.phase==='setup'
+  const credit=frame.kind==='step'?t('AI 步骤示意 · 数量和尺寸以食谱为准','AI step illustration · Follow the written quantities and dimensions'):
+    frame.kind==='tool'?t('AI 厨具示意 · 请以实际厨具为准','AI cookware reference · Adapt to your kitchen'):
+    t('AI 技法参考 · 示例食材可能不同，请按本步文字备料。','AI technique reference · Example ingredients may differ. Use the ingredients in this step.')
   const where=!selected?taskHeading(taskView.phase,i):sec!==undefined?timestamp(sec):(r.level==='tips'?t('笔记','Note'):t('步骤','Step'))+' '+(i+1)
   const count=rows.length
   const sequence=!!selected&&!board&&!cook.open&&sec===undefined
@@ -382,14 +401,13 @@ function showVisual(i,n,board=false){
     </div></div>
     ${board?`<div class="cut-grid">${rows.map((row,n)=>visualTile(row,n,r,-1)).join('')}</div>`: ''}
     <h2 id="visual-title">${pair([z,e])}</h2>
-    ${board||!selected?'':filmButton(r,i,frame?.cue||key)}
+    ${board||!selected?'':filmButton(r,i,frame.cue||key)}
     <div class="art-pair">${renderArt(row,frame)}</div>
-    ${frame?`<div class="frame-credit">${t('AI 步骤示意 · 数量和尺寸以食谱为准','AI step illustration · Follow the written quantities and dimensions')}</div>`:''}
-    ${frame||setup?'':`<p>${pair([zh,en])}</p>`}
+    <div class="frame-credit">${credit}</div>
+    ${frame.kind==='technique'?`<p>${pair([zh,en])}</p>`:''}
     ${key==='jig'?external('https://www.wenxuecity.com/book/?act=view&bookID=60521827&chapterID=6665078',t('传统刀工参考','Traditional knife-cut reference')):''}
-    ${frame?'':`<small>${setup?t('建议厨具','Suggested cookware'):t('通用技法图解，非本菜实物 · 不按比例','General technique diagram · Illustrative shapes only, not to scale')}</small>`}
-    ${!board&&knifeBoard.some(c=>c===row||c[0]===row[6])?action('compareCuts',icon('Grid2X2',16)+t('对照常见刀工','Compare cuts'),'compare'):''}
-    ${board?action('backToStep',icon('ArrowLeft',16)+t('返回本步图解','Back to this step'),'compare'):`<div class="visual-source"><strong>${where} · ${esc(selected?t(r.z,r.e):editionTitle(r))}</strong>${pair(selected?r.s[i]:taskView.text)}</div>`}`
+    ${!board&&knifeBoard.includes(row)?action('compareCuts',icon('Grid2X2',16)+t('对照常见刀工','Compare cuts'),'compare'):''}
+    ${board?action('backToStep',icon('ArrowLeft',16)+t('返回本步图片','Back to this step'),'compare'):`<div class="visual-source"><strong>${where} · ${esc(selected?t(r.z,r.e):editionTitle(r))}</strong>${pair(selected?r.s[i]:taskView.text)}</div>`}`
   if(!viewer.open)viewer.showModal()
   if(board)viewer.querySelectorAll('.cut-grid button')[n].setAttribute('aria-pressed','true')
   viewer.scrollTop=0

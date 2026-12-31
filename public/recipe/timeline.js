@@ -78,7 +78,7 @@ function taskHeading(phase,i){
 function taskGuide(r,i,phase){
   if(phase==='setup'){
     const tools=cookwareFor(r)[i].tools.filter(k=>heatTools.has(k))
-    const rows=tools.map(k=>['tool-'+k,null,...kitchenTools[k],...setupText,vesselArt[k]])
+    const rows=tools.map(k=>['tool-'+k,null,...kitchenTools[k]])
     return {r,i,rows,phase,text:setupText}
   }
   const timing=timedImages[r.id+'/'+i]
@@ -162,7 +162,7 @@ function timeline(dishes){
       <div class="row"><h2>${t('烹饪时间表','Cooking timeline')}</h2><span class="counter" id="tasks-done">${complete} / ${events.length}</span></div>
       <progress id="task-progress" value="${complete}" max="${events.length}"></progress>
       <p class="muted">${t('时间格为预计操作时段。按原步骤掌握实际火候和时长，留在厨房照看炉灶。用量见各菜的调整清单。','Times are planning estimates. Follow the recipe for actual cooking durations, stay with the stove and use each dish’s adjusted quantities.')}</p>
-      <p class="muted visual-notice">${icon('Search',15)}${t('点图放大。AI 步骤图对应所选版本，技法图解仅示意操作。','Tap to enlarge. AI images show the selected recipe. Diagrams illustrate technique.')}</p>
+      <p class="muted visual-notice">${icon('Search',15)}${t('点图放大。AI 本步图对应所选版本，AI 技法图使用示例食材。','Tap to enlarge. AI step images show this recipe. AI technique photos use sample ingredients.')}</p>
       ${events.map(s=>{
         const d=at(s.start)
         const heading=clockDate(d)!==prior?`<h3 class="date-rule">${dayLabel(d)}</h3>`:''
