@@ -216,7 +216,7 @@ filterDialog.onclose=()=>{
 function external(url,text) {
   return `<a href="${esc(url)}" class="outside" target="_blank" rel="noopener noreferrer">${esc(text)}${icon('ArrowUpRight',15)}</a>`
 }
-const youtube=(id,sec=0)=>'https://www.youtube.com/watch?v='+id+(sec?'&t='+Math.floor(sec)+'s':'')
+const youtube=(id,sec)=>'https://www.youtube.com/watch?v='+id+(sec===undefined?'':'&t='+Math.floor(sec)+'s')
 function links(r) {
   const duration=sec=>(r.families||r.bSeconds)&&sec?' '+timestamp(sec):''
   const cut=r.bTitle?' · '+t(...r.bTitle):''

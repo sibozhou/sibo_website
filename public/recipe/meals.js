@@ -5,10 +5,10 @@ function mealInit() {
   const {edition=0,...saved} = load('meal',{})
   delete saved.shared
   // Earlier lists stored custom amounts by ingredient position.
-  if (edition<5 && saved.edits) {
+  if (edition<7 && saved.edits) {
     for (const id of Object.keys(saved.edits)) {
       const r=byId.get(id)
-      for(const map of [!edition&&r?.previousItems,edition<3&&r?.v2Items,edition<4&&r?.v3Items,r?.v4Items]){
+      for(const map of [!edition&&r?.previousItems,edition<3&&r?.v2Items,edition<4&&r?.v3Items,edition<5&&r?.v4Items,r?.v6Items]){
         if (!map) continue
         const edits={}
         for(const [i,value] of Object.entries(saved.edits[id])){
@@ -31,7 +31,7 @@ function mealInit() {
     if(typeof n==='number')meal.servings[id]={adults:n,kids:0}
 }
 function persistMeal() {
-  save('meal',{...meal,edition:6})
+  save('meal',{...meal,edition:7})
 }
 
 function dinerCounts(id) {

@@ -52,7 +52,7 @@ function planNotes(plan,dishes){
   return `${plan.excluded.length?`<div class="gap"><strong>${t('未排入时间表','Not scheduled')}</strong>
     ${plan.excluded.map(r=>`<p><a href="#dish/${r.id}">${esc(editionTitle(r))}</a> · ${referenceOnly(r)?t('仅供技法参考，查看安全提示','Reference only. See safety guidance.'):t('做法不全，请对照原片单独安排','Incomplete method. Check the episode and time separately.')}</p>`).join('')}</div>`:''}
     ${reminders.length?`<div class="gap"><strong>${t('提前准备 · 未计入起始时间','Prepare ahead · outside the clock estimate')}</strong>
-      ${reminders.map(s=>`<details open><summary>${esc(editionTitle(s.r))} · ${t('步骤 ','Step ')}${s.i+1}</summary>${pair(s.r.s[s.i])}${taskImages(taskGuide(s.r,s.i,'advance'))}</details>`).join('')}</div>`:''}
+      ${reminders.map(s=>`<details open><summary>${esc(editionTitle(s.r))} · ${t('步骤 ','Step ')}${s.i+1}</summary>${pair(s.r.s[s.i])}${taskLinks(s.r,s.i)}${taskImages(taskGuide(s.r,s.i,'advance'))}</details>`).join('')}</div>`:''}
     ${large.length?`<p class="notice scaled-note">${t('超过原方份量，若需分批请在对应步骤增加时间。','More than one original batch. Add time to affected steps if cooking in batches.')} ${large.map(r=>esc(t(r.z,r.e))).join(' · ')}</p>`:''}`
 }
 // Keep both languages on the same action, even when punctuation differs.
@@ -96,6 +96,11 @@ function taskImages({r,i,phase,rows,overview}){
     ${overview?`<small class="muted">${t('整步图解','Whole step overview')}</small>`:''}
     ${rows.map((row,n)=>visualTile(row,n,r,i)).join('')}</div>`
 }
+function taskLinks(r,i,phase='advance'){
+  const panel=timedImages[r.id+'/'+i]?.[phase]?.[0]
+  const key=recipePhotos(r,i)?.[panel]?.[4]
+  return filmButton(r,i,key,false)
+}
 function timeRow(s,at,number,date){
   const {r,i,phase,wait}=s
   const setup=phase==='setup',begin=phase==='start'
@@ -117,6 +122,7 @@ function timeRow(s,at,number,date){
           ${setup?`<p>${step}</p>`:begin?`${s.advance?`<strong>${t('完成提前准备后再做本步剩余操作。','Do only the work remaining after advance prep.')}</strong>`:''}${step}`:guide.split?step:
             `<details open><summary>${t('等候结束，完成本步后续操作','Wait over. Finish the remaining actions in this step.')}</summary>${step}</details>`}
           ${begin&&wait?`<div class="waiting">${icon('Clock3',15)}<span>${t('预计等候','Wait')} ${durationLabel(wait)} · ${clockTime(at(s.end))} – ${clockDate(when)===clockDate(at(s.start))?'':dayLabel(when)+' '}${clockTime(when)}${s.finish?t(' 回来处理',' · return then'):''}</span></div>`:''}
+          ${setup?'':taskLinks(r,i,phase)}
           <div class="task-meta"><span>${[station,gearNames(setup?s.resources:s.tools)].filter(Boolean).join(' · ')}</span>
             ${begin?`<details><summary>${s.added?'+'+durationLabel(s.added):t('增加时间','Add time')}</summary>
               <label>${t('额外操作时间（分钟）','Extra hands-on minutes')}<input type="number" min="0" max="1440" step="1" value="${s.added}" data-extra="${i}" data-id="${r.id}"></label></details>`:''}

@@ -4,7 +4,7 @@ const episodeFrames={
   BV18aC7z4EEo:{1:{chunks:26}},
   BV1H91azxETj:{7:{mix:225}},
   BV1HV1FzYEFm:{4:{drizzle:253}},
-  BV1uTsb6tEbz:{4:{fry:4,serve:306}},
+  BV1uTsb6tEbz:{4:{fry:251,serve:306}},
   BV1nwsz6rES4:{3:{stirFry:299}},
   BV1GpWd6uEVA:{4:{season:269},7:{rollUp:511,serve:589}},
   BV14PWE6dEUq:{6:{season:204},7:{cold:231,chunks:365}},
@@ -22,13 +22,13 @@ const episodeFrames={
   BV1nU4y1e7ka:{
     1:{roll:28,fry:56},2:{roll:76,triangle:91},3:{fry:117,refry:162},4:{mix:190},5:{mix:222,sauceCoat:234}},
   BV1f5411f725:{
-    1:{dice:77,skimFoam:115},2:{smash:164,scent:220},3:{stirFry:310},4:{skimFat:350},
+    1:{dice:77,skimFoam:115},2:{smash:164,scent:220},3:{stirFry:242},4:{braise:310,skimFat:350},
     5:{skimFat:361},6:{braise:397},7:{reduce:455,sauceCoat:9}},
   BV1Sj41157fV:{
     1:{toast:65,groundSpice:84},2:{dice:154,bias:171,mince:184,chop:223},3:{cubes:234,blanch:257},
     4:{heatOil:268,stirFry:305},5:{scent:345,stirFry:370},6:{cubes:410,lowFlame:449},7:{sauceCoat:482,garnish:6}},
   BV1Vh4y1s7ER:{
-    1:{dice:209},2:{mix:325,velvet:367},3:{mix:400},4:{fry:513},5:{prep:621},7:{serve:698}},
+    1:{dice:209},2:{mix:325,velvet:367},3:{mix:400},4:{fry:513},5:{stirFry:557},6:{sauceCoat:640},7:{serve:655}},
   BV1zUBDBTEYC:{
     1:{mince:43},2:{doughMix:71,restDough:109},3:{pale:131,strain:153,rollOut:199},
     4:{spread:233,coneRoll:262,seal:280,rollOut:301},5:{foldDough:477,doubleCoil:503,patty:514},6:{lowFlame:337,sear:563,serve:600}},
@@ -50,7 +50,9 @@ const episodeFrames={
 const frameNotes={
   BV1agmozUEJ3_246:['撒青蒜片','Green garlic over the rice'],
   BV18aC7z4EEo_26:['猪蹄斩段','Chopped trotter sections'],
-  BV1uTsb6tEbz_4:['片头预览：大块炸制','Frying large slabs in the opening'],
+  BV1uTsb6tEbz_251:['整块羊肉下锅炸','Frying the lamb in large pieces'],
+  BV1f5411f725_310:['连汤带肉转入砂锅','Transferring pork and broth to the clay pot'],
+  BV1Vh4y1s7ER_655:['出锅前补味','Finishing the seasoning'],
   BV1nwsz6rES4_299:['炙子烤羊肉','Lamb on the hot griddle'],
   BV1DdxT6MEby_202:['紫洋葱垫底','Red onion under the tofu'],
   BV1oceP6oE2w_38:['豆角切寸段','Bean segments, about 3 cm'],

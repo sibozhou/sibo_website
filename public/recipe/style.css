@@ -442,6 +442,9 @@ ol li>div{min-width:0;width:100%}
 /* Original footage */
 .film-links,.film-shots,.watch,.film-shots button{display:flex;align-items:center;gap:8px}
 .film-links,.film-shots{flex-wrap:wrap;margin:12px 0;gap:8px 16px}
+.film-links .outside,.film-notes .outside{align-items:center;min-height:32px;font-variant-numeric:tabular-nums}
+.film-links .watch{justify-content:center;min-width:34px;min-height:34px}
+.task-body .film-links{margin:5px 0;gap:2px 14px}
 .watch{color:var(--red);font-size:14px;font-weight:600;padding:6px 0;text-align:left}
 .watch:hover{text-decoration:underline}
 .cue .watch{min-width:68px;font-variant-numeric:tabular-nums}

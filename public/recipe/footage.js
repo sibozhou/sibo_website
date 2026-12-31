@@ -124,6 +124,7 @@ const biliMoments={
 }
 // Same subjects as above, found separately in the YouTube player.
 const youtubeMoments={
+  SP4ikIjmJM4:{3:[,350]}, // The first skim is visible in the YouTube preview.
   mJzFaN2Zb8o:[[27,54],[74,91],[115,159],[188],[234]],
   GUmZznK7eZQ:[[113,136,156],[231],[260],[269,314],[406,427]],
   qXuAO6Jes_0:[[123,154],[183],[215,241,285],[306,374],[383],[481,489],[456,465,481]]
@@ -161,13 +162,9 @@ new ResizeObserver(([entry])=>{
   viewer.style.setProperty('--film-scale',Math.min(1,entry.contentRect.width/640))
 }).observe(viewer)
 function youtubeCue(r,i,shot=0){
-  return r.s[i][2]??r.anchors?.[i]??youtubeMoments[r.y]?.[i]?.[shot]??draftCues[r.y]?.[i]
-}
-function youtubeLink(r,i,shot=0){
-  if(!r.y)return ''
-  const yt=youtubeCue(r,i,shot)
-  const label=yt===undefined?t('整期','Full episode'):(draftCues[r.y]?t('字幕草稿 ','Draft cue '):'')+timestamp(yt)
-  return external(youtube(r.y,yt),'YouTube · '+label)
+  if(!r.y)return
+  if(r.reading)return r.s[i][2]
+  return r.s[i][2]??r.anchors?.[i]??youtubeMoments[r.y]?.[i]?.[shot]??sceneCues[r.y]?.[i]??draftCues[r.y]?.[i]
 }
 function stepShots(bvid,i){
   const paired=biliMoments[bvid]?.[i]
@@ -179,28 +176,57 @@ function stepShots(bvid,i){
     return [time,zh,en,key]
   })
 }
-function filmButton(r,i,key){
-  if(!r.y&&(!r.b||r.bTitle))return ''
-  const sec=r.s[i][2]
-  const shots=stepShots(r.b?.[0],i)
-  const n=key&&shots?Math.max(0,shots.findIndex(s=>s[3]===key)):0
-  const time=shots?.[n][0]??(canEmbedYT?youtubeCue(r,i):undefined)
-  const caption=sec!==undefined?timestamp(sec):time!==undefined?
-    (shots?'Bilibili':draftCues[r.y]?t('字幕草稿','Draft cue'):'YouTube')+' · '+timestamp(time):t('站内看整期','Play full episode here')
-  const watch=`<button class="watch" data-film="${i}" ${n?'data-shot="'+n+'"':''} aria-haspopup="dialog">${icon('SquarePlay',17)}${caption}</button>`
-  if(sec!==undefined)return canEmbedYT?watch:youtubeLink(r,i)
-  return `<div class="film-links">${youtubeLink(r,i,n)}${canEmbedYT||r.b&&!r.bTitle?watch:''}</div>`
+// Original scene and caption marks belong to one upload. Never use a transcript row as a recipe index.
+function stepSources(r,i,shot=0){
+  const bvid=!r.reading&&!r.bTitle&&r.b?.[0]
+  const shots=stepShots(bvid,i)
+  const y=youtubeCue(r,i,shot), b=shots?.[shot]?.[0]??sceneCues[bvid]?.[i]
+  const duration=r.bSeconds||r.sec
+  const close=r.y&&bvid&&Math.abs(r.sec-duration)<=Math.min(10,Math.min(r.sec,duration)*.03)
+  function source(id,sec,other,length){
+    if(!id)return
+    const borrowed=sec===undefined&&close&&other<length
+    if(borrowed)sec=other
+    const draft=!r.reading&&id===r.y&&draftCues[id]?.[i]===sec&&!borrowed
+    const preview=!r.reading&&previewSteps[id]?.includes(i)
+    return {id,sec,kind:sec===undefined?'full':borrowed?'borrowed':draft?'draft':preview?'preview':'direct'}
+  }
+  return {shots,yt:source(r.y,y,b,r.sec),bili:source(bvid,b,y,duration)}
+}
+function stepLinks({yt,bili}){
+  function link(platform,cue){
+    if(!cue)return ''
+    const {id,sec,kind}=cue
+    const url=platform==='YouTube'?youtube(id,sec):
+      'https://www.bilibili.com/video/'+id+'/'+(sec===undefined?'':'?t='+Math.floor(sec))
+    const prefix=kind==='draft'?t('字幕草稿 ','Draft cue '):kind==='direct'?'':t('约 ','≈ ')
+    return external(url,platform+' · '+(sec===undefined?t('整集','Full episode'):prefix+timestamp(sec)))
+  }
+  return link('YouTube',yt)+link('Bilibili',bili)
+}
+function filmButton(r,i,key,inline=true){
+  const n=key&&!r.reading?Math.max(0,stepShots(r.b?.[0],i)?.findIndex(s=>s[3]===key)??0):0
+  const sources=stepSources(r,i,n)
+  const {yt,bili}=sources
+  if(!yt&&!bili){
+    const link=r.credit?external(r.credit,t('字幕档案','Caption archive')+' · '+timestamp(r.anchors[i])):
+      r.w?external(r.w,'Weibo'):''
+    return link?'<div class="film-links">'+link+'</div>':''
+  }
+  const name=t('站内播放','Play here')
+  const watch=inline&&(bili||canEmbedYT)?`<button class="watch" data-film="${i}" ${n?'data-shot="'+n+'"':''} aria-haspopup="dialog" aria-label="${name}" title="${name}">${icon('SquarePlay',18)}${r.reading?timestamp(yt.sec):''}</button>`:''
+  if(r.reading)return watch||external(youtube(yt.id,yt.sec),timestamp(yt.sec))
+  return `<div class="film-links">${stepLinks(sources)}${watch}</div>`
 }
 function showFootage(i,shot=0){
   const r=selected, s=r.s[i]
-  const bvid=!r.bTitle&&r.b?.[0]
-  const shots=stepShots(bvid,i)
-  const bt=shots?.[shot][0], yt=youtubeCue(r,i,shot)
-  const useBili=bvid&&(shots||!canEmbedYT||yt===undefined)
-  const src=useBili?`https://player.bilibili.com/player.html?bvid=${bvid}&t=${bt??0}&autoplay=1&muted=1&danmaku=0`:
-    canEmbedYT?`https://www.youtube-nocookie.com/embed/${r.y}?start=${Math.floor(yt??0)}&playsinline=1`:''
-  const bilibili=bvid?external('https://www.bilibili.com/video/'+bvid+'/'+(shots?'?t='+bt:''),'Bilibili · '+(shots?timestamp(bt):t('整期','Full episode'))):''
-  const ytLink=youtubeLink(r,i,shot)
+  const sources=stepSources(r,i,shot)
+  const {shots,yt,bili}=sources
+  const useBili=bili&&(!canEmbedYT||!yt||yt.sec===undefined||bili.sec!==undefined&&bili.kind!=='borrowed')
+  const {id,sec,kind}=useBili?bili:yt
+  const start=Math.floor(sec??0)
+  const src=useBili?`https://player.bilibili.com/player.html?bvid=${id}&t=${start}&autoplay=1&muted=1&danmaku=0`:
+    canEmbedYT?`https://www.youtube-nocookie.com/embed/${id}?start=${start}&playsinline=1`:''
   const where=s[2]!==undefined?timestamp(s[2]):(r.level==='tips'?t('笔记','Note'):t('步骤','Step'))+' '+(i+1)+' / '+r.s.length
   viewer.dataset.step=i
   if(!viewer.querySelector('.film-stage')){
@@ -222,18 +248,20 @@ function showFootage(i,shot=0){
   // Keep playback position when reading successive steps of the same full episode.
   const stage=$('.film-stage')
   stage.classList.toggle('bili',!!useBili)
-  if(!src)stage.innerHTML=ytLink
+  if(!src)stage.innerHTML=stepLinks(sources)
   else if(stage.dataset.src!==src||shots){
     stage.innerHTML=`<iframe title="${esc(editionTitle(r))}" src="${esc(src)}" allow="autoplay; fullscreen; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`
     stage.dataset.src=src
   }
-  const note=(useBili?bt:yt)===undefined?t('整期播放 · 本步时间点尚未核实，请拖动进度条查找。','Full episode. No verified time for this step. Use the player to find it.'):
-    !useBili&&draftCues[r.y]?t('时间点来自字幕草稿，画面可能稍后出现。','The draft caption marks the dialogue. The action may follow later.'):''
+  const note=kind==='full'?t('整集播放 · 本步时间点尚未核实。','Full episode. This step has no confirmed time yet.'):
+    kind==='draft'?t('时间点来自字幕草稿，画面可能稍后出现。','The draft caption marks the dialogue. The action may follow later.'):
+    kind==='borrowed'?t('时间参照另一平台的同版视频。','Approximate time from the matching edition on the other platform.'):
+    kind==='preview'?t('时间参照原片进度条预览。','Approximate time from the original video preview.'):''
   const visuals=findVisuals(r,i)
   $('.film-notes').innerHTML=`
     ${shots?`<div class="film-shots">${shots.map(([sec,z,e],n)=>`<button data-film="${i}" data-shot="${n}" aria-pressed="${n===shot}"><b>${timestamp(sec)}</b>${pair([z,e])}</button>`).join('')}</div>`:''}
     ${note?`<small>${note}</small>`:''}
-    <div class="links">${src?ytLink:''}${bilibili}${visuals.length?action('diagrams',icon('Grid2X2',15)+t('本步图片','Step images'),'compare'):''}</div>
+    <div class="links">${src?stepLinks(sources):''}${visuals.length?action('diagrams',icon('Grid2X2',15)+t('本步图片','Step images'),'compare'):''}</div>
     <small>${t('在 YouTube 设置中选择画质。登录后，可在支持的视频上选择 Premium 画质。','For HD, open YouTube and use Settings → Quality. Sign in for Premium options where available.')}</small>
     <div class="visual-source"><strong>${esc(editionTitle(r))}</strong>${pair(s)}</div>`
   if(!viewer.open)viewer.showModal()
