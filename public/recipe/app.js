@@ -67,7 +67,7 @@ function header() {
   $('.skip').textContent=t('跳至正文','Skip to content')
   $('#mast').innerHTML=`
     <a href="#recipes" class="brand">Recipe <span lang="zh-Hans">菜谱</span></a>
-    <nav>${[['recipes','食谱','Recipes'],['meal','菜单','Meal plan',meal.ids.length],['saved','收藏','Saved',saved.size],['sources','来源','Sources']].map(([id,zh,en,n])=>
+    <nav>${[['recipes','食谱','Recipes'],['meal','菜单','Meal plan',meal.ids.length],['saved','收藏','Saved',saved.size]].map(([id,zh,en,n])=>
       `<a href="#${id}" ${page===id?'aria-current="page"':''}>${t(zh,en)}${n?`<small>${n}</small>`:''}</a>`).join('')}</nav>
     <div class="switch" role="group" aria-label="${t('语言','Language')}">${[['en','EN'],['zh','中文']].map(([id,n])=>`<button data-lang="${id}" lang="${id}" aria-pressed="${lang===id}">${n}</button>`).join('')}</div>`
   $('#foot').innerHTML=`<span>${siteTitle}</span><a href="#sources">${t('非官方整理 · 资料来源','Independent collection · Sources')} ${icon('ArrowUpRight',15)}</a>`
