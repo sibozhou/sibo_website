@@ -291,36 +291,12 @@ const visualSelections={
   "W_xEzF6MdyY":{2:'julienne'},
   "aBjVXeOUO4Y":{0:'marinate'},
 }
-const fishVisuals=[
-  [['fishCuts',null,'带鱼划刀，乌贼切圈','Scored hairtail and squid rings','先在带鱼表面横划平行浅刀，再切成段。乌贼筒身横切成圈。','Make shallow parallel cuts across the hairtail before portioning. Slice the squid tube across to form rings.','segments'],
-   ['fishDice',null,'葱姜蒜切丁','Dice the aromatics','看葱、姜、蒜的小方丁，和鱼段大小明显不同。','Compare the small dice of scallion, ginger and garlic with the larger fish sections.','dice']],
-  [['fishBlanch',null,'沸水烫鱼','Scald the fish','水和黄酒先煮开，鱼下锅略烫，后面还要焖。','Bring the water and huangjiu to a boil first. The fish gets a brief scald before braising.','blanch']],
-  [['fishGold',null,'炸香小料','Fry the aromatics','小料炸到金黄再下鱼。','Fry the aromatics until golden before adding the fish.','golden']],
-  [['fishBraise',null,'加开水焖鱼','Covered braise','加开水后盖上锅盖焖15–20分钟，原说明未注明水量。','Add boiling water, cover and braise for 15–20 minutes. The notes give no water volume.','braise']],
-  [['fishSauce',null,'汤汁变稠','Thickened sauce','小火炖稠，最后淋葱油。汤汁应能薄薄挂在勺上。','Simmer over low heat until thick, then finish with scallion oil. The sauce should lightly coat the spoon.','thick']]
-]
 const illustrationRules=[...garnishVisuals,...cutVisuals,...shapeVisuals,...textureVisuals,...methodVisuals]
 const techniqueByKey=new Map([...illustrationRules,...spiceVisuals].map(row=>[row[0],row]))
 const knifeBoard='julienne strips dice slices bias roll mince scallion segments cubes diamond triangle'.split(' ').map(k=>techniqueByKey.get(k))
 function findVisuals(r,i){
-  if(r.id==='GUmZznK7eZQ')return fishVisuals[i]
-  if(r.id==='-ZGra58CNM0'&&i===0)return [
-    techniqueByKey.get('boil'),techniqueByKey.get('skimFoam'),
-    ['chunks',null,'大块羊肉','Large slabs of lamb','保持大块，煮好再炸，晾后切片。','Keep the lamb in large slabs for braising and frying. Slice it after resting.']
-  ]
-  if(r.id==='AnggK-7GLpQ'&&i===2)return [
-    ...['drizzle','spread','scent'].map(k=>techniqueByKey.get(k)),
-    ['stirFry',null,'炙烤羊肉','Griddle the lamb','大葱烤出香味，再铺上约 2 毫米厚的羊肉片，翻动至熟。','Let the sliced scallion sizzle first. Spread out the 2 mm lamb slices and turn until cooked through.'],
-    techniqueByKey.get('garnish')
-  ]
-  if(r.id==='42vG_dVEBQg'&&i===4)return [
-    techniqueByKey.get('drizzle'),
-    ['eggSet',null,'完全凝固','Fully set eggs','慢推至蛋液完全凝固、鲜贝熟透再盛出。','Gently push the curds until the eggs are fully set and the scallops are cooked through.']
-  ]
-  if(r.id==='5fDpdYnFh1E'&&i===2)return [
-    ['eggSet',null,'蟹豆腐凝固','Set crab curds','蟹汤和蛋黄凝成软块，彻底煮熟后再捞出。','Lift the soft curds of crab broth and egg yolk only once fully cooked.'],
-    ...['boil','drizzle','garnish'].map(k=>techniqueByKey.get(k))
-  ]
+  const photos=recipePhotos(r,i)
+  if(photos)return photos.map(([sheet,n,zh,en])=>[sheet+'-'+n,null,zh,en])
   const selection=!r.reading&&visualSelections[r.id]?.[i]
   if(selection)return selection.split(' ').map(k=>techniqueByKey.get(k))
   const z=r.s[i][0]
@@ -367,10 +343,17 @@ function visuals(r,i){
   const items=findVisuals(r,i)
   if(!items.length)return ''
   if(r.s[i][2]!==undefined)return `<span class="cue-cuts" data-for-step="${i}">${items.map((row,n)=>`<button data-visual="${n}" aria-haspopup="dialog">${icon('Search',14)}${esc(t(row[2],row[3]))}</button>`).join('')}</span>`
-  return `<div class="visuals" data-for-step="${i}">${items.map((row,n)=>visualTile(row,n,r,i)).join('')}</div>`
+  const panels=`<div class="visuals" data-for-step="${i}">${items.map((row,n)=>visualTile(row,n,r,i)).join('')}</div>`
+  if(recipePhotos(r,i))return panels
+  return `<details class="technique"><summary>${icon('Grid2X2',16)}${t('查看技法图解','View technique diagrams')} · ${items.length}</summary>${panels}</details>`
 }
-function visualNotice(){
-  return `<p class="notice visual-notice">${icon('Search',15)}${t('点图放大。照片为本版本的 AI 示意，图解展示技法。用量和尺寸以文字为准。','Tap to enlarge. AI photos illustrate this edition. Diagrams explain techniques. Follow the written amounts and dimensions.')}</p>`
+function visualNotice(r){
+  const count=photoStepCount(r)
+  const text=count?t('本版有 '+count+' 步配专图。图片为 AI 示意，点图放大。用量和尺寸以文字为准。',
+    'AI illustrations for '+count+' of '+r.s.length+' steps in this edition. Tap to enlarge. Follow the written measurements.'):
+    t('本版暂无步骤照片。下方图解仅说明通用技法，食材和切法以本步文字为准。',
+      'This edition has no step photos yet. The diagrams illustrate general techniques. Use the written steps for the ingredients and cuts.')
+  return `<p class="notice visual-notice">${icon('Search',15)}${text}</p>`
 }
 const viewer=document.querySelector('#viewer')
 function showVisual(i,n,board=false){
@@ -395,13 +378,12 @@ function showVisual(i,n,board=false){
     </div></div>
     ${board?`<div class="cut-grid">${rows.map((row,n)=>visualTile(row,n,selected,-1)).join('')}</div>`: ''}
     <h2 id="visual-title">${pair([z,e])}</h2>
-    ${board?'':filmButton(selected,i,key)}
+    ${board?'':filmButton(selected,i,frame?.cue||key)}
     <div class="art-pair">${renderArt(row,frame)}</div>
     ${frame?`<div class="frame-credit">${t('AI 步骤示意 · 数量和尺寸以食谱为准','AI step illustration · Follow the written quantities and dimensions')}</div>`:''}
-    <p>${pair([zh,en])}</p>
+    ${frame?'':`<p>${pair([zh,en])}</p>`}
     ${key==='jig'?external('https://www.wenxuecity.com/book/?act=view&bookID=60521827&chapterID=6665078',t('传统刀工参考','Traditional knife-cut reference')):''}
-    ${frame&&row[6]?`<details class="frame-diagram"><summary>${t('查看技法图解（不按比例）','Show technique diagram (not to scale)')}</summary>${renderArt(row)}</details>`:''}
-    ${frame?'':`<small>${t('技法示意图 · 不按比例','Technique diagram · Not to scale')}</small>`}
+    ${frame?'':`<small>${t('通用技法图解，非本菜实物 · 不按比例','General technique diagram · Illustrative shapes only, not to scale')}</small>`}
     ${!board&&knifeBoard.some(c=>c===row||c[0]===row[6])?action('compareCuts',icon('Grid2X2',16)+t('对照常见刀工','Compare cuts'),'compare'):''}
     ${board?action('backToStep',icon('ArrowLeft',16)+t('返回本步图解','Back to this step'),'compare'):`<div class="visual-source"><strong>${where} · ${esc(t(selected.z,selected.e))}</strong>${pair(selected.s[i])}</div>`}`
   if(!viewer.open)viewer.showModal()

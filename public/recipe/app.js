@@ -91,7 +91,7 @@ function countSteps(r) {
 function picture(r) {
   const id=dishArt(r)
   if(!id)return ''
-  return `<div class="picture tone${r.c}"><img src="${stillSrc(id)}" class="${id==='pork'?'pork':''}" loading="lazy" alt=""><small>${t('AI 成品图','AI dish')}</small></div>`
+  return `<div class="picture tone${r.c}${id.startsWith('dish-')?' square-dish':''}"><img src="${stillSrc(id)}" class="${id==='pork'?'pork':''}" loading="lazy" alt="${esc(t(r.z+' · 本版 AI 成品图',r.e+' · AI illustration for this edition'))}"><small>${t('AI 成品图','AI dish')}</small></div>`
 }
 function card(r) {
   const cover=picture(r)
@@ -100,7 +100,7 @@ function card(r) {
     ${r.variant?pair(r.variant,'variant'):''}
     ${scoreLine(r,true)}
     ${!cover&&r.i.length?`<p>${esc(r.i.slice(0,4).map(([z,e])=>t(z,e)).join(' · '))}</p>`:''}
-    <div class="meta">${r.variant&&r.d?r.d.slice(0,4):icon(categories[r.c][2],16)+t(...categories[r.c])}<i></i>${r.level==='guide'?countSteps(r):t(...levels[r.level])}</div>
+    <div class="meta">${r.variant&&r.d?r.d.slice(0,4):icon(categories[r.c][2],16)+t(...categories[r.c])}<i></i>${hasPhotoGuide(r)?t(r.s.length+' 步配图',r.s.length+' illustrated steps'):t(...levels[r.level])}</div>
     </a>${compareButton(r,true)}${bookmark(r)}${mealButton(r,true)}</article>`
 }
 function collection() {
@@ -137,7 +137,7 @@ function results() {
     list=source==='w'?WEIBO.filter(w=>searchText(w.title+w.en).includes(q)):
     RECIPES.filter(r=>matched(r)&&(source==='all'||(source==='other'?r.other:r[source])))
   } else {
-    list=entries.filter(r=>(!savedPage||saved.has(r.id))&&(!group||r.c===group)&&(!level||r.level===level||level==='methods'&&r.rating.score!==null||level==='versions'&&r.variant||level==='missing'&&r.rating.score===null)&&matched(r))
+    list=entries.filter(r=>(!savedPage||saved.has(r.id))&&(!group||r.c===group)&&(!level||r.level===level||level==='photos'&&dishArt(r)||level==='gallery'&&hasPhotoGuide(r)||level==='methods'&&r.rating.score!==null||level==='versions'&&r.variant||level==='missing'&&r.rating.score===null)&&matched(r))
     if(scoreOrders[sort])orderByScore(list,sort)
     if(q&&!sort){
       const score=r=>[r.z,r.e].some(x=>searchText(x)===q)?0:searchText(r.z+r.e+r.alias).includes(q)||r.families?.some(f=>familyMatches(f,q))?1:2
@@ -159,7 +159,7 @@ function results() {
 function filters(){
   filterDialog.innerHTML=`<form method="dialog">
     <div class="row"><h2>${t('筛选','Filters')}</h2><button value="cancel" aria-label="${t('关闭','Close')}">${icon('X')}</button></div>
-    ${[[t('内容','Content'),'level',[['',t('全部','All entries')],['versions',t('有多个版本的菜','Dishes with multiple versions')],['methods',t('可按步骤烹饪','Scored step-by-step recipes')],['missing',t('资料待补','Missing details')],...Object.entries(levels).map(([k,v])=>[k,t(...v)])],level],
+    ${[[t('内容','Content'),'level',[['',t('全部','All entries')],['versions',t('有多个版本的菜','Dishes with multiple versions')],['gallery',t('每步有本版配图','Photos for every step')],['photos',t('有本版成品图','With a dish photo')],['methods',t('可按步骤烹饪','Scored step-by-step recipes')],['missing',t('资料待补','Missing details')],...Object.entries(levels).map(([k,v])=>[k,t(...v)])],level],
     [t('排序','Order'),'sort',[['',t('推荐','Recommended')],...Object.entries(scoreOrders).map(([k,v])=>[k,t(...v)]),['recent',t('最新发布','Newest first')],['old',t('最早发布','Oldest first')],['az',t('按名称','A to Z')]],sort]].map(([title,key,opts,val])=>
       `<label>${title}<select name="${key}">${opts.map(([v,n])=>`<option value="${v}" ${v===val?'selected':''}>${n}</option>`).join('')}</select></label>`).join('')}
     <div class="row"><button value="clear">${t('重置','Reset')}</button><button class="primary" value="apply">${t('应用筛选','Apply filters')}</button></div>
@@ -228,6 +228,7 @@ function compare(r,tab=Math.max(0,r.families.findIndex(f=>familyMatches(f,search
           ${d.z!==f.name[0]?pair([d.z,d.e],'edition-name'):''}
           ${pair(d.variant,'variant')}
           ${scoreLine(d)}
+          ${hasPhotoGuide(d)?`<small class="with-photos">${t('本版每步配图','Photos for every step')}</small>`:''}
           ${selected?.id===d.id?'':icon('ChevronRight',19)}
         </a>
         <div class="links">${links(d)}</div>
@@ -356,7 +357,7 @@ function dish(){
         ${caption?`<p class="notice">${r.y?t('按本集字幕整理。时间码对应原片。','Adapted from this episode’s timed captions by '):t('仅有字幕档案，原片无法核实。','Archive only. The original video could not be verified. ')} ${external(r.credit,'老饭骨 · YTSubtitles')} · ${external('https://creativecommons.org/licenses/by-nc-sa/4.0/','CC BY-NC-SA 4.0')}</p>`:''}
         ${r.gap?`<div class="gap"><strong>${t('待核实','Missing details')}</strong>${pair(r.gap)}</div>`:''}
         ${r.i.length&&!r.reading?scaledNote(r):''}
-        ${r.s.length&&!r.reading?visualNotice():''}
+        ${r.s.length&&!r.reading?visualNotice(r):''}
         ${r.reading?chapters?'<div id="cues"></div>':`
           <label class="search cue-find">${icon('Search')}<input type="search" id="cue-query" placeholder="${t('搜索字幕…','Search captions…')}"></label><div id="cues"></div>`:
           r.s.length?`<ol>${r.s.map((s,i)=>step(r,i)).join('')}</ol>`:
@@ -390,7 +391,7 @@ function cooking() {
     <div>${stepTimer(s)}</div>
     ${filmButton(r,current)}
     ${visuals(r,current)}
-    ${visualNotice()}
+    ${visualNotice(r)}
 
     <div class="row controls"><button class="line" data-action="previous" ${current===0?'disabled':''}>${icon('ArrowLeft')}${t('上一步','Back')}</button>
     ${action(last?'finish':'next',last?t('完成','Finish')+icon('Check'):t('下一步','Next')+icon('ArrowRight'),'primary')}</div>`
