@@ -26,7 +26,8 @@ function portionPanel(r){
       ${r.id==='qXuAO6Jes_0'?t('本锅按每碗50克生猪肉、50克酱估算，面条按鲜面。','This batch assumes 50 g raw pork and 50 g pastes per bowl. The noodle estimate is for fresh noodles.'):''}
       <button data-revert-count="${r.id}">${t('恢复默认份量','Reset portions')}</button>
     </details>
-    ${meal.ids.includes(r.id)?`<a href="#meal">${t('查看合并采购单','View combined list')}${icon('ArrowRight',15)}</a>`:''}
+    ${meal.ids.includes(r.id)?`<a href="#meal">${t('查看合并采购单','View combined list')}${icon('ArrowRight',15)}</a>
+      <a href="#meal/timeline">${t('安排烹饪时间','Plan cooking times')}${icon('Clock3',15)}</a>`:''}
   </div>`
 }
 function amountText(amount){
@@ -62,11 +63,19 @@ function shoppingRow(row,i){
     </details></div>`
 }
 function renderPlan(){
+  const view=location.hash.split('/')[1]
+  const heading=`<section class="intro plan-heading"><div class="kicker"><i></i>${t('备餐','Meal planner')}</div>
+    <div class="row"><h1>${t('我的菜单','My meal')}</h1><a href="#recipes" class="line">${icon('Plus',16)}${t('选菜','Add dishes')}</a></div>
+    ${meal.ids.length?mealTabs(view):''}</section>`
+  document.title=t('我的菜单','My meal')+' · 老饭骨'
+  if(meal.ids.length&&(view==='timeline'||view==='tools')){
+    const dishes=meal.ids.map(id=>byId.get(id))
+    $('#main').innerHTML=heading+(view==='timeline'?timeline(dishes):equipmentList(dishes))
+    return
+  }
   const rows=shoppingList()
   const bought=rows.filter(r=>meal.checks[r.key]===r.check).length
-  document.title=t('我的菜单','My meal')+' · 老饭骨'
-  $('#main').innerHTML=`<section class="intro plan-heading"><div class="kicker"><i></i>${t('备餐','Meal planner')}</div>
-    <div class="row"><h1>${t('我的菜单','My meal')}</h1><a href="#recipes" class="line">${icon('Plus',16)}${t('选菜','Add dishes')}</a></div></section>
+  $('#main').innerHTML=heading+`
     <div class="meal-layout"><aside>
       <div class="row"><h2>${t('成人','Adults')}</h2>${adultCounter('all',meal.adults,t('全部菜品用餐人数','Adults for all dishes'))}</div>
       <p class="muted">${t('修改后统一设置所有菜的人数。','Changing this applies the count to every dish.')}</p>
@@ -78,6 +87,7 @@ function renderPlan(){
           <div class="row"><a href="#dish/${id}">${picture(r)}<span>${pair([r.z,r.e])}${r.variant?pair(r.variant,'variant'):''}</span></a>
           <button data-meal="${id}" aria-label="${esc(t('移出菜单','Remove')+' · '+editionTitle(r))}">${icon('X')}</button></div>
           <div class="row"><small>${portionLine(r)}</small>${adultCounter(id,portionCount(r),editionTitle(r))}</div>
+          ${dishTools(r,true)}
         </div>`
       }).join('')}
     </aside><section class="shop">
@@ -87,7 +97,7 @@ function renderPlan(){
         ${meal.ids.some(id=>byId.get(id).rating.score===null)?`<p class="notice scaled-note">${t('菜单中有资料不全的版本，请对照原片补全食材。','Your meal includes incomplete versions. Check their episodes for missing ingredients.')}</p>`:''}
         ${rows.map(shoppingRow).join('')}
         ${bought?action('unshop',icon('RotateCcw',14)+t('清空勾选','Clear checks'),'reset'):''}`:
-        `<div class="empty">${icon('ClipboardList',40)}<h3>${t('还没选菜','No dishes yet')}</h3><p>${t('点击菜品旁的加号，合并所需食材。','Use the plus on any recipe with ingredients to build one list.')}</p><a class="primary" href="#recipes">${t('浏览食谱','Browse recipes')}${icon('ArrowRight')}</a></div>`}
+        `<div class="empty">${icon('ClipboardList',40)}<h3>${t('还没选菜','No dishes yet')}</h3><p>${t('点击菜品旁的加号，合并食材、查看厨具并安排烹饪时间。','Add dishes with the plus button to plan cooking times, cookware and shopping.')}</p><a class="primary" href="#recipes">${t('浏览食谱','Browse recipes')}${icon('ArrowRight')}</a></div>`}
     </section></div>`
 }
 

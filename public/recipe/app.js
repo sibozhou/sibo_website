@@ -327,7 +327,7 @@ function stepTimer(s){
   return (selected.gap?[]:times(s[0])).map(n=>`<button class="time" data-time="${n}" aria-label="${t('计时','Start timer')} ${timestamp(n)}">${icon('Timer',16)} ${timestamp(n)}</button>`).join('')
 }
 function caution(r) {
-  const raw=/醉蟹|酱蟹|辣酱螃蟹|生腌|杀生鱼|生鱼片|刺身/.test(r.z)
+  const raw=referenceOnly(r)
   return `${raw?`<div class="tip warning">${icon('CircleAlert')}${pair(['本期含生食或腌制水产。仅供了解技法，腌制不能可靠杀灭寄生虫。请彻底煮熟后食用。','This episode discusses raw or cured seafood. Curing does not reliably kill parasites. Treat the demonstration as reference only and cook seafood thoroughly.'])}</div>`:''}
   <details class="safety"><summary>${icon('ShieldCheck',17)}${t('食品安全与计量说明','Food safety & measurements')}</summary>
     <p>${t('大陆市制1斤为500克，1两为50克。原文的勺没有固定容量。油温用成数描述，并非精确温度。范围计时仅供参考，计时结束后请检查熟度。','In mainland measures, 1 jin is 500 g and 1 liang is 50 g. Spoon sizes are unspecified. Traditional oil-heat levels are approximate. A timer is a reminder. Check doneness before serving.')}</p>
@@ -390,7 +390,7 @@ function dish(){
       ${hasSteps?action('jumpCook',icon('ChefHat',17)+t('烹饪','Cook')):''}
     </div>`:''}
     <div class="body ${r.i.length?'':'solo'}">
-      ${r.i.length?'<aside id="ingredients"></aside>':''}
+      ${r.i.length?`<aside><div id="ingredients"></div>${dishTools(byId.get(r.id))}</aside>`:''}
       <section class="directions">
         <h2>${r.reading?countSteps(r):hasSteps?t('做法','Instructions'):r.s.length?t('已核实的部分','Documented steps'):t(...levels[r.level])}</h2>
         ${chapters&&!r.reading?`<p class="notice">${t('只按本集章节核实了操作顺序，未提供的细节见下方。','Only the sequence is confirmed by this episode’s chapter list. Missing details are listed below.')}</p>`:''}
@@ -468,8 +468,11 @@ cook.onclose=()=>{
 function previousView(){
   try {return sessionStorage.getItem('lfg.back')||'recipes'} catch {return 'recipes'}
 }
+let mealReturn='meal'
 function route(){
-  const [route,id]=location.hash.slice(1).split('/')
+  const [route,id,stepNumber]=location.hash.slice(1).split('/')
+  const returning=selected&&route===page&&(page!=='meal'||mealReturn===location.hash.slice(1))
+  if(route==='meal')mealReturn=location.hash.slice(1)
   if($('#quantity-editor').open)$('#quantity-editor').close()
   if(viewer.open)viewer.close()
   if(cook.open)cook.close()
@@ -490,7 +493,8 @@ function route(){
   header()
   if(selected)dish()
   else collection()
-  window.scrollTo(0,prior&&!selected?scrollYBefore:0)
+  window.scrollTo(0,returning?scrollYBefore:0)
+  if(selected&&stepNumber)document.querySelectorAll('.directions ol li')[Number(stepNumber)-1]?.scrollIntoView()
 }
 document.addEventListener('change',e=>{
   const input=e.target
@@ -577,7 +581,7 @@ document.addEventListener('click',e=>{
     case 'filters':filters();break
     case 'resetFilters':level=sort='';limit=24;collection();$('#library').scrollIntoView();break
     case 'clear':query=level=sort='';group=0;source='all';collection();break
-    case 'back':location.hash=page;break
+    case 'back':location.hash=page==='meal'?mealReturn:page;break
     case 'reset':checked=[];storeChecks();break
     case 'cook':case 'jumpCook':cooking();break
     case 'exit':cook.close();break
