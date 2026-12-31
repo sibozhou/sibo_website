@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#faf8f3">
+  <meta name="theme-color" content="#f7f6f2">
   <title>老饭骨 · Lao Fan Gu | Recipe Book</title>
   <link rel="stylesheet" href="style.css">
   <link rel="icon" href="seal.svg" type="image/svg+xml">
@@ -27,8 +27,9 @@
   <script defer src="app.js"></script>
 </head>
 <body>
+  <button class="skip" data-action="skip">跳至正文 · Skip to content</button>
   <header><div class="wrap masthead" id="mast"></div></header>
-  <main id="main" class="wrap"></main>
+  <main id="main" tabindex="-1" class="wrap"></main>
   <footer class="wrap" id="foot"></footer>
   <dialog id="quantity-editor" class="small" aria-labelledby="amount-title"></dialog>
   <dialog id="cook"></dialog>

@@ -10,20 +10,20 @@ const skillTests=[
   [4,/开酥|水油皮|油酥皮|套酥|包酥|擀[^。]*折[^。]*擀|抻面|拉面|削面刀|削入锅|削出面|按拍成圆薄皮/,'起酥、制皮或手制面条','Lamination, thin wrappers or hand-shaped noodles'],
   [4,/水温分别爆|推炒全程|一直用勺背搅动/,'精确控温和计时','Precise heat and timing'],
   [4,/快速炒|旺火翻炒|大火翻炒|大火.{0,3}秒|爆炒|大火快炒|旺火快炒|大火快速翻炒|快速滑炒|冲油|油爆/,'旺火快炒','High-heat timing'],
-  [3,/炸至|炸到|下油锅|油炸|浸炸|过油|滑油|油温|成热|炸熟|炸制|炸透/,'控油温','Oil temperature'],
+  [3,/炸至|炸到|下油锅|油锅炸|炸出料油|油炸|浸炸|过油|滑油|油温|成热|炸熟|炸制|炸透/,'控油温','Oil temperature'],
   [3,/上浆|挂糊|裹糊|勾芡|淀粉浆|水淀粉|碗芡|薄芡/,'上浆或勾芡','Coating or thickening'],
-  [3,/饧面|和面|包饺子|包严|挤丸|团成|上劲|面团|发酵|醒发|揉面|揉成.*团|擀|包成|包入|包馅|打发|挤[^。]*丸子/,'面团或成形','Dough or shaping'],
+  [3,/饧面|和面(?!粉|条|都)|包饺子|收口包严|挤丸|团成|上劲|面团|发酵|醒发|揉面|揉成.*团|擀|包(?:成|入)(?!(?:调|香)?料包)|包馅|打发|挤[^。]*丸子/,'面团或成形','Dough or shaping'],
   [3,/高压锅|压力锅|气阀|上汽后压|上压|完全泄压/,'压力烹饪','Pressure cooking'],
   [3,/收汁|收浓|收稠/,'收汁','Sauce reduction'],
   [3,/去骨|去刺/,'去骨或去刺','Removing bones'],
-  [3,/油水分离|反油|煸出油|油淋/,'火候控制','Heat control'],
+  [3,/开水中烫[^。]{0,15}冰水|油水分离|反油|煸出油|油淋/,'火候控制','Heat control'],
   [2,/空气炸锅|煮|炒|煎|烧|熬|焯|炖|焖|煨|烙|蒸|烤|烫|汆|煸|烧开|加热|小火|热油/,'基础加热','Basic stovetop or oven work'],
   [2,/切丝|切细|切薄片|切末|切丁|剁|切碎|去壳|切条/,'基础刀工','Basic knife work']
 ]
 function complexity(r){
   const count=new Set(r.i.map(([z])=>ingredientKey(z)).filter(k=>!/^(?:冰|凉|温|热|常温|开|纯净|矿泉)?水$/.test(k))).size
   const variety=count?1+[6,10,15,20].filter(limit=>count>limit).length:null
-  const method=r.s.map(s=>s[0]).join('。').replace(/(?:不用|无需|不必|不要|不能|不用再)[^，。；]*/g,'')
+  const method=r.s.map(s=>s[0]).join('。').replace(/（高压锅\d+分钟）/g,'').replace(/(?:不用|无需|不必|不要|不能|不用再)[^，。；]*/g,'')
   const tests=skillTests.filter(([,re])=>re.test(method))
   const tech=method?tests[0]?.[0]||1:null
   const reason=tech?(tests.length?tests[0].slice(2):['简单处理','Simple preparation']):null

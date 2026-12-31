@@ -2,7 +2,7 @@ function mealButton(r,compact=false){
   if(!r.i.length)return ''
   const added=meal.ids.includes(r.id)
   const text=added?t('移出菜单','Remove from meal'):t('加入菜单','Add to meal')
-  return `<button class="meal-add ${compact?'mini':'line'}" data-meal="${r.id}" aria-pressed="${added}" aria-label="${esc(text+' · '+editionTitle(r))}" title="${esc(text)}">${icon(added?'Check':'Plus',17)}${compact?'':text}</button>`
+  return `<button class="meal-add ${compact?'mini':'line'}" data-meal="${r.id}" aria-pressed="${added}" aria-label="${esc(text+' · '+editionTitle(r))}" title="${esc(text)}">${icon(added?'Check':'Plus',17)}${compact?`<span>${added?t('已加入','In meal'):text}</span>`:text}</button>`
 }
 function adultCounter(key,n,name){
   return `<div class="adult-count"><button data-adjust="-1" aria-label="${t('减少','Decrease')} ${esc(name)}" ${n===1?'disabled':''}>${icon('Minus',16)}</button>

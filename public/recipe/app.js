@@ -2,9 +2,9 @@ const $ = selector => document.querySelector(selector)
 const icon = (name, n = 19) => `<svg aria-hidden="true" width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONS[name]}</svg>`
 const esc = s => String(s ?? '').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const categories = [
-  ['全部','All','LayoutGrid'], ['肉类','Meat','Beef'], ['禽类','Poultry','Drumstick'],
-  ['水产','Seafood','Fish'], ['蔬菜','Vegetables','Leaf'], ['豆腐与蛋','Tofu & Eggs','EggFried'],
-  ['主食','Rice & Noodles','Wheat'], ['汤羹','Soups','Soup'], ['甜点与饮品','Sweets & Drinks','CakeSlice'], ['其他','Other','Utensils']
+  ['全部','All'], ['肉类','Meat'], ['禽类','Poultry'],
+  ['水产','Seafood'], ['蔬菜','Vegetables'], ['豆腐与蛋','Tofu & Eggs'],
+  ['主食','Staples'], ['汤羹','Soups'], ['甜点与饮品','Sweets & Drinks'], ['其他','Other']
 ]
 const levels = {
   guide:['精编食谱','Detailed guide'], edited:['双语做法','Bilingual method'],
@@ -64,26 +64,35 @@ function notify(text) {
 function header() {
   document.documentElement.lang=lang==='zh'?'zh-Hans':'en'
   $('#mast').innerHTML=`
-    <a href="#recipes" class="brand"><img src="seal.svg" width="45" height="45" alt=""><span>老饭骨<small>LAO FAN GU</small></span></a>
-    <nav>${[['recipes','BookOpen','食谱','Recipes'],['meal','ClipboardList','菜单','Meal'],['saved','Bookmark','收藏','Saved'],['sources','LibraryBig','来源','Sources']].map(([id,ic,zh,en])=>
-      `<a href="#${id}" ${page===id?'aria-current="page"':''}>${icon(ic,18)}${t(zh,en)}${id==='meal'&&meal.ids.length?`<small>${meal.ids.length}</small>`:id==='saved'&&saved.size?`<small>${saved.size}</small>`:''}</a>`).join('')}</nav>
-    <div class="switch" aria-label="Language">${[['zh','中文'],['both','双语'],['en','EN']].map(([id,n])=>`<button data-lang="${id}" aria-label="${id==='both'?'双语 · Bilingual':n}" aria-pressed="${lang===id}">${n}</button>`).join('')}</div>`
+    <a href="#recipes" class="brand"><img src="seal.svg" width="42" height="42" alt=""><span>老饭骨<small>LAO FAN GU</small></span></a>
+    <nav>${[['recipes','食谱','Recipes'],['meal','菜单','Meal plan',meal.ids.length],['saved','收藏','Saved',saved.size],['sources','来源','Sources']].map(([id,zh,en,n])=>
+      `<a href="#${id}" ${page===id?'aria-current="page"':''}>${t(zh,en)}${n?`<small>${n}</small>`:''}</a>`).join('')}</nav>
+    <div class="switch" role="group" aria-label="语言 · Language">${[['zh','中文'],['both','双语'],['en','EN']].map(([id,n])=>`<button data-lang="${id}" aria-label="${id==='both'?'双语 · Bilingual':n}" aria-pressed="${lang===id}">${n}</button>`).join('')}</div>`
   $('#foot').innerHTML=`<span>老饭骨 &nbsp; · &nbsp; ${t('双语烹饪笔记','Lao Fan Gu cooking notes')}</span><a href="#sources">${t('非官方整理 · 资料来源','Independent collection · Sources')} ${icon('ArrowUpRight',15)}</a>`
 }
 function hero() {
   const r=heroes[slide]
+  const control=$('#feature :focus')?.dataset.action
   $('#feature').innerHTML=`
-    <img class="banner ${r.pic}" src="${stillSrc(dishArt(r))}" alt="${esc(t(r.z+' · AI 成品图',r.e+' · AI dish illustration'))}">
-    <div class="lead">
-      <div class="kicker"><i></i>${t('今日推荐','Featured recipe')}${r.variant&&r.d?' · '+r.d.slice(0,4):''}</div>
+    <a class="feature-art" href="#dish/${r.id}" tabindex="-1">
+      <img class="banner" src="${stillSrc('feature-'+r.pic)}" fetchpriority="high" alt="${esc(t(r.z+' · AI 成品图',r.e+' · AI dish illustration'))}">
+      <small>${t('AI 成品图','AI illustration')}</small>
+    </a>
+    ${bookmark(r,'hero-save')}
+    <div class="lead" aria-live="polite">
+      <div class="kicker"><i></i>${t('精选食谱','Featured recipe')}</div>
       <h1>${pair([r.z,r.e])}</h1>
-      <div class="stats">${icon('CookingPot',18)} ${t(...r.tech)} <b></b> ${icon('ListChecks',18)} ${countSteps(r)}</div>
-      <div class="actions"><a class="primary" href="#dish/${r.id}">${t('查看食谱','View recipe')} ${icon('ArrowRight',18)}</a>${bookmark(r,'hero-save')}</div>
+      <div class="stats">${t(...r.tech)} <i></i> ${countSteps(r)} <i></i> ${t('难度','Complexity')} ${r.rating.score}/5</div>
+      <div class="actions"><a class="primary" href="#dish/${r.id}">${t('查看食谱','View recipe')} ${icon('ArrowRight',18)}</a>${compareButton(r)}</div>
     </div>
-    <div class="slider"><button ${label('prevSlide',t('上一道','Previous recipe'))}>${icon('ChevronLeft',19)}</button>
-    <div class="dots">${heroes.map((r,i)=>`<button data-slide="${i}" aria-pressed="${slide===i}" aria-label="${esc(t(r.z,r.e))}"><i></i></button>`).join('')}</div>
-    <button ${label('nextSlide',t('下一道','Next recipe'))}>${icon('ChevronRight',19)}</button></div>`
+    <div class="slider">
+      <button ${label('prevSlide',t('上一道','Previous recipe'))}>${icon('ArrowLeft',19)}</button>
+      <span>0${slide+1}</span><i style="--progress:${100*(slide+1)/heroes.length}%"></i>0${heroes.length}
+      <button ${label('nextSlide',t('下一道','Next recipe'))}>${icon('ArrowRight',19)}</button>
+    </div>`
+  if(control)$(`#feature [data-action="${control}"]`).focus({preventScroll:true})
 }
+
 function countSteps(r) {
   if(r.reading)return r.level==='chapters'?t(r.s.length+' 章',r.s.length+' chapters'):t(r.s.length+' 条字幕',r.s.length+' cues')
   return t(r.s.length+' 步',r.s.length+(r.s.length===1?' step':' steps'))
@@ -91,17 +100,33 @@ function countSteps(r) {
 function picture(r) {
   const id=dishArt(r)
   if(!id)return ''
-  return `<div class="picture tone${r.c}${id.startsWith('dish-')?' square-dish':''}"><img src="${stillSrc(id)}" class="${id==='pork'?'pork':''}" loading="lazy" alt="${esc(t(r.z+' · 本版 AI 成品图',r.e+' · AI illustration for this edition'))}"><small>${t('AI 成品图','AI dish')}</small></div>`
+  return `<div class="picture${id.startsWith('dish-')?' square-dish':''}"><img src="${stillSrc(id)}" class="${id==='pork'?'pork':''}" loading="lazy" alt="${esc(t(r.z+' · 本版 AI 成品图',r.e+' · AI illustration for this edition'))}"><small>${t('AI 成品图','AI dish')}</small></div>`
 }
 function card(r) {
   const cover=picture(r)
   return `<article${cover?'':' class="text-card"'}><a href="#dish/${r.id}">
-    ${cover}<h3>${pair([r.z,r.e])}</h3>
-    ${r.variant?pair(r.variant,'variant'):''}
+    ${cover}
+    <div class="name">
+      <div class="meta">${r.variant&&r.d?r.d.slice(0,4):t(...categories[r.c])}<i></i>${hasPhotoGuide(r)?t(r.s.length+' 步配图',r.s.length+' illustrated steps'):t(...levels[r.level])}</div>
+      <h3>${pair([r.z,r.e])}</h3>
+      ${r.variant?pair(r.variant,'variant'):''}
+      ${!cover&&r.i.length?`<p>${esc(r.i.slice(0,4).map(([z,e])=>t(z,e)).join(' · '))}</p>`:''}
+    </div>
     ${scoreLine(r,true)}
-    ${!cover&&r.i.length?`<p>${esc(r.i.slice(0,4).map(([z,e])=>t(z,e)).join(' · '))}</p>`:''}
-    <div class="meta">${r.variant&&r.d?r.d.slice(0,4):icon(categories[r.c][2],16)+t(...categories[r.c])}<i></i>${hasPhotoGuide(r)?t(r.s.length+' 步配图',r.s.length+' illustrated steps'):t(...levels[r.level])}</div>
-    </a>${compareButton(r,true)}${bookmark(r)}${mealButton(r,true)}</article>`
+    </a><div class="card-actions">${compareButton(r,true)}${mealButton(r,true)}${bookmark(r)}</div></article>`
+}
+let layout=load('layout','grid')
+function viewSwitch(){
+  return `<div class="view" role="group" aria-label="${t('显示方式','View')}">
+    ${[['grid','网格','Grid view',icon('Grid2X2',18)],['list','列表','List view','<svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.5"><path d="M1 4h3m3 0h12M1 10h3m3 0h12M1 16h3m3 0h12"/></svg>']].map(([key,zh,en,svg])=>
+      `<button data-layout="${key}" aria-label="${t(zh,en)}" title="${t(zh,en)}" aria-pressed="${layout===key}">${svg}</button>`).join('')}
+    </div>`
+}
+function filterSummary(){
+  if(!sort&&!level)return ''
+  const name=(opts,value)=>value&&opts().find(([key])=>key===value)[1]
+  const summary=[name(levelOptions,level),name(sortOptions,sort)].filter(Boolean).join(' · ')
+  return `<div class="applied">${summary} ${action('resetFilters',t('重置','Reset')+icon('X',14))}</div>`
 }
 function collection() {
   if(page==='meal')return renderPlan()
@@ -111,13 +136,14 @@ function collection() {
     ${src?sourceIntro():''}
     <section id="library">
     <div class="tools">
-      <h2>${src?t('来源索引','Source index'):home?t('全部菜品','All dishes'):t('我的收藏','Saved recipes')} <span id="total"></span></h2>
+      <h2>${src?t('来源索引','Source index'):home?t('食谱索引','Recipe index'):t('我的收藏','Saved recipes')} <span id="total" aria-live="polite"></span></h2>
       <div class="find">
-        <label class="search">${icon('Search')}<input id="q" type="search" value="${esc(query)}" aria-label="${t('搜索','Search')}" placeholder="${src?t('搜索来源…','Search sources…'):t('搜索菜名、拼音或食材…','Search dishes or ingredients…')}"></label>
-        ${src?'':action('filters',icon('SlidersHorizontal',17)+t('筛选','Filters'),'line'+(sort||level?' active':''))}
+        <label class="search">${icon('Search')}<input id="q" type="search" value="${esc(query)}" aria-label="${t('搜索','Search')}" placeholder="${src?t('搜索来源','Search sources'):t('菜名、拼音或食材','Dish or ingredient')}"></label>
+        ${src?'':`<button class="line${sort||level?' active':''}" ${label('filters',t('筛选与排序','Filter and sort'))}>${icon('SlidersHorizontal',17)}<span>${t('筛选','Filters')}</span></button>${viewSwitch()}`}
       </div>
     </div>
     <div id="chips" class="chips"></div>
+    ${filterSummary()}
     <div id="results"></div></section>`
   if(home)hero()
   $('#q').oninput=e=>{query=e.target.value;limit=24;results()}
@@ -127,7 +153,7 @@ function collection() {
 function chips(){
   $('#chips').innerHTML=page==='sources'?
   [['all',t('全部','All')],['y','YouTube'],['b','Bilibili'],['w','Weibo'],['other',t('其他节目','Other videos')]].map(([v,n])=>`<button data-source="${v}" aria-pressed="${source===v}">${n}</button>`).join(''):
-  categories.map(([zh,en,ic],v)=>`<button data-group="${v}" aria-pressed="${group===v}">${icon(ic,17)}${t(zh,en)}</button>`).join('')
+  categories.map(([zh,en],v)=>`<button data-group="${v}" aria-pressed="${group===v}">${t(zh,en)}</button>`).join('')
 }
 function results() {
   const q=searchText(query.trim()), savedPage=page==='saved', src=page==='sources'
@@ -150,17 +176,25 @@ function results() {
   const count=list.length
   $('#total').textContent=count.toLocaleString('en-US')
   $('#results').innerHTML=count?
-    `<div class="${src?'source-list':'grid'}">${list.slice(0,limit).map(src?sourceRow:card).join('')}</div>`+
+    `<div class="${src?'source-list':layout}">${list.slice(0,limit).map(src?sourceRow:card).join('')}</div>`+
     (limit<count?action('more',t('显示更多','Show more')+icon('ChevronDown',16),'line more'):''):
     `<div class="empty">${icon(savedPage&&!saved.size?'Bookmark':'Search',34)}<h3>${savedPage&&!saved.size?t('还没有收藏','No saved recipes yet'):t('未找到相关结果','No results found')}</h3>
     ${savedPage&&!saved.size?`<a href="#recipes" class="line">${t('浏览食谱','Browse recipes')}</a>`:action('clear',t('清除筛选','Clear filters'),'line')}</div>`
-  if(page==='recipes')$('#feature').hidden=!!(q||group||level||sort)
+  if(page==='recipes'){
+    const filtered=!!(q||group||level||sort)
+    if($('#feature').hidden!==filtered){
+      $('#feature').hidden=filtered
+      if(document.activeElement===$('#q'))$('#library').scrollIntoView()
+    }
+  }
 }
+const levelOptions=()=>[['',t('全部','All entries')],['versions',t('有多个版本的菜','Dishes with multiple versions')],['gallery',t('每步有本版配图','Photos for every step')],['photos',t('有本版成品图','With a dish photo')],['methods',t('可按步骤烹饪','Scored step-by-step recipes')],['missing',t('资料待补','Missing details')],...Object.entries(levels).map(([k,v])=>[k,t(...v)])]
+const sortOptions=()=>[['',t('推荐','Recommended')],...Object.entries(scoreOrders).map(([k,v])=>[k,t(...v)]),['recent',t('最新发布','Newest first')],['old',t('最早发布','Oldest first')],['az',t('按名称','A to Z')]]
 function filters(){
   filterDialog.innerHTML=`<form method="dialog">
     <div class="row"><h2>${t('筛选','Filters')}</h2><button value="cancel" aria-label="${t('关闭','Close')}">${icon('X')}</button></div>
-    ${[[t('内容','Content'),'level',[['',t('全部','All entries')],['versions',t('有多个版本的菜','Dishes with multiple versions')],['gallery',t('每步有本版配图','Photos for every step')],['photos',t('有本版成品图','With a dish photo')],['methods',t('可按步骤烹饪','Scored step-by-step recipes')],['missing',t('资料待补','Missing details')],...Object.entries(levels).map(([k,v])=>[k,t(...v)])],level],
-    [t('排序','Order'),'sort',[['',t('推荐','Recommended')],...Object.entries(scoreOrders).map(([k,v])=>[k,t(...v)]),['recent',t('最新发布','Newest first')],['old',t('最早发布','Oldest first')],['az',t('按名称','A to Z')]],sort]].map(([title,key,opts,val])=>
+    ${[[t('内容','Content'),'level',levelOptions(),level],
+    [t('排序','Order'),'sort',sortOptions(),sort]].map(([title,key,opts,val])=>
       `<label>${title}<select name="${key}">${opts.map(([v,n])=>`<option value="${v}" ${v===val?'selected':''}>${n}</option>`).join('')}</select></label>`).join('')}
     <div class="row"><button value="clear">${t('重置','Reset')}</button><button class="primary" value="apply">${t('应用筛选','Apply filters')}</button></div>
     </form>`
@@ -172,7 +206,7 @@ filterDialog.onclose=()=>{
   const form=new FormData(filterDialog.querySelector('form'))
   sort=filterDialog.returnValue==='clear'?'':form.get('sort')
   level=filterDialog.returnValue==='clear'?'':form.get('level')
-  limit=24;collection()
+  limit=24;collection();$('#library').scrollIntoView()
 }
 function external(url,text) {
   return `<a href="${esc(url)}" class="outside" target="_blank" rel="noopener noreferrer">${esc(text)}${icon('ArrowUpRight',15)}</a>`
@@ -208,7 +242,7 @@ function compare(r,tab=Math.max(0,r.families.findIndex(f=>familyMatches(f,search
       <h2 id="version-title">${pair(f.name)}</h2>
       ${r.families.length>1?`<div class="chips">${r.families.map((family,i)=>
         `<button data-action="versions" data-id="${r.id}" data-tab="${i}" aria-pressed="${tab===i}">${esc(t(...family.name))}</button>`).join('')}</div>`:''}
-      <p>${t('按节目或帖子分列。已匹配的跨平台链接放在一起，短版可能沿用同一做法。','Each entry is an episode or post. Matched platform links share one row. Shorter edits may use the same method.')}</p>
+      <p>${t('按节目或帖子分列。已匹配的跨平台链接放在一起，短版可能沿用同一做法。','One episode or post per row. Short edits may repeat the same method.')}</p>
       <label class="rank">${t('怎么选','Choose by')}<select id="rank">
         <option value="">${t('所选版本优先','Selected version first')}</option>
         ${Object.entries(scoreOrders).map(([key,name])=>`<option value="${key}" ${key===rank?'selected':''}>${t(...name)}</option>`).join('')}
@@ -224,11 +258,13 @@ function compare(r,tab=Math.max(0,r.families.findIndex(f=>familyMatches(f,search
     <div class="choices">${rows.map(d=>`
       <div class="edition" ${r===d?'aria-current="true"':''}>
         <a href="#dish/${d.id}">
-          <span class="meta">${r===d?`<b>${icon('Check',14)}${selected?.id===d.id?t('当前版本','Current'):t('已选版本','Selected')}</b>`:''}${d.d||t('日期不详','Undated')} · ${t(...levels[d.level])}</span>
-          ${d.z!==f.name[0]?pair([d.z,d.e],'edition-name'):''}
-          ${pair(d.variant,'variant')}
+          <div class="edition-summary">
+            <span class="meta">${r===d?`<b>${icon('Check',14)}${selected?.id===d.id?t('当前版本','Current'):t('已选版本','Selected')}</b>`:''}${d.d||t('日期不详','Undated')} · ${t(...levels[d.level])}</span>
+            ${d.z!==f.name[0]?pair([d.z,d.e],'edition-name'):''}
+            ${pair(d.variant,'variant')}
+            ${hasPhotoGuide(d)?`<small class="with-photos">${t('本版每步配图','Photos for every step')}</small>`:''}
+          </div>
           ${scoreLine(d)}
-          ${hasPhotoGuide(d)?`<small class="with-photos">${t('本版每步配图','Photos for every step')}</small>`:''}
           ${selected?.id===d.id?'':icon('ChevronRight',19)}
         </a>
         <div class="links">${links(d)}</div>
@@ -301,7 +337,7 @@ function caution(r) {
 }
 function step(r,i){
   const s=r.s[i]
-  return `<li><span class="num">${i+1}</span><div>${pair(s)}${stepTimer(s)}${filmButton(r,i)}${visuals(r,i)}</div></li>`
+  return `<li><span class="num">${String(i+1).padStart(2,'0')}</span><div>${pair(s)}${stepTimer(s)}${filmButton(r,i)}${visuals(r,i)}</div></li>`
 }
 function ingredients() {
   const r=selected
@@ -342,12 +378,17 @@ function dish(){
         <div class="meta">${[r.d||(r.variant?t('日期不详','Undated'):''),r.sec&&!r.variant&&!r.bSeconds?t('视频 '+timestamp(r.sec),'Video '+timestamp(r.sec)):'',r.s.length?countSteps(r):''].filter(Boolean).join(' &nbsp; · &nbsp; ')}</div>
         <div class="links">${links(r)}</div>
         ${r.y&&Math.abs(r.bSeconds-r.sec)>60?`<p class="muted">${t('两平台片长相差超过一分钟，请按平台核对时间点。','Runtimes differ by over a minute. Use the timestamps for your platform.')}</p>`:''}
-        ${r.i.length?`<div class="cook-options">${mealButton(r)}${hasSteps?`${action('cook',icon('ChefHat',21)+(current?t('继续烹饪','Resume cooking'):t('开始烹饪','Start cooking')),'primary')}
-          ${r.y||r.b&&!r.bTitle?action('openGuide',icon('SquarePlay',18)+t('原片导览','Video guide'),'line'):''}`:''}</div>`:''}
+        ${r.i.length?`<div class="cook-options">${hasSteps?`${action('cook',icon('ChefHat',21)+(current?t('继续烹饪','Resume cooking'):t('开始烹饪','Start cooking')),'primary')}
+          ${mealButton(r)}${r.y||r.b&&!r.bTitle?action('openGuide',icon('SquarePlay',18)+t('原片导览','Video guide'),'line'):''}`:mealButton(r)}</div>`:''}
       </section>
     </div>
     ${r.tip?`<div class="tip">${icon('ChefHat',24)}${pair(r.tip)}</div>`:''}
     ${r.s.length?caution(r):''}
+    ${r.i.length&&r.s.length?`<div class="jump">
+      <button data-jump="#ingredients">${t('食材','Ingredients')}</button>
+      <button data-jump=".directions">${t('步骤','Steps')}</button>
+      ${hasSteps?action('jumpCook',icon('ChefHat',17)+t('烹饪','Cook')):''}
+    </div>`:''}
     <div class="body ${r.i.length?'':'solo'}">
       ${r.i.length?'<aside id="ingredients"></aside>':''}
       <section class="directions">
@@ -381,13 +422,13 @@ function dish(){
 function cooking() {
   const r=selected, s=r.s[current], last=current===r.s.length-1
   save('step.'+r.id,current)
-  cook.innerHTML=`<div class="row"><strong>${esc(editionTitle(r))}</strong><button ${label('exit',t('退出','Close'))}>${icon('X',24)}</button></div>
+  cook.innerHTML=`<div class="row cook-head"><strong>${esc(editionTitle(r))}</strong><button ${label('exit',t('退出','Close'))}>${icon('X',24)}</button></div>
     <progress value="${current+1}" max="${r.s.length}"></progress>
     <div class="kicker">${t('步骤','Step')} ${current+1} / ${r.s.length}</div>
     <details class="cook-amounts"><summary>${t('调整后用量','Adjusted ingredients')} · ${portionLine(r)}</summary>
       ${r.i.map(([z,e],i)=>{const p=ingredientPart(r,i);return `<div class="row">${pair([z,e])}<span>${amountText(scaledAmounts([p]))}<small>${amountTag(p)}</small></span></div>`}).join('')}</details>
     ${scaledNote(r)}
-    <div class="instruction" aria-live="polite">${pair(s)}</div>
+    <div class="instruction" tabindex="-1" aria-live="polite">${pair(s)}</div>
     <div>${stepTimer(s)}</div>
     ${filmButton(r,current)}
     ${visuals(r,current)}
@@ -397,6 +438,7 @@ function cooking() {
     ${action(last?'finish':'next',last?t('完成','Finish')+icon('Check'):t('下一步','Next')+icon('ArrowRight'),'primary')}</div>`
   cook.append(timerNode)
   if(!cook.open) cook.showModal()
+  else $('#cook .instruction').focus({preventScroll:true})
   cook.scrollTop=0
   showTimer()
 }
@@ -482,10 +524,19 @@ document.addEventListener('click',e=>{
     if(d.group)group=Number(d.group)
     else source=d.source
     limit=24
-    chips();results()
-    $('#chips [aria-pressed="true"]').scrollIntoView({inline:'nearest',block:'nearest'})
+    for(const chip of $('#chips').children)chip.setAttribute('aria-pressed',chip===button)
+    results()
+    button.scrollIntoView({inline:'nearest',block:'nearest'})
   }
-  if(d.slide){slide=Number(d.slide);hero()}
+  if(d.layout){
+    layout=d.layout
+    save('layout',layout)
+    for(const el of document.querySelectorAll('[data-layout]'))el.setAttribute('aria-pressed',el===button)
+    const items=$('#results>div:not(.empty)')
+    if(items)items.className=layout
+  }
+  if(d.action==='skip')($('#q')||$('#main')).focus()
+  if(d.jump)$(d.jump).scrollIntoView({block:'start'})
   if(d.time){
     if(timer&&remaining()&&!confirm(t('替换当前计时？','Replace the running timer?')))return
     setTimer({end:Date.now()+Number(d.time)*1000})
@@ -524,10 +575,11 @@ document.addEventListener('click',e=>{
     }
     case 'more':limit+=24;results();break
     case 'filters':filters();break
+    case 'resetFilters':level=sort='';limit=24;collection();$('#library').scrollIntoView();break
     case 'clear':query=level=sort='';group=0;source='all';collection();break
     case 'back':location.hash=page;break
     case 'reset':checked=[];storeChecks();break
-    case 'cook':cooking();break
+    case 'cook':case 'jumpCook':cooking();break
     case 'exit':cook.close();break
     case 'next':current++;cooking();break
     case 'previous':current--;cooking();break
