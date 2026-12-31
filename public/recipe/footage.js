@@ -124,7 +124,7 @@ const biliMoments={
 }
 // Same subjects as above, found separately in the YouTube player.
 const youtubeMoments={
-  SP4ikIjmJM4:{3:[,350]}, // The first skim is visible in the YouTube preview.
+  SP4ikIjmJM4:{3:[,{preview:350}]}, // The first skim is visible in the YouTube preview.
   mJzFaN2Zb8o:[[27,54],[74,91],[115,159],[188],[234]],
   GUmZznK7eZQ:[[113,136,156],[231],[260],[269,314],[406,427]],
   qXuAO6Jes_0:[[123,154],[183],[215,241,285],[306,374],[383],[481,489],[456,465,481]]
@@ -164,7 +164,9 @@ new ResizeObserver(([entry])=>{
 function youtubeCue(r,i,shot=0){
   if(!r.y)return
   if(r.reading)return r.s[i][2]
-  return r.s[i][2]??r.anchors?.[i]??youtubeMoments[r.y]?.[i]?.[shot]??sceneCues[r.y]?.[i]??draftCues[r.y]?.[i]
+  const moment=youtubeMoments[r.y]?.[i]?.[shot]
+  if(shot)return moment?.preview??moment
+  return r.s[i][2]??r.anchors?.[i]??moment??sceneCues[r.y]?.[i]
 }
 function stepShots(bvid,i){
   const paired=biliMoments[bvid]?.[i]
@@ -178,18 +180,23 @@ function stepShots(bvid,i){
 }
 // Original scene and caption marks belong to one upload. Never use a transcript row as a recipe index.
 function stepSources(r,i,shot=0){
-  const bvid=!r.reading&&!r.bTitle&&r.b?.[0]
+  // A shorter edit covers only steps independently seen in that upload.
+  const bvid=!r.reading&&(!r.bTitle||sceneCues[r.b?.[0]]?.[i]!==undefined)&&r.b?.[0]
   const shots=stepShots(bvid,i)
-  const y=youtubeCue(r,i,shot), b=shots?.[shot]?.[0]??sceneCues[bvid]?.[i]
+  const cue=youtubeCue(r,i,shot)
+  const draft=!r.reading&&!shot&&cue===undefined?draftCues[r.y]?.[i]:undefined
+  const y=cue??draft, b=shots?.[shot]?.[0]??(shot?undefined:sceneCues[bvid]?.[i])
   const duration=r.bSeconds||r.sec
-  const close=r.y&&bvid&&Math.abs(r.sec-duration)<=Math.min(10,Math.min(r.sec,duration)*.03)
+  // A different first cue is not evidence that the later shots line up.
+  const first=shot?youtubeCue(r,i):undefined
+  const close=r.y&&bvid&&!r.bTitle&&(first===undefined||first===shots?.[0]?.[0])&&
+    Math.abs(r.sec-duration)<=Math.min(10,Math.min(r.sec,duration)*.03)
   function source(id,sec,other,length){
     if(!id)return
     const borrowed=sec===undefined&&close&&other<length
     if(borrowed)sec=other
-    const draft=!r.reading&&id===r.y&&draftCues[id]?.[i]===sec&&!borrowed
-    const preview=!r.reading&&previewSteps[id]?.includes(i)
-    return {id,sec,kind:sec===undefined?'full':borrowed?'borrowed':draft?'draft':preview?'preview':'direct'}
+    const preview=!r.reading&&(shot?youtubeMoments[id]?.[i]?.[shot]?.preview!==undefined:previewSteps[id]?.includes(i))
+    return {id,sec,kind:sec===undefined?'full':borrowed?'borrowed':id===r.y&&draft!==undefined?'draft':preview?'preview':'direct'}
   }
   return {shots,yt:source(r.y,y,b,r.sec),bili:source(bvid,b,y,duration)}
 }
@@ -205,7 +212,10 @@ function stepLinks({yt,bili}){
   return link('YouTube',yt)+link('Bilibili',bili)
 }
 function filmButton(r,i,key,inline=true){
-  const n=key&&!r.reading?Math.max(0,stepShots(r.b?.[0],i)?.findIndex(s=>s[3]===key)??0):0
+  // This panel shows the finished steamed roll, visible in the serving shot.
+  if(r.id==='ihLr7GbOm4k'&&i===6&&key==='steam')key='serve'
+  const match=key&&!r.reading?stepShots(r.b?.[0],i)?.findIndex(s=>s[3]===key)??-1:-1
+  const n=Math.max(0,match)
   const sources=stepSources(r,i,n)
   const {yt,bili}=sources
   if(!yt&&!bili){
@@ -216,7 +226,8 @@ function filmButton(r,i,key,inline=true){
   const name=t('站内播放','Play here')
   const watch=inline&&(bili||canEmbedYT)?`<button class="watch" data-film="${i}" ${n?'data-shot="'+n+'"':''} aria-haspopup="dialog" aria-label="${name}" title="${name}">${icon('SquarePlay',18)}${r.reading?timestamp(yt.sec):''}</button>`:''
   if(r.reading)return watch||external(youtube(yt.id,yt.sec),timestamp(yt.sec))
-  return `<div class="film-links">${stepLinks(sources)}${watch}</div>`
+  const whole=!inline&&match<0&&timedImages[r.id+'/'+i]&&(yt?.sec!==undefined||bili?.sec!==undefined)
+  return `<div class="film-links">${whole?`<small>${t('整步参考','Whole step')}</small>`:''}${stepLinks(sources)}${watch}</div>`
 }
 function showFootage(i,shot=0){
   const r=selected, s=r.s[i]
