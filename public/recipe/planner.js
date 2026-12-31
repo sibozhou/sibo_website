@@ -67,7 +67,7 @@ function renderPlan(){
   const heading=`<section class="intro plan-heading"><div class="kicker"><i></i>${t('备餐','Meal planner')}</div>
     <div class="row"><h1>${t('我的菜单','My meal')}</h1><a href="#recipes" class="line">${icon('Plus',16)}${t('选菜','Add dishes')}</a></div>
     ${meal.ids.length?mealTabs(view):''}</section>`
-  document.title=t('我的菜单','My meal')+' · 老饭骨'
+  document.title=t('我的菜单','My meal')+' · '+siteTitle
   if(meal.ids.length&&(view==='timeline'||view==='tools')){
     const dishes=meal.ids.map(id=>byId.get(id))
     $('#main').innerHTML=heading+(view==='timeline'?timeline(dishes):equipmentList(dishes))

@@ -1,3 +1,4 @@
+const siteTitle = document.title
 const $ = selector => document.querySelector(selector)
 const icon = (name, n = 19) => `<svg aria-hidden="true" width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONS[name]}</svg>`
 const esc = s => String(s ?? '').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
@@ -64,11 +65,11 @@ function notify(text) {
 function header() {
   document.documentElement.lang=lang==='zh'?'zh-Hans':'en'
   $('#mast').innerHTML=`
-    <a href="#recipes" class="brand"><img src="seal.svg" width="42" height="42" alt=""><span>老饭骨<small>LAO FAN GU</small></span></a>
+    <a href="#recipes" class="brand">Recipe <span lang="zh-Hans">菜谱</span></a>
     <nav>${[['recipes','食谱','Recipes'],['meal','菜单','Meal plan',meal.ids.length],['saved','收藏','Saved',saved.size],['sources','来源','Sources']].map(([id,zh,en,n])=>
       `<a href="#${id}" ${page===id?'aria-current="page"':''}>${t(zh,en)}${n?`<small>${n}</small>`:''}</a>`).join('')}</nav>
     <div class="switch" role="group" aria-label="语言 · Language">${[['zh','中文'],['both','双语'],['en','EN']].map(([id,n])=>`<button data-lang="${id}" aria-label="${id==='both'?'双语 · Bilingual':n}" aria-pressed="${lang===id}">${n}</button>`).join('')}</div>`
-  $('#foot').innerHTML=`<span>老饭骨 &nbsp; · &nbsp; ${t('双语烹饪笔记','Lao Fan Gu cooking notes')}</span><a href="#sources">${t('非官方整理 · 资料来源','Independent collection · Sources')} ${icon('ArrowUpRight',15)}</a>`
+  $('#foot').innerHTML=`<span>${siteTitle}</span><a href="#sources">${t('非官方整理 · 资料来源','Independent collection · Sources')} ${icon('ArrowUpRight',15)}</a>`
 }
 function hero() {
   const r=heroes[slide]
@@ -276,7 +277,7 @@ function compare(r,tab=Math.max(0,r.families.findIndex(f=>familyMatches(f,search
 function sourceIntro() {
   const num=level=>entries.filter(r=>level.includes(r.level)).length
   const modes=entries.filter(r=>r.rating.score!==null).length
-  return `<div class="intro"><div class="kicker"><i></i> Lao Fan Gu</div>
+  return `<div class="intro"><div class="kicker"><i></i> ${t('资料来源','Sources')}</div>
   <h1>${t('关于这本食谱','About this cookbook')}</h1>
   <p>${t('这本非官方双语食谱根据老饭骨公开的视频说明、字幕和社交平台索引整理。不同年份和做法分别列出。2026年12月31日整理。','An independent bilingual collection based on Lao Fan Gu’s public episode notes, subtitles and social posts. Versions are listed separately. Compiled December 31, 2026.')}</p>
   <div class="figures">${[[modes,'已评分做法','Scored methods'],[entries.length-modes-num(['video']),'待补步骤','Partial methods'],[num(['video']),'仅有来源','Source only'],[num(['captions']),'附双语字幕','With captions']].map(([n,a,b])=>`<div><strong>${n}</strong>${t(a,b)}</div>`).join('')}</div>
@@ -365,7 +366,7 @@ function dish(){
   const progress=load('step.'+r.id,0)
   checked=readChecks(r)
   current=progress<r.s.length?progress:0
-  document.title=editionTitle(r)+' · 老饭骨'
+  document.title=editionTitle(r)+' · '+siteTitle
   $('#main').innerHTML=`
     <div class="back">${action('back',icon('ArrowLeft',17)+t('返回','Back'))}${bookmark(r,'bordered')}</div>
     <div class="detail-top">
@@ -489,7 +490,7 @@ function route(){
     query=level=sort='';group=0;slide=0;limit=24;source='all'
   }
   page=target
-  document.title='老饭骨 · Lao Fan Gu'
+  document.title=siteTitle
   header()
   if(selected)dish()
   else collection()

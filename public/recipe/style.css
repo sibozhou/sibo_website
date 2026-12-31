@@ -28,9 +28,8 @@ header{border-bottom:1px solid var(--line)}
 .skip{position:fixed;top:0;left:1rem;transform:translateY(-110%);z-index:10;padding:12px;background:white}
 .skip:focus{transform:none}
 .masthead{height:80px}
-.brand{gap:12px}
-.brand span{font:800 26px/1 var(--zh);letter-spacing:3px}
-.brand small{display:block;font:550 9px/1 var(--sans);letter-spacing:2.4px;margin-top:6px}
+.brand{gap:10px;align-items:baseline;font:500 29px/1.2 var(--english);letter-spacing:-.035em}
+.brand span{font:600 .8em/1 var(--zh);letter-spacing:.06em}
 nav{gap:clamp(24px,3vw,48px)}
 nav a{position:relative;padding-block:10px;gap:5px;font-weight:500}
 nav a[aria-current]:after{content:"";position:absolute;bottom:3px;inset-inline:0;height:1.5px;background:currentColor}
@@ -272,9 +271,7 @@ dialog details .row{margin-top:12px}
 @media(max-width:960px){
   .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .masthead{height:72px}
-  .brand img{width:38px;height:38px}
-  .brand span{font-size:23px}
-  .brand small{font-size:8px}
+  .brand{font-size:25px}
   nav{gap:22px}
   nav a{font-size:14px}
   .switch button{padding-inline:9px}
@@ -296,7 +293,7 @@ dialog details .row{margin-top:12px}
 @media(max-width:760px){
   :root{--gutter:5%}
   .masthead{height:auto;flex-wrap:wrap;padding:12px 0 0;row-gap:4px}
-  .brand{gap:9px}
+  .brand{gap:7px}
   nav{order:1;width:100%;justify-content:space-between;gap:5px}
   nav a{white-space:nowrap;min-height:44px}
   nav a[aria-current]:after{bottom:-1px}
