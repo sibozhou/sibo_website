@@ -470,6 +470,10 @@ ol li>div{min-width:0;width:100%}
 .meal-layout{display:grid;grid-template-columns:minmax(290px,38%) 1fr;gap:5%;margin:30px auto;align-items:start}
 .plan-heading .row{gap:12px;align-items:baseline}
 .plan-heading a{white-space:nowrap}
+.menu-dishes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:14px 24px;list-style:none;padding:0;margin:4px 0 16px}
+.menu-dishes .gear-dish{white-space:normal;gap:12px;line-height:1.35;min-height:44px}
+.menu-dishes .gear-dish .picture{width:56px}
+.menu-dishes .variant{color:var(--muted)}
 .meal-layout h2{font-size:28px}
 .meal-layout .muted,.portion-panel details p{margin:9px 0 14px}
 .portion-count,.portion-panel>a,.plan-dish a,.shopping-row,.shopping-row summary,.breakdown,.ingredient-line{display:flex;align-items:center}
@@ -529,6 +533,8 @@ ol li>div{min-width:0;width:100%}
 @media(max-width:760px){
   .meal-layout{display:block}.shop{margin-top:30px}
   .plan-heading h1{font-size:30px}
+  .menu-dishes{row-gap:10px}
+  .menu-dishes .gear-dish .picture{width:46px}
 }
 @media(max-width:480px){
   .shopping-row summary{gap:6px}
