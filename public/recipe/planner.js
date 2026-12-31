@@ -4,23 +4,32 @@ function mealButton(r,compact=false){
   const text=added?t('移出菜单','Remove from meal'):t('加入菜单','Add to meal')
   return `<button class="meal-add ${compact?'mini':'line'}" data-meal="${r.id}" aria-pressed="${added}" aria-label="${esc(text+' · '+editionTitle(r))}" title="${esc(text)}">${icon(added?'Check':'Plus',17)}${compact?`<span>${added?t('已加入','In meal'):text}</span>`:text}</button>`
 }
-function adultCounter(key,n,name){
-  return `<div class="adult-count"><button data-adjust="-1" aria-label="${t('减少','Decrease')} ${esc(name)}" ${n===1?'disabled':''}>${icon('Minus',16)}</button>
-    <input type="number" inputmode="numeric" data-count="${key}" aria-label="${esc(name)}" min="1" step="1" value="${n}">
+function portionCounter(key,n,name,min=1){
+  return `<div class="portion-count"><button data-adjust="-1" aria-label="${t('减少','Decrease')} ${esc(name)}" ${n===min?'disabled':''}>${icon('Minus',16)}</button>
+    <input type="number" inputmode="numeric" data-count="${key}" aria-label="${esc(name)}" min="${min}" step="1" value="${n}">
     <button data-adjust="1" aria-label="${t('增加','Increase')} ${esc(name)}">${icon('Plus',16)}</button></div>`
+}
+function dinerControls(r){
+  const id=r?.id??'all',scope=r?editionTitle(r):t('全部菜品','All dishes')
+  const counts=dinerCounts(id),{adults,kids}=counts
+  const total=adultPortions(counts)
+  return `<div class="diners">
+    <div class="row"><b>${t('成人','Adults')}</b>${portionCounter(id,adults,t('成人','Adults')+' · '+scope,kids?0:1)}</div>
+    <div class="row"><b>${t('儿童','Kids')} <small>${t('每人半份','½ each')}</small></b>${portionCounter('kids:'+id,kids,t('儿童','Kids')+' · '+scope,adults?0:1)}</div>
+    ${kids?`<div class="portion-total">${t('约合 '+total+' 份成人餐量','≈ '+total+(total===1?' adult portion':' adult portions'))}</div>`:''}
+  </div>`
 }
 function yieldOf(r){return meal.yield[r.id] || baseServings(r)}
 function portionLine(r){
   const n=yieldOf(r)
   const factor=portionFactor(r)
-  const share=meal.ids.includes(r.id)&&meal.shared&&meal.ids.length>1?t('均分 · ','Shared · '):''
-  return share+t((meal.yield[r.id]?'原方':'原方估计')+n+'人份',(meal.yield[r.id]?'Batch serves ':'Est. batch serves ')+n)+' · ×'+Number(factor.toPrecision(3))
+  return t((meal.yield[r.id]?'原方':'原方估计')+n+'人份',(meal.yield[r.id]?'Batch serves ':'Est. batch serves ')+n)+' · ×'+Number(factor.toPrecision(3))
 }
 function portionPanel(r){
   return `<div class="portion-panel">
-    <div class="row"><b>${t('用餐人数','Adults')}</b>${adultCounter(r.id,portionCount(r),t('用餐人数','Adults'))}</div>
+    ${dinerControls(r)}
     <details><summary>${portionLine(r)}</summary>
-      <div class="row"><span>${t('原方人数','Original yield')}</span>${adultCounter('base-'+r.id,yieldOf(r),t('原方人数','Original yield'))}</div>
+      <div class="row"><span>${t('原方成人份数','Original yield')}</span>${portionCounter('base-'+r.id,yieldOf(r),t('原方成人份数','Original adult portions'))}</div>
       <p>${t('原方人数为备餐估算，可按实际出品修改。常用成人主菜参考量为每人去骨肉约150–200克，带骨肉约250–300克。','Yields are estimates. For a main dish, a typical planning portion is about 150–200 g of boneless meat or 250–300 g bone-in per adult. Adjust the yield to fit your batch.')}</p>
       ${r.id==='BV1T5411W74R'?t('本期原方出12小碗，默认每位成人一碗。西瓜按带皮重量采购。','The episode yields 12 small bowls. Allow one per adult by default. Buy the watermelon by weight with the rind.'):''}
       ${r.id==='qXuAO6Jes_0'?t('本锅按每碗50克生猪肉、50克酱估算，面条按鲜面。','This batch assumes 50 g raw pork and 50 g pastes per bowl. The noodle estimate is for fresh noodles.'):''}
@@ -77,16 +86,16 @@ function renderPlan(){
   const bought=rows.filter(r=>meal.checks[r.key]===r.check).length
   $('#main').innerHTML=heading+`
     <div class="meal-layout"><aside>
-      <div class="row"><h2>${t('成人','Adults')}</h2>${adultCounter('all',meal.adults,t('全部菜品用餐人数','Adults for all dishes'))}</div>
-      <p class="muted">${t('修改后统一设置所有菜的人数。','Changing this applies the count to every dish.')}</p>
-      <div class="serving-mode">${[t('每道足量','Full portions'),t('一起分食','Share equally')].map((label,i)=>`<button data-mode="${i}" aria-pressed="${meal.shared===!!i}">${label}</button>`).join('')}</div>
-      <p class="muted">${meal.shared&&meal.ids.length>1?t('一餐按菜数均分，每道做所选人数的 1/'+meal.ids.length+'。','Divide one meal equally. Each dish makes 1/'+meal.ids.length+' of its selected portions.'):t('每道菜都按所选人数做足份量。','Make a full portion of each dish for each adult.')}</p>
+      <h2>${t('用餐人数','Servings')}</h2>
+      ${dinerControls()}
+      <p class="muted">${t('人数适用于每道菜，可按食量逐道调整。','Counts apply to each dish. Adjust individual dishes for appetite.')}</p>
       ${meal.ids.map(id=>{
         const r=byId.get(id)
         return `<div class="plan-dish">
           <div class="row"><a href="#dish/${id}">${picture(r)}<span>${pair([r.z,r.e])}${r.variant?pair(r.variant,'variant'):''}</span></a>
           <button data-meal="${id}" aria-label="${esc(t('移出菜单','Remove')+' · '+editionTitle(r))}">${icon('X')}</button></div>
-          <div class="row"><small>${portionLine(r)}</small>${adultCounter(id,portionCount(r),editionTitle(r))}</div>
+          ${dinerControls(r)}
+          <small>${portionLine(r)}</small>
           ${dishTools(r,true)}
         </div>`
       }).join('')}
@@ -111,13 +120,11 @@ function updateMeal(){
   }
 }
 function changeCount(input,n){
-  if(!Number.isSafeInteger(n)||n<1){input.value=input.defaultValue;return}
+  if(!Number.isSafeInteger(n)||n<Number(input.min)){input.value=input.defaultValue;return}
   const k=input.dataset.count
-  if(k==='all'){
-    meal.adults=n
-    for(const id of meal.ids)delete meal.servings[id]
-  }else if(k.startsWith('base-'))meal.yield[k.slice(5)]=n
-  else meal.servings[k]=n
+  if(k.startsWith('base-'))meal.yield[k.slice(5)]=n
+  else if(k.startsWith('kids:'))setDinerCount(k.slice(5),'kids',n)
+  else setDinerCount(k,'adults',n)
   updateMeal()
   const newInput=$(`[data-count="${k}"]`)
   if(k.startsWith('base-'))newInput.closest('details').open=true
@@ -180,7 +187,6 @@ document.addEventListener('click',event=>{
   if(d.revertCount){
     delete meal.servings[d.revertCount];delete meal.yield[d.revertCount];updateMeal()
   }
-  if(d.mode!==undefined){meal.shared=!!Number(d.mode);updateMeal()}
   if(d.amount!==undefined)editAmount(byId.get(d.recipe),+d.amount)
   if(d.action==='unshop'){meal.checks={};updateMeal()}
 })

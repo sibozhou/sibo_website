@@ -464,23 +464,25 @@ ol li>div{min-width:0;width:100%}
   #viewer .film-notes .compare{margin:0}
 }
 
-/* Adult portions and meal planning */
+/* Portions and meal planning */
 .meal-add.line[aria-pressed=true],.meal-add.line:hover{background:var(--ink);border-color:var(--ink);color:white}
 .meal-layout{display:grid;grid-template-columns:minmax(290px,38%) 1fr;gap:5%;margin:30px auto;align-items:start}
 .plan-heading .row{gap:12px;align-items:baseline}
 .plan-heading a{white-space:nowrap}
 .meal-layout h2{font-size:28px}
 .meal-layout .muted,.portion-panel details p{margin:9px 0 14px}
-.adult-count,.serving-mode,.portion-panel>a,.plan-dish a,.shopping-row,.shopping-row summary,.breakdown,.ingredient-line{display:flex;align-items:center}
-.adult-count,.serving-mode{border-radius:4px;overflow:hidden;border:1px solid var(--line);background:var(--paper);flex-shrink:0}
-.adult-count input,.qty-entry input{min-width:0;border:0;color:var(--ink);font:inherit;text-align:center;background:white}
-.adult-count input{width:46px;height:36px;font:600 16px/1 -apple-system,sans-serif;appearance:textfield}
-.adult-count input::-webkit-inner-spin-button,.adult-count input::-webkit-outer-spin-button{appearance:none}
-.adult-count button{height:36px;width:34px;display:grid;place-items:center;color:var(--red)}
-.adult-count input:focus-visible,.adult-count button:focus-visible{outline-offset:-3px}
-.serving-mode{padding:3px;border:0;background:#e6e5dd}
-.serving-mode button{flex:1;padding:7px 3px;font-weight:600;font-size:13px;border-radius:4px}
-.serving-mode [aria-pressed=true]{background:white;box-shadow:0 1px 4px #472d131f;color:var(--red)}
+.portion-count,.portion-panel>a,.plan-dish a,.shopping-row,.shopping-row summary,.breakdown,.ingredient-line{display:flex;align-items:center}
+.portion-count{border-radius:4px;overflow:hidden;border:1px solid var(--line);background:var(--paper);flex-shrink:0}
+.portion-count input,.qty-entry input{min-width:0;border:0;color:var(--ink);font:inherit;text-align:center;background:white}
+.portion-count input{width:46px;height:36px;font:600 16px/1 -apple-system,sans-serif;appearance:textfield}
+.portion-count input::-webkit-inner-spin-button,.portion-count input::-webkit-outer-spin-button{appearance:none}
+.portion-count button{height:36px;width:34px;display:grid;place-items:center;color:var(--red)}
+.portion-count input:focus-visible,.portion-count button:focus-visible{outline-offset:-3px}
+.diners{display:grid;gap:8px}
+.meal-layout .diners{margin:13px 0 9px}
+.diners b{font-size:15px;font-weight:550;line-height:1.35}
+.diners b small{color:var(--muted);font-weight:400;white-space:nowrap;font-size:13px;margin-left:3px}
+.portion-total{font-size:14px;color:var(--red);font-weight:550;text-align:right}
 .portion-panel{margin:15px 0;background:var(--paper);border-radius:4px;padding:12px 14px}
 .portion-panel details{font-size:13px;margin-top:9px;line-height:1.6}
 .portion-panel details .row{margin-top:12px}
@@ -496,7 +498,6 @@ ol li>div{min-width:0;width:100%}
 .plan-dish .picture{width:62px;aspect-ratio:1;flex-shrink:0;border-radius:4px}
 .plan-dish .variant{display:block;font-size:12px;font-weight:400;margin-top:5px}
 .plan-dish button[data-meal]{padding:8px}
-.plan-dish .row+.row{margin-top:13px;gap:12px}
 .plan-dish small{color:var(--muted)}
 .shop{min-width:0}
 .shopping-row{border-top:1px solid var(--line);align-items:flex-start}

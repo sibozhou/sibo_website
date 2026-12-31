@@ -1,8 +1,9 @@
-const meal = {ids:[], adults:2, shared:false, servings:{}, yield:{}, edits:{}, checks:{},
+const meal = {ids:[], adults:2, kids:0, servings:{}, yield:{}, edits:{}, checks:{},
   serve:'19:00', burners:2, extra:{}, done:{}}
 
 function mealInit() {
   const {edition,...saved} = load('meal',{})
+  delete saved.shared
   // Earlier lists stored custom amounts by ingredient position.
   if (edition!==4 && saved.edits) {
     for (const id of Object.keys(saved.edits)) {
@@ -15,17 +16,44 @@ function mealInit() {
   }
   Object.assign(meal,saved)
   meal.ids = [...new Set(meal.ids)].filter(id=>byId.has(id))
+  // Older per-dish overrides stored just the adult count.
+  for(const [id,n] of Object.entries(meal.servings))
+    if(typeof n==='number')meal.servings[id]={adults:n,kids:0}
 }
 function persistMeal() {
   save('meal',{...meal,edition:4})
 }
 
+function dinerCounts(id) {
+  return meal.servings[id] ?? meal
+}
+function setDinerCount(id,group,n) {
+  if(!Number.isSafeInteger(n)||n<0)return
+  const {adults,kids}=dinerCounts(id)
+  const counts={adults,kids,[group]:n}
+  if(!counts.adults&&!counts.kids)return
+  if(id!=='all'){
+    meal.servings[id]=counts
+    return
+  }
+  meal[group]=n
+  // Keep the other count when a dish has a custom headcount.
+  for(const key of meal.ids){
+    const custom=meal.servings[key]
+    if(!custom)continue
+    custom[group]=n
+    if(!custom.adults&&!custom.kids)delete meal.servings[key]
+  }
+}
+function adultPortions({adults,kids}) {
+  // A single kitchen estimate, not an individual nutrition target.
+  return adults+kids/2
+}
 function portionCount(r) {
-  return meal.servings[r.id] ?? meal.adults
+  return adultPortions(dinerCounts(r.id))
 }
 function portionFactor(r) {
-  const share = meal.shared && meal.ids.includes(r.id) ? 1 / meal.ids.length : 1
-  return portionCount(r) / (meal.yield[r.id] || baseServings(r)) * share
+  return portionCount(r) / (meal.yield[r.id] || baseServings(r))
 }
 
 function ingredientPart(r,i) {
