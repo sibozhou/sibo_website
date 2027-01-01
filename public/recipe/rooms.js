@@ -152,9 +152,13 @@ function drawRoom(){
 function showRoomUpdates(){
   const r=kitchen
   if(!r||!r.redraw)return
-  if($('#quantity-editor').open||$('#viewer').open||document.activeElement.matches('input:not([type="checkbox"]),select'))return
+  const active=document.activeElement
+  // A count is committed on change, even while its dropdown keeps focus.
+  const count=active.matches('.kitchen-counts select')&&active.id
+  if($('#quantity-editor').open||$('#viewer').open||!count&&active.matches('input:not([type="checkbox"]),select'))return
   r.redraw=false
   drawRoom()
+  if(count)$('#'+count)?.focus({preventScroll:true})
 }
 function applyRoomState(r,next){
   const changed=Object.keys({...meal,...next}).filter(key=>!sameRoomData(meal[key],next[key]))
