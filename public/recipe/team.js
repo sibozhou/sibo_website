@@ -94,6 +94,31 @@ function laneStatus(lane){
   if(!next)return lane.length?t('已完成','Done'):t('暂无任务','No tasks')
   return (active?t('进行中','Now'):t('下一项 ','Next ')+clockTime(team.at(next.start)))+' · '+esc(t(next.r.z,next.r.e))
 }
+// Photo captions describe one frame. Use the directions for this edition and phase.
+function cardActions(s,guide){
+  let text=t(...(taskSummaries[taskKey(s)]||guide.text))
+  if(s.phase==='setup'){
+    const tools=s.resources.map(k=>t(...kitchenTools[k]))
+    text=t('清理台面，备好'+tools.join('、')+'。','Clear the counter and prepare the '+tools.join(' and ').toLowerCase()+'.')
+  }
+  if(s.phase==='serve')text=t('备好干净盛器，接菜装盘上桌。','Set out a clean dish. Help plate and serve as the food comes off the heat.')
+  const lines=[]
+  for(const sentence of text.split(/(?<=[。！？；])|(?<=[.!?;])\s+/)){
+    if(!sentence)continue
+    // Break long directions at a new action, keeping lists and conditions together.
+    const clauses=sentence.split(/(?<=[，,])(?=再|另起|接着|最后|然后|倒入|加入|放入|大火|中火|小火|转小火|捞出|锅中|锅里|出锅|装盘|淋入|撒上|盖上)/)
+    let line=clauses.shift()
+    for(const part of clauses){
+      if(sentence.length>22&&line.length>=10&&!/[后时至][，,]$/.test(line)){
+        lines.push(line.slice(0,-1)+'。')
+        line=part
+      }else line+=part
+    }
+    lines.push(line)
+  }
+  const timing=/\d+(?:\.\d+)?(?:\s*(?:–|-|至|到|to)\s*\d+(?:\.\d+)?)?\s*(?:分钟|小时|秒|°C|minutes?\b|min\b|hours?\b|hr\b|seconds?\b|sec\b)/gi
+  return lines.map(line=>`<span>${esc(line).replace(timing,'<strong>$&</strong>')}</span>`).join(' ')
+}
 function teamCard(s,col,row,end){
   const {r,i,phase}=s,{at,date}=team
   const key=taskKey(s),guide=taskGuide(r,i,phase)
@@ -108,7 +133,7 @@ function teamCard(s,col,row,end){
       <span class="card-image">${renderArt(image,stepArt(r,i,image[0]))}<small>AI${guide.rows.length>1?' · '+guide.rows.length:''}</small></span>
       <span class="card-heading">${esc(team.repeated.has(dish)?editionTitle(r):dish)}${icon('ChevronRight',16)}</span>
       <span class="card-step">${heading}${phase==='setup'||phase==='serve'?'':' · '+t(...kitchenRoles[s.role])}${s.station?' · '+t('炉头 ','Burner ')+s.station:''}</span>
-      <span class="card-guide">${phase==='setup'?esc(gearNames(s.resources)):phase==='serve'?t('备好盛器，接菜上桌','Have a serving dish ready'):esc(t(image[2],image[3]))}</span>
+      <span class="card-guide">${cardActions(s,guide)}</span>
     </button>
     ${phase==='start'&&s.wait?`<div class="card-wait">${icon('Clock3',14)}${s.finish?t('回来处理 ','Return '):t('等到 ','Wait until ')}${waitTime}</div>`:''}
     ${handoffLinks(s)}

@@ -36,6 +36,8 @@ const timedImages={
   'FKgw_M7ayQ4/1':{advance:[0],start:[1]},
   // If a sentence runs across the wait, 'after' locates the first words
   // of the return action in each translation, without rewriting the method.
+  'yRk3KUumIn8/2':{after:['扎孔','Prick,'],start:[0],return:[1]},
+  'yRk3KUumIn8/6':{after:['出锅','Remove,']},
   'nntdfAg1if8/4':{after:['用老抽调色','tint with dark soy']},
   'ebXweSJ3ZTo/6':{after:['放进汤里','add to the soup']},
   'QLU_5El4uXw/7':{after:['用刀片刻','make 3 cuts']},
