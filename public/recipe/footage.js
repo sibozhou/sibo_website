@@ -4,13 +4,13 @@ const biliMoments={
     0:[[12,"3千克羊肉","The lamb weighs 3 kg"],[35,"清水2千克","Measure 2 kg of water"],[40,"水热前澥酱","Loosen the paste before the water gets hot"],[43,"按羊肉重量的4.5%称黄酱","Weigh the paste at 4.5% of the lamb weight"],[45,"本锅用135克黄酱","135 g of soybean paste for this batch"],[66,"垫篦子，开锅撇沫","Add the rack and skim as it boils"]]
   },
   BV11z421h7Tz:{
-    0:[[28,"去皮去核","Remove the skin and pit"],[82,"西柚肉拆成细丝","Separate the grapefruit pulp"],[108,"加冰矿泉水","Add ice-cold mineral water"],[111,"两份牛油果配一份水","Two parts avocado to one part water"],[131,"果泥和西柚丝都冷藏","Chill both the purée and grapefruit"],[134,"冷藏40分钟","Refrigerate for 40 minutes"],[139,"片中估计约四五度","The chef estimates about 4–5°C"]],
+    0:[[28,"去皮去核","Remove the skin and pit"],[82,"西柚肉拆成细丝","Separate the grapefruit pulp"],[109,"加冰矿泉水","Add ice-cold mineral water"],[111,"两份牛油果配一份水","Two parts avocado to one part water"],[131,"果泥和西柚丝都冷藏","Chill both the purée and grapefruit"],[134,"冷藏40分钟","Refrigerate for 40 minutes"],[140,"片中估计约四五度","The chef estimates about 4–5°C"]],
     1:[[147,"取出轻轻搅匀","Stir gently after chilling"],[161,"用冷藏过的杯子","Use chilled serving cups"],[168,"饼干点缀","Finish with a wafer"]]
   },
   BV15f7t6EEKV:{
     3:[[188,"牛肉压制30分钟","Pressure-cook the beef for 30 minutes"]],
-    4:[[168,"面粉一斤","500 g wheat flour"],[170,"糯米粉二两","100 g glutinous rice flour"],[173,"泡打粉原片标注","Original baking powder caption"],[176,"生粉一两","50 g starch"],[178,"澄面一两","50 g wheat starch"],[218,"调至酸奶状","Mix to the consistency of yogurt"]],
-    5:[[248,"整块挂糊下锅","Fry the coated beef in large pieces"],[258,"炸至金黄","Golden crust before slicing"]]
+    4:[[168,"面粉一斤","500 g wheat flour"],[171,"糯米粉二两","100 g glutinous rice flour"],[174,"泡打粉原片标注","Original baking powder caption"],[176,"生粉一两","50 g starch"],[178,"澄面一两","50 g wheat starch"],[218,"调至酸奶状","Mix to the consistency of yogurt"]],
+    5:[[248,"整块挂糊下锅","Fry the coated beef in large pieces"],[256,"炸至金黄","Golden crust before slicing"]]
   },
   BV1FhMt6KE2U:{
     0:[[26,"面粉中央开窝","Make a well in the flour"],[30,"水温低于30°C","Use water below 30°C"],[32,"面粉二斤","1 kg of flour"],[33,"片中提到的水量","The caption mentions 220–230 g water"],[43,"把干粉拌进来","Draw in the dry flour"]],
@@ -42,18 +42,18 @@ const biliMoments={
     1:[[89,"打散一个鸡蛋","Beat one egg"],[90,"蘸蛋液后下锅煎","Pan-fry the egg-coated fish"]]
   },
   BV1P7rfB3EB4:{
-    3:[[333,"葱边微黄再放鱼骨","Wait for golden edges on the scallions"],[351,"鱼骨不粘锅再翻面","Turn when the bones release"],[365,"压碎白胡椒粒","Crush the peppercorns"],[374,"冲开水熬汤","Pour in boiling water"],[390,"熬汤15至20分钟","Boil for 15–20 minutes"],[393,"久熬汤色发灰","Why the broth turns gray"]],
-    5:[[439,"测汆鱼丸的水温","Check the poaching water temperature"]]
+    3:[[333,"葱边微黄再放鱼骨","Wait for golden edges on the scallions"],[351,"鱼骨不粘锅再翻面","Turn when the bones release"],[365,"压碎白胡椒粒","Crush the peppercorns"],[377,"冲开水熬汤","Pour in boiling water"],[390,"熬汤15至20分钟","Boil for 15–20 minutes"],[393,"久熬汤色发灰","Why the broth turns gray"]],
+    5:[[437,"测汆鱼丸的水温","Check the poaching water temperature"]]
   },
   BV1jEyUB6EK6:{
     1:[[165,"葱姜先下锅","Add scallion and ginger first"],[170,"下排骨和火腿","Add ribs and ham"]],
     2:[[183,"先抓出黏性","Work the meat until sticky"],[189,"按每斤肉计量","Seasoning per 500 g of meat"],[192,"盐和味精的标注","Salt and MSG quantities"],[194,"接下来加糖，2至3克","Sugar comes next, 2–3 g"],[197,"胡椒粉3克","3 g ground pepper"]]
   },
   BV1FTKZ6jE2S:{
-    0:[[74,"冬笋切薄片","Slice the shoots thinly"],[89,"香菇和冬笋一起焯水","Blanch mushrooms and shoots together"],[96,"原锅加葱姜焯鸡块","Blanch chicken with scallion and ginger in the same water"]],
-    2:[[138,"鸡肉分批下锅炸","Fry the chicken in batches"]],
+    0:[[74,"冬笋切薄片","Slice the shoots thinly"],[84,"香菇和冬笋一起焯水","Blanch mushrooms and shoots together"],[96,"原锅加葱姜焯鸡块","Blanch chicken with scallion and ginger in the same water"]],
+    2:[[140,"鸡肉分批下锅炸","Fry the chicken in batches"]],
     4:[[190,"加水后放胡椒粉","Pepper after the water"],[201,"捞出八角","Remove the star anise"]],
-    5:[[153,"鸡块铺在香菇和冬笋上","Layer chicken over mushrooms and bamboo"],[205,"确认香菇垫底","Mushrooms underneath the chicken"],[210,"浇热汤","Pour over the hot broth"],[219,"放两粒干贝","Add two dried scallops"],[237,"开锅后再盖盖","Cover once boiling"]],
+    5:[[156,"鸡块铺在香菇和冬笋上","Layer chicken over mushrooms and bamboo"],[205,"确认香菇垫底","Mushrooms underneath the chicken"],[210,"浇热汤","Pour over the hot broth"],[219,"放两粒干贝","Add two dried scallops"],[239,"开锅后再盖盖","Cover once boiling"]],
     6:[[260,"滤出汤汁","Strain the braising liquid"]]
   },
   BV1cRgVzJEa7:{
@@ -64,11 +64,11 @@ const biliMoments={
   BV1uj411C7cD:{
     0:[[20,"干百合泡发","Soak the dried lily bulb"],[35,"银耳凉水泡约两小时","Soak the snow fungus for about 2 hours"],[52,"冰糖约80克","About 80 g rock sugar"]],
     1:[[89,"切下带蒂的盖子","Reserve the stem end"],[95,"旋转去核","Twist out the core"]],
-    2:[[155,"每盅3颗红枣","Three dates per pear"],[170,"每个梨放入一只碗","A bowl for each pear"],[186,"大火蒸","Steam over high heat"],[197,"蒸15分钟","Steam for 15 minutes"],[260,"偏软口感的总时长","Longer total time for softer pears"]]
+    2:[[155,"每盅3颗红枣","Three dates per pear"],[168,"每个梨放入一只碗","A bowl for each pear"],[186,"大火蒸","Steam over high heat"],[197,"蒸15分钟","Steam for 15 minutes"],[260,"偏软口感的总时长","Longer total time for softer pears"]]
   },
   BV1rp4y1b79t:{
     0:[[24,"另锅打入整蛋","Poach eggs separately"],[37,"盖盖煮6至7分钟","Cover and poach for 6–7 minutes"],[44,"砂锅另煮醪糟","Cook the rice mixture in a clay pot"]],
-    1:[[65,"加红糖","Add brown sugar"],[70,"下枸杞","Add goji berries"],[80,"搅入糖桂花","Stir in osmanthus syrup"],[89,"沥干荷包蛋铺在汤面","Drain and top with the poached eggs"]]
+    1:[[65,"加红糖","Add brown sugar"],[72,"下枸杞","Add goji berries"],[80,"搅入糖桂花","Stir in osmanthus syrup"],[89,"沥干荷包蛋铺在汤面","Drain and top with the poached eggs"]]
   },
   BV1si4y1V7H1:{
     0:[[101,"蛋液拌入大葱末","Mix chopped scallion into the eggs"],[124,"泡干贝、搓丝、略炸","Soak, shred and fry the scallop"]],
@@ -78,16 +78,16 @@ const biliMoments={
   BV1bA411H7So:{
     0:[[15,"鸡胸肉或鸡里脊","Chicken breast or tenderloin"],[18,"刀背砸茸","Pound with the back of the cleaver"]],
     1:[[28,"鸡茸加葱姜","Add scallion and ginger"],[34,"加盐","Season the mince"],[37,"搅出旋涡","Create a whirlpool"],[42,"先下半碗鸡茸","Pour in half the mixture"]],
-    2:[[56,"鸡茸上浮后撇沫","Skim when the chicken rises"],[60,"再倒另一半","Add the rest"],[65,"别让汤大滚","Avoid a rolling boil"],[73,"再撇沫","Skim again"],[86,"浓味可多熬","Optional longer simmer"]]
+    2:[[54,"鸡茸上浮后撇沫","Skim when the chicken rises"],[58,"再倒另一半","Add the rest"],[63,"别让汤大滚","Avoid a rolling boil"],[73,"再撇沫","Skim again"],[85,"浓味可多熬","Optional longer simmer"]]
   },
   BV1ch41147Tq:{
     0:[[10,"麻酱先拌糖","Stir sugar into sesame paste"]],
-    1:[[24,"香醋的选择","Choice of vinegar"],[33,"少许老抽调色","Dark soy for color"],[39,"矿泉水澥开","Thin with mineral water"],[44,"加蜂蜜","Mix in honey"],[53,"酱汁浓度","Dressing consistency"]],
-    2:[[60,"选黄心白菜","Choose yellow-hearted napa cabbage"],[80,"大盆翻拌","Toss in a large bowl"],[83,"撒白芝麻","Finish with white sesame seeds"]]
+    1:[[24,"香醋的选择","Choice of vinegar"],[33,"少许老抽调色","Dark soy for color"],[39,"矿泉水澥开","Thin with mineral water"],[44,"加蜂蜜","Mix in honey"],[51,"酱汁浓度","Dressing consistency"]],
+    2:[[60,"选黄心白菜","Choose yellow-hearted napa cabbage"],[78,"大盆翻拌","Toss in a large bowl"],[83,"撒白芝麻","Finish with white sesame seeds"]]
   },
   BV1164y1F7hv:{
     0:[[87,"每包3人份","Three servings per packet"],[112,"主料包组成","Ingredients in the sachet"],[119,"冰糖中已配盐","Salt included with rock sugar"],[149,"清洗主料","Rinse the main ingredients"],[152,"装入小料袋","Fill the sachet"]],
-    1:[[145,"每包配水1.5升","1.5 L water per packet"],[158,"先煮1小时45分钟","First cook for 1 hour 45 minutes"],[160,"再放冰糖和桂花","Add sugar and osmanthus"],[162,"再煮15分钟","Cook 15 minutes more"],[165,"密封冷藏过夜","Seal and refrigerate overnight"],[168,"饮用前过滤","Strain before serving"]]
+    1:[[145,"每包配水1.5升","1.5 L water per packet"],[154,"先煮1小时45分钟","First cook for 1 hour 45 minutes"],[158,"再放冰糖和桂花","Add sugar and osmanthus"],[162,"再煮15分钟","Cook 15 minutes more"],[165,"密封冷藏过夜","Seal and refrigerate overnight"],[168,"饮用前过滤","Strain before serving"]]
   },
 
   BV1huiXB9EkV:{4:[[497,'第二次煨，加入冬笋和香菇','Bamboo shoots and shiitakes in the second braise']]},
@@ -101,15 +101,15 @@ const biliMoments={
   BV1nU4y1e7ka:[
     [[28,'土豆滚刀块','Roll-cut potato pieces'],[56,'小火炸土豆','Frying the potatoes gently','fry']],
     [[76,'茄子滚刀块','Roll-cutting the eggplant'],[90,'青椒三角块','Cutting pepper triangles','triangle']],
-    [[115,'茄子下锅','Frying the eggplant'],[163,'复炸','The second fry','refry']],
+    [[115,'茄子下锅','Frying the eggplant'],[161,'复炸','The second fry','refry']],
     [[189,'调碗芡','Mixing the sauce']],
     [[234,'挂汁','Checking the glaze']]
   ],
   BV1FBsG6AEGA:[
-    [[115,'姜切丁','Dicing ginger'],[136,'带鱼横划浅刀','Scoring the hairtail'],[158,'带鱼段和鱿鱼圈','Hairtail sections and squid rings','fishCuts']],
+    [[113,'姜切丁','Dicing ginger'],[136,'带鱼横划浅刀','Scoring the hairtail'],[158,'带鱼段和鱿鱼圈','Hairtail sections and squid rings','fishCuts']],
     [[231,'开水烫鱼','Scalding the fish']],
     [[265,'炸香小料','Frying the aromatics']],
-    [[270,'下鱼','Adding the fish'],[317,'加盖焖鱼','Covering the wok','fishBraise']],
+    [[270,'下鱼','Adding the fish'],[315,'加盖焖鱼','Covering the wok','fishBraise']],
     [[407,'汤汁收浓','Reducing the sauce'],[429,'成菜的浓度','Sauce on the plate','fishSauce']]
   ],
   BV1kEg6zZEfV:[

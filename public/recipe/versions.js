@@ -513,7 +513,7 @@ const VERSIONS = [
     ["wfnlqd1neAI","茄子汆儿面配醋蒜，同集还介绍西瓜露。","Beijing eggplant noodles with vinegar-soaked garlic share the episode with watermelon jelly.",327],
     ["BV1T5411W74R","西瓜汁加琼脂冷藏定型，配砂板糖汁，原方做12小碗。","Set the juice with agar and serve with cane sugar syrup. The recipe makes 12 small bowls."],
     ["BV1Gi4y1x7Wd","只展示分碗和点缀，每碗中央放一小片绿叶。","The serving demonstration shows a small green leaf placed in the center of each bowl."],
-    ["BV1Di4y1s7Cq","液体过筛冲入西瓜汁，搅匀后分碗，成品呈软冻状。","Strain the liquid into watermelon juice and stir before portioning for a soft set."]
+    ["BV1Di4y1s7Cq","琼脂液过筛冲入西瓜汁，撇沫后分碗，成品呈软冻状。","Strain the agar solution into the watermelon juice, skim the foam and portion into bowls for a soft set."]
   ]},
   {name:["醋溜白菜","Vinegar Stir-Fried Cabbage"], aliases:"culiubaicai 醋熘白菜", editions:[
     ["dQqQBkt6DGQ","白菜帮斜切成瓦片状，用猪油旺火快炒。","Cut the cabbage ribs into thin, curved slices and stir-fry in lard over high heat.",485],
