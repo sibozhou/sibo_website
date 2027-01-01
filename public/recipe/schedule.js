@@ -230,17 +230,20 @@ function dinnerPlan(recipes,burners,extra={},folded=false,portions=()=>2,cooks=1
   const stock={wok:cookware.woks||1,pot:cookware.pots||1,pan:cookware.pans||1}
   const planWith=counts=>planKitchen(jobs,burners,counts,cooks,assignments,roles,leads,asap)
   let best=planWith(stock)
-  // A second vessel can change the order in which several dishes claim a
-  // burner. Keep the faster single-vessel order if that avoids a later delay.
+  // Extra vessels can change which dish claims a burner first. Compare
+  // smaller counts for each shared tool, reusing the same prepared jobs.
   for(const key of Object.keys(stock)){
-    if(stock[key]===1||!best.steps.some(s=>s.vessels?.[key]>1))continue
-    const shared=planWith({...stock,[key]:1})
-    if(shared.start<=best.start)continue
-    for(const s of [...shared.steps,...shared.events])if(s.resources.includes(key)){
-      s.vessels??={}
-      s.vessels[key]=1
+    if(stock[key]===1)continue
+    const demand=new Set(best.steps.filter(s=>s.resources.includes(key)).map(s=>s.r)).size
+    for(let n=Math.min(stock[key],demand)-1;n>=1;n--){
+      const shared=planWith({...stock,[key]:n})
+      if(shared.start<=best.start)continue
+      if(n===1)for(const s of [...shared.steps,...shared.events])if(s.resources.includes(key)){
+        s.vessels??={}
+        s.vessels[key]=1
+      }
+      best=shared
     }
-    best=shared
   }
   return {...best,excluded}
 }
