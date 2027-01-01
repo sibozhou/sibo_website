@@ -2,6 +2,15 @@
 // timers, saved recipes and the private shopping list stay on this device.
 const roomEndpoint='https://sibozhou-cook-rooms.cook-room-service.workers.dev'
 let kitchen=null
+// The first header renders before DOMContentLoaded restores this tab's room.
+let pendingRoom
+try{
+  pendingRoom=JSON.parse(sessionStorage.getItem('lfg.room'))
+  if(pendingRoom&&pendingRoom.expires<=Date.now()){
+    sessionStorage.removeItem('lfg.room')
+    pendingRoom=null
+  }
+}catch{}
 const roomName=()=>kitchen?.name||''
 const sameRoomData=(a,b)=>JSON.stringify(a)===JSON.stringify(b)
 function sharedMeal(){
@@ -70,6 +79,7 @@ function roomStatus(){
   }
 }
 function roomActions(){
+  if(kitchen||pendingRoom)return ''
   return `<div class="room-actions">
     <button data-room="create">${icon('Plus',16)}${t('创建房间','Create room')}</button>
     <button data-room="join">${t('加入房间','Join room')}${icon('ArrowRight',15)}</button>
@@ -239,8 +249,7 @@ function renameCook(name){
 function enterRoom(data,name,code){
   const {token,revision,expires}=data
   const session={code:code||data.code,token,name,expires}
-  const personal=kitchen?.personal??structuredClone(meal)
-  if(kitchen)disconnectRoom(kitchen)
+  const personal=structuredClone(meal)
   const r=kitchen={...session,revision,confirmed:data.meal,personal,backoff:1000}
   replaceMeal(data.meal)
   rememberCook()
@@ -249,17 +258,8 @@ function enterRoom(data,name,code){
   drawRoom()
   watchKitchen(r)
 }
-function newRoomMeal(){
-  const plan=sharedMeal()
-  if(kitchen){
-    // Start a separate room with the dishes, without carrying over other people's activity.
-    plan.cookNames=Array(plan.cooks).fill('')
-    plan.cookRoles=Array.from({length:plan.cooks},()=>[])
-    Object.assign(plan,{leads:{},owners:{},checks:{},done:{}})
-  }
-  return plan
-}
 function roomDialog(mode){
+  if((mode==='create'||mode==='join')&&(kitchen||pendingRoom))return
   const dlg=$('#room-dialog'),joining=mode==='join',leaving=mode==='leave',rename=mode==='name'
   const title=rename?t('更改姓名','Change name'):joining?t('加入房间','Join room'):leaving?t('退出房间','Leave room'):t('创建房间','Create room')
   const name=roomName()||load('roomName','')
@@ -268,7 +268,6 @@ function roomDialog(mode){
       <button type="button" data-room="cancel" aria-label="${t('关闭','Close')}">${icon('X',22)}</button></div>
     <p>${rename?t('此设备会记住你的名字。','This device will remember your name.'):leaving?t('退出后会恢复个人菜单，其他人仍可继续。','Your own menu will return. Others can keep working in the room.'):
       joining?t('输入六位房间号，查看共享菜单、采购单和时间表。','Enter the six-digit code to open the shared menu, shopping list and timeline.'):
-      kitchen?t('用当前菜品创建新房间。分工和勾选记录会留在原房间。','Start a new room with these dishes. Assignments and checkmarks stay in the current room.'):
       t('共享当前菜单、采购单和时间表。房间将在创建 72 小时后自动删除。','Share your current menu, shopping list and timeline. The room is automatically deleted 72 hours after creation.')}</p>
     ${leaving?'':`<label>${t('你的名字','Your name')}<input name="nickname" maxlength="24" autocomplete="nickname" required value="${esc(name)}" ${name&&joining?'':'autofocus'}></label>`}
     ${joining?`<label>${t('房间号','Room code')}<input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="000000" required ${name?'autofocus':''}></label>`:''}
@@ -295,13 +294,9 @@ function roomDialog(mode){
     }
     const submit=form.querySelector('[type=submit]')
     const code=form.elements.code?.value
-    if(joining&&code===kitchen?.code){
-      form.querySelector('[role=alert]').textContent=t('你已在这个房间。','You’re already in this room.')
-      return
-    }
     submit.disabled=true
     try{
-      const data=await roomRequest(mode,joining?{code,name}:{meal:newRoomMeal(),name})
+      const data=await roomRequest(mode,joining?{code,name}:{meal:sharedMeal(),name})
       if(!dlg.open||!form.isConnected)return
       dlg.close()
       enterRoom(data,name,code)
@@ -335,10 +330,8 @@ document.addEventListener('visibilitychange',()=>{
 })
 window.addEventListener('online',()=>syncKitchen(true))
 window.addEventListener('DOMContentLoaded',async()=>{
-  let entry
-  try{entry=JSON.parse(sessionStorage.getItem('lfg.room'))}catch{}
+  const entry=pendingRoom
   if(!entry)return
-  if(entry.expires<=Date.now()){sessionStorage.removeItem('lfg.room');return}
   const dlg=$('#room-dialog')
   dlg.innerHTML=`<h2 id="room-title">${t('正在连接房间','Connecting to room')}</h2>`
   dlg.showModal()
@@ -349,5 +342,9 @@ window.addEventListener('DOMContentLoaded',async()=>{
   }catch(e){
     if(e.message==='410')sessionStorage.removeItem('lfg.room')
     notify(roomError(e))
-  }finally{dlg.close()}
+  }finally{
+    pendingRoom=null
+    dlg.close()
+    if(!kitchen)header()
+  }
 })

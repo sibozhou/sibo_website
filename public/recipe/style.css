@@ -38,6 +38,8 @@ nav a:hover,.outside:hover,footer a:hover,.reset:hover,.back button:hover,.switc
 nav small{color:var(--red);font-weight:600;align-self:flex-start}
 #room-tools,.room-actions,.room-actions button,.add-dishes,.recipe-tabs,.recipe-tabs a{display:flex;align-items:center}
 #room-tools{position:sticky;top:0;z-index:5;padding-inline:var(--gutter);background:var(--paper);border-bottom:1px solid var(--line);flex-wrap:wrap;column-gap:14px}
+#room-tools:not(:has(> *)){display:none}
+:root:not(:has(#room-tools > *)){--room-height:0px}
 .room-actions{margin-left:auto;gap:24px;color:var(--red);font-weight:550}
 .room-actions button,.add-dishes,.recipe-tabs a{min-height:46px;gap:6px;white-space:nowrap}
 .room-actions button:hover,.add-dishes:hover{color:var(--red);text-decoration:underline}
