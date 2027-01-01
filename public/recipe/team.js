@@ -48,7 +48,7 @@ function handoffLinks(s){
   const partner=s.partner===undefined?'':`<div class="plate-with">${s.phase==='serve'?t('接菜 · ','Stove · '):t('协助装盘 · ','Plating · ')}${displayName(s.partner)} · ${clockTime(team.at(s.end))}</div>`
   return partner+[...s.handoffs].map(([prior,keys])=>{
     const name=displayName(prior.cook)
-    const ready=prior.end+(prior.phase==='start'?prior.wait:0)
+    const ready=prior.end+(prior.phase==='start'&&!prior.heatBeforeWait?prior.wait:0)
     const time=clockTime(team.at(ready))
     let text
     if(!keys)text=t('接续'+name+'的','After '+name+' · ')+taskHeading(prior.phase,prior.i)+' · '+time

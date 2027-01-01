@@ -4,8 +4,8 @@ const VERSIONS = [
     ["LEGbkmB8s8k","先压五花肉，再加八带鱼同压7分钟。","Pressure-cook the pork first, then add octopus for another 7 minutes.",367],
     ["--LrrJiVBE4","加香料包焖约35分钟，再大火收汁。","Braise with a spice sachet for about 35 minutes, then reduce over high heat.",510],
     ["h8RbEHn1UEs","红烧肉撒桂花，另配山楂汁松鼠桂鱼。","Serve osmanthus-topped pork alongside squirrel-cut mandarin fish with hawthorn sauce.",670],
-    ["VwdacN0z6l8","把红烧肉铺在蜜饯金桔、莴笋球和萝卜球上。","Serve the pork over candied kumquats, celtuce and daikon balls.",425],
-    ["mQWCk12V2MY","五花肉压约22分钟，再用青蒜和小米辣炒香。","Pressure-cook the pork for about 22 minutes, then stir-fry with green garlic and bird’s eye chiles.",541],
+    ["VwdacN0z6l8","五花肉摆在盘中间，碎肉、蜜饯金桔、莴笋球和萝卜球围在四周。","Center the pork belly and surround it with the trimmings, candied kumquats, celtuce and daikon balls.",425],
+    ["mQWCk12V2MY","五花肉用高压锅最多压22分钟，再用青蒜和小米辣炒香。","Pressure-cook the pork for no more than 22 minutes, then stir-fry with green garlic and bird’s eye chiles.",541],
     ["oaYjZj2cGr0","葱姜垫底炖肉，鲍鱼另用高压锅压3分钟。","Braise the pork over scallions and ginger. Pressure-cook the abalone separately for 3 minutes.",555],
     ["44oKw1AswBc","肉和山楂、西瓜皮、梨、苹果一起压25分钟。","Pressure-cook the pork with hawthorn, watermelon rind, pear and apple for 25 minutes.",496],
     ["VMWr-GkiamM","用白糖上色，不放酱油，小火慢炖两小时。","Brown the pork with sugar and simmer for 2 hours without soy sauce.",769],
@@ -203,7 +203,7 @@ const VERSIONS = [
     ["jRSjhCewH3Y","鳜鱼半煎半炸定型，再用剁细的郫县豆瓣酱烧。","Shallow-fry mandarin fish to set its shape, then braise with finely chopped Pixian chile bean paste.",562]
   ]},
   {name:["担担面","Dan Dan Noodles"], aliases:"擔擔麵 dandanmian", editions:[
-    ["XcSBFG_hBCE","现做辣椒油放碗底，面条从下往上挑拌。","Spoon freshly made chile oil into the bowl first, then lift and toss the noodles from the bottom.",336],
+    ["XcSBFG_hBCE","四川黄金芽菜、葱花和红油放碗底，面条从下往上挑拌。","Put Sichuan golden ya cai, scallion and chile oil in each bowl, then lift and toss the noodles from the bottom.",336],
     ["p14_3HovbyI","宜宾芽菜略洗不炒，先用滚热的面汤冲开碗料。","Rinse the Yibin mustard greens and add straight to the bowl. Ladle in boiling noodle water.",269]
   ]},
   {name:["糖油饼","Sweet Sugar-Crusted Fried Flatbread"], aliases:"糖油餅 tangyoubing", editions:[
@@ -254,7 +254,7 @@ const VERSIONS = [
   ]},
   {name:["阳春面","Yangchun Noodles"], aliases:"陽春麵 yangchunmian", editions:[
     ["aRvk20MHF9Y","虾籽先炒香再熬汤，碗底撒青蒜花。","Fry the shrimp roe before making the broth and ladle it over chopped green garlic.",386],
-    ["yD4paDTCpjU","河虾粉煮开后直接下面，出锅撒小香葱。","Cook the noodles directly in the river shrimp powder broth and finish with scallions.",251]
+    ["yD4paDTCpjU","虾籽浸泡后煮开，直接下面，出锅撒小香葱。","Soak the shrimp roe and bring it to a boil. Cook the noodles in the broth and finish with scallions.",251]
   ]},
   {name:["京酱肉丝","Beijing Shredded Pork in Sweet Bean Sauce"], aliases:"京醬肉絲 jingjiangrousi", editions:[
     ["MfMOvOGmbjE","黄酱和甜面酱等量下锅，小火炒香再裹肉丝。","Fry equal parts yellow soybean paste and sweet bean sauce over low heat before tossing with the pork.",761],
@@ -335,7 +335,7 @@ const VERSIONS = [
     ["BV1WGdfByEu4","挑香椿时掐开嫩茎，闻断口的香气。","Snap a tender stem and smell the fresh break to judge the aroma of the Chinese toon."]
   ]},
   {name:["大煮干丝","Simmered shredded dried tofu"], aliases:"大煮乾絲 dazhugansi", editions:[
-    ["AhXUsVBc_uo","扬州豆干平刀片薄再切丝，配虾仁和海米煮鸡汤。","Slice pressed tofu horizontally into thin sheets, shred and simmer in chicken broth with fresh and dried shrimp.",525],
+    ["AhXUsVBc_uo","扬州豆干平刀片薄再切丝，配鸡汤、火腿汤和海米同煮，汤开再下虾仁。","Slice pressed tofu horizontally, shred and simmer with chicken stock, ham broth and dried shrimp. Add fresh shrimp at the boil.",525],
     ["CQLXxubpG6E","干丝用开水烫两遍，最后加猪油大火煮到汤色浓白。","Blanch the tofu shreds twice, then add lard and boil until the broth turns milky."]
   ]},
   {name:["烙饼摊鸡蛋","Flatbread and Pan-Fried Eggs"], aliases:"烙餅攤雞蛋 laobingtanjidan", editions:[
@@ -483,7 +483,7 @@ const VERSIONS = [
   ]},
   {name:["红烧鲤鱼","Red-Braised Carp"], aliases:"紅燒鯉魚 hongshaoliyu", editions:[
     ["WIB_lPOX5PQ","鲤鱼配冬菇和冬笋，汤汁收浓勾芡后再拌入葱油。","Braise the carp with shiitakes and winter bamboo shoots, then stir scallion oil into the thickened sauce.",844],
-    ["gqN5GB4xdqI","鲤鱼保留头尾，整条煎定型后红烧，装长盘浇汁。","Keep the head and tail intact, sear the whole carp before braising and serve on a long platter with the sauce."]
+    ["gqN5GB4xdqI","鲤鱼横切成带头和带尾的两段，并排煎定形后红烧。","Cut the carp crosswise into head and tail sections. Pan-fry the two pieces side by side before braising."]
   ]},
   {name:["黄酒鸡","Chicken in Huangjiu"], aliases:"黃酒雞 huangjiuji", editions:[
     ["3v8Y4DNXg4M","花雕酒和啤酒同入砂锅焖鸡，收汁时再添花椒油。","Braise the chicken with Huadiao rice wine and beer in a clay pot and add Sichuan pepper oil as the sauce reduces.",642],

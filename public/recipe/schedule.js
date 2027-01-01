@@ -190,6 +190,8 @@ function dinnerPlan(recipes,burners,extra={},folded=false,portions=()=>2,cooks=1
       // Two alternative shaping methods in this episode.
       if(r.id==='T7qONDNQ7WQ'&&i===(folded?3:4))return []
       const time=stepTiming(r,i,count)
+      // The boiled sea cucumbers soak in the refrigerator for five days.
+      if(r.id==='bt2INhVy3zc'&&i===0)time.heatBeforeWait=true
       const added=extra[r.id]?.[i]||0
       return [{r,i,tools,burner,resources:tools.filter(k=>heatTools.has(k)),role:kitchenRole(r,i,tools),...time,minutes:time.minutes+added,added}]
     })
@@ -350,20 +352,21 @@ function scheduleKitchenBlocks(jobs,burners,stock,cooks,assignments,roles,leads=
       s.end=length
       const resume=s.end-s.finish
       const heatStart=s.heatAfterWait?resume:s.start
+      const heatEnd=s.heatBeforeWait?resume-s.wait:s.end
       // Keep one physical vessel from setup through consecutive uses, including
       // simmering. After a transfer a later step can take any available copy.
       for(const key of s.held?[...s.resources,...s.held]:s.resources){
         const lo=s!==first?heatStart:s.heatAfterWait?resume-setupMinutes:0
         if(!(stock[key]>1)){
           if(s===first)slots.push([key,lo,lo+setupMinutes])
-          slots.push([key,heatStart,s.end])
+          slots.push([key,heatStart,heatEnd])
           continue
         }
         const prev=runs.findLast(run=>run.key===key&&run.hi===lo)
-        if(prev){prev.hi=s.end;prev.last=s.i}
-        else runs.push({key,lo,hi:s.end,first:s.i,last:s.i})
+        if(prev){prev.hi=heatEnd;prev.last=s.i}
+        else runs.push({key,lo,hi:heatEnd,first:s.i,last:s.i})
       }
-      if(s.burner||s.holdBurner)slots.push(['burner',heatStart,s.end])
+      if(s.burner||s.holdBurner)slots.push(['burner',heatStart,heatEnd])
       const begin=s.heatAfterWait?{...s,burner:false,tools:s.tools.filter(k=>!heatTools.has(k))}:s
       action(begin,'start',s.start,resume-s.wait)
       // Put setup just before heating, even if the soak started yesterday.
@@ -371,7 +374,10 @@ function scheduleKitchenBlocks(jobs,burners,stock,cooks,assignments,roles,leads=
       if(setupAt<resume)action(s,'setup',setupAt,resume)
       // Leave a minute to switch tasks at each edge of a usable wait.
       if(s.wait)slots.push(['cook',resume-s.wait,resume-s.wait+1],['cook',setupAt-1,setupAt])
-      if(s.finish)action(s,'return',s.end-s.finish,s.end)
+      if(s.finish){
+        const finish=s.heatBeforeWait?{...s,burner:false,resources:[],tools:s.tools.filter(k=>!heatTools.has(k))}:s
+        action(finish,'return',resume,s.end)
+      }
     }
     return {first,tasks,slots,actions,runs,length}
   }
