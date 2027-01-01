@@ -74,6 +74,14 @@ function header() {
     <nav>${[['recipes','食谱','Recipe'],['meal','做菜','Let’s Cook',meal.ids.length]].map(([id,zh,en,n])=>
       `<a href="#${id}" ${section===id?'aria-current="page"':''}>${t(zh,en)}${n?`<small>${n}</small>`:''}</a>`).join('')}</nav>
     <div class="switch" role="group" aria-label="${t('语言','Language')}">${[['en','EN'],['zh','中文']].map(([id,n])=>`<button data-lang="${id}" lang="${id}" aria-pressed="${lang===id}">${n}</button>`).join('')}</div>`
+  const home=page==='recipes'
+  $('#room-tools').innerHTML=`
+    ${!selected&&section==='recipes'?`<div class="recipe-tabs" role="navigation" aria-label="${t('食谱','Recipe')}">
+      <a href="#recipes" ${home?'aria-current="page"':''}>${t('全部食谱','All recipes')}</a>
+      <a href="#saved" ${home?'':'aria-current="page"'}>${icon('Bookmark',16)}${t('收藏','Saved')}<small id="saved-count">${saved.size||''}</small></a>
+    </div>`:''}
+    ${!selected&&page==='meal'?`<a href="#recipes" class="add-dishes">${icon('Plus',16)}${t('选菜','Add dishes')}</a>`:''}
+    ${roomActions()}`
   $('#foot').innerHTML=`<span>${siteTitle}</span><a href="#sources">${t('非官方整理 · 资料来源','Independent collection · Sources')} ${icon('ArrowUpRight',15)}</a>`
 }
 function hero() {
@@ -138,10 +146,6 @@ function collection() {
   if(page==='meal')return renderPlan()
   const home=page==='recipes',src=page==='sources'
   $('#main').innerHTML=`
-    ${src?'':`<div class="recipe-tabs" role="navigation" aria-label="${t('食谱','Recipe')}">
-      <a href="#recipes" ${home?'aria-current="page"':''}>${t('全部食谱','All recipes')}</a>
-      <a href="#saved" ${home?'':'aria-current="page"'}>${icon('Bookmark',16)}${t('收藏','Saved')}<small id="saved-count">${saved.size||''}</small></a>
-    </div>`}
     ${home?'<section id="feature" aria-label="Featured recipes"></section>':''}
     ${src?sourceIntro():''}
     <section id="library">
@@ -500,6 +504,8 @@ function previousView(){
 let mealReturn='meal'
 function route(){
   const [route,id,stepNumber]=location.hash.slice(1).split('/')
+  const roomAction=route==='meal'&&(id==='create'||id==='join')
+  if(roomAction)history.replaceState(null,'','#meal')
   const returning=selected&&route===page&&(page!=='meal'||mealReturn===location.hash.slice(1))
   if(route==='meal')mealReturn=location.hash.slice(1)
   if($('#quantity-editor').open)$('#quantity-editor').close()
@@ -522,6 +528,7 @@ function route(){
   header()
   if(selected)dish()
   else collection()
+  if(roomAction)roomDialog(id)
   window.scrollTo(0,returning?scrollYBefore:0)
   if(selected&&stepNumber)document.querySelectorAll('.directions ol li')[Number(stepNumber)-1]?.scrollIntoView()
 }

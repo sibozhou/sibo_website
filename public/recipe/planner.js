@@ -116,10 +116,7 @@ function renderPlan(){
     ${dishes.length?`<ul class="menu-dishes" aria-label="${t('已选菜品','Selected dishes')}">
       ${dishes.map(r=>`<li>${gearTitle(r,true)}</li>`).join('')}
     </ul>`:''}
-    <div class="meal-actions">
-      <a href="#recipes" class="line">${icon('Plus',16)}${t('选菜','Add dishes')}</a>
-      ${roomBar()}
-    </div>
+    ${roomBar()}
     ${dishes.length||view==='timeline'?mealTabs(view):''}</section>`
   document.title=title+' · '+siteTitle
   if(view==='timeline'||dishes.length&&view==='tools'){

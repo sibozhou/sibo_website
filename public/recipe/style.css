@@ -1,4 +1,6 @@
 :root {
+  --room-height:47px;
+  scroll-padding-top:var(--room-height);
   --gutter:max(6.5%, (100% - 1256px)/2);
   --ink:#242622;--muted:#62655e;--red:#a43120;--paper:#f7f6f2;--line:#d8d9d1;
   --english:'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif;--zh:'Songti SC','STSong','Noto Serif CJK SC','Noto Serif SC',serif;
@@ -34,10 +36,13 @@ nav a{position:relative;padding-block:10px;gap:5px;font-weight:500}
 nav a[aria-current]:after{content:"";position:absolute;bottom:3px;inset-inline:0;height:1.5px;background:currentColor}
 nav a:hover,.outside:hover,footer a:hover,.reset:hover,.back button:hover,.switch button:hover,.slider button:hover,.card-actions button:hover{color:var(--red)}
 nav small{color:var(--red);font-weight:600;align-self:flex-start}
-.recipe-tabs,.recipe-tabs a{display:flex;align-items:center}
-.recipe-tabs{gap:28px;border-bottom:1px solid var(--line);font-size:14px;color:var(--muted)}
-main:has(#feature) .recipe-tabs{padding-inline:var(--gutter)}
-.recipe-tabs a{min-height:46px;gap:6px}
+#room-tools,.room-actions,.room-actions button,.add-dishes,.recipe-tabs,.recipe-tabs a{display:flex;align-items:center}
+#room-tools{position:sticky;top:0;z-index:5;padding-inline:var(--gutter);background:var(--paper);border-bottom:1px solid var(--line);flex-wrap:wrap;column-gap:14px}
+.room-actions{margin-left:auto;gap:24px;color:var(--red);font-weight:550}
+.room-actions button,.add-dishes,.recipe-tabs a{min-height:46px;gap:6px;white-space:nowrap}
+.room-actions button:hover,.add-dishes:hover{color:var(--red);text-decoration:underline}
+.add-dishes{font-weight:550}
+.recipe-tabs{gap:28px;font-size:14px;color:var(--muted)}
 .recipe-tabs a[aria-current],.recipe-tabs a:hover{color:var(--red)}
 .recipe-tabs a[aria-current]{font-weight:600;box-shadow:inset 0 -2px currentColor}
 .recipe-tabs small:empty{display:none}
@@ -291,6 +296,9 @@ dialog details .row{margin-top:12px}
   nav{order:1;width:100%;gap:0}
   nav a{flex:1;justify-content:center;white-space:nowrap;min-height:44px}
   nav a[aria-current]:after{bottom:-1px}
+  #room-tools{font-size:14px}
+  .room-actions,.recipe-tabs{gap:14px}
+  .room-actions button,.add-dishes,.recipe-tabs a{gap:4px}
   .switch button{padding-inline:10px}
   #feature{padding:0 0 28px}
   .feature-art{position:relative;inset:auto;margin-bottom:22px;height:clamp(195px,54vw,318px);width:100%}
@@ -344,7 +352,7 @@ dialog details .row{margin-top:12px}
   .detail-top,.body{display:block}
   .detail-top .picture,.detail-top .picture.square-dish{width:100%;max-width:none;aspect-ratio:1.55;margin-bottom:16px}
   .detail-top .primary{width:100%}
-  .jump{display:flex;position:sticky;top:0;z-index:2;background:var(--paper);border-block:1px solid var(--line);margin-top:20px}
+  .jump{display:flex;position:sticky;top:var(--room-height);z-index:2;background:var(--paper);border-block:1px solid var(--line);margin-top:20px}
   .jump button{display:flex;align-items:center;justify-content:center;gap:6px;flex:1;min-height:48px;font-size:14px}
   .jump button[data-action]{color:var(--red)}
   .tip{font-size:14px;padding:14px;gap:12px}
@@ -372,6 +380,8 @@ dialog details .row{margin-top:12px}
   .detail-top h1 .pair>[lang=en]:only-child{font-size:32px}
 }
 @media(max-width:375px){
+  #room-tools,.recipe-tabs{font-size:13px;column-gap:10px}
+  .room-actions{gap:10px}
   .actions{gap:12px}
   .actions .primary{padding-inline:12px}
   .actions .compare,.stats,nav a{font-size:13px}
@@ -476,8 +486,7 @@ ol li>div{min-width:0;width:100%}
 .meal-add.line[aria-pressed=true],.meal-add.line:hover{background:var(--ink);border-color:var(--ink);color:white}
 .meal-layout{display:grid;grid-template-columns:minmax(290px,38%) 1fr;gap:5%;margin:30px auto;align-items:start}
 .plan-heading{padding:24px 0 16px;border-bottom:1px solid var(--line)}
-.meal-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px 24px}
-.meal-actions .room-bar.connected{flex:1 1 480px}
+.plan-heading:not(:has(*)){display:none}
 .plan-heading a{white-space:nowrap}
 .menu-dishes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:14px 24px;list-style:none;padding:0;margin:4px 0 16px}
 .menu-dishes .gear-dish{white-space:normal;gap:12px;line-height:1.35;min-height:44px}
@@ -542,13 +551,11 @@ ol li>div{min-width:0;width:100%}
 @media(max-width:760px){
   .meal-layout{display:block}.shop{margin-top:30px}
   .plan-heading{padding-top:16px}
-  .meal-actions{column-gap:16px}
   .menu-dishes{row-gap:10px}
   .menu-dishes .gear-dish .picture{width:46px}
 }
 @media(max-width:480px){
   .shopping-row summary{gap:6px}
-  .plan-heading .line{padding:8px}
 }
 
 /* Cookware and cooking timeline */
@@ -637,7 +644,7 @@ ol li>div{min-width:0;width:100%}
 .service{background:var(--ink);color:var(--paper);padding:16px 20px;gap:26px;margin-top:12px}
 .service time{font-size:28px;margin:0}
 @media(min-width:761px){
-  .dinner aside{position:sticky;top:18px;max-height:calc(100dvh - 36px);overflow:auto}
+  .dinner aside{position:sticky;top:calc(var(--room-height) + 18px);max-height:calc(100dvh - var(--room-height) - 36px);overflow:auto}
 }
 @media(max-width:960px){
   .dinner{gap:4%}
@@ -710,7 +717,7 @@ ol li>div{min-width:0;width:100%}
 .cook-filter [aria-pressed=true],.cook-filter [aria-pressed=true]:hover{color:#fff;background:var(--ink)}
 .board-note{margin:0 0 16px}
 .pan-hint{display:none}
-.team:has(.time-row) .team-nav{position:sticky;top:0;z-index:2;padding:8px 0;background:var(--paper);border-bottom:1px solid var(--line)}
+.team:has(.time-row) .team-nav{position:sticky;top:var(--room-height);z-index:2;padding:8px 0;background:var(--paper);border-bottom:1px solid var(--line)}
 .team .time-row{scroll-margin-top:125px}
 .team-board{display:grid;grid-template-columns:82px repeat(var(--lanes),minmax(0,1fr));grid-auto-rows:minmax(8px,auto);isolation:isolate;position:relative;font-variant-numeric:tabular-nums;border-bottom:1px solid var(--line)}
 .team [data-cook="0"]{--lane:#9e3c2c}
@@ -719,7 +726,7 @@ ol li>div{min-width:0;width:100%}
 .team [data-cook="3"]{--lane:#875818}
 .team [data-cook="4"]{--lane:#805171}
 .team [data-cook="5"]{--lane:#406670}
-.time-axis,.cook-column{grid-row:1;background:var(--paper);position:sticky;top:0;z-index:2;text-align:left;padding:12px 15px;border-block:1px solid var(--line)}
+.time-axis,.cook-column{grid-row:1;background:var(--paper);position:sticky;top:var(--room-height);z-index:2;text-align:left;padding:12px 15px;border-block:1px solid var(--line)}
 .time-axis,.time-tick{grid-column:1;left:0;font-size:14px;background:var(--paper);padding-left:0}
 .time-axis{color:var(--muted);z-index:3}
 .cook-column{border-top:3px solid var(--lane);border-left:1px solid var(--line);min-width:0}
@@ -769,10 +776,10 @@ ol li>div{min-width:0;width:100%}
   .card-top label,.card-step,.card-wait,.handoff{font-size:12px;gap:5px}
 }
 @media(max-width:1140px){
-  .team-board:is([data-size="5"],[data-size="6"]){grid-template-columns:68px repeat(var(--lanes),minmax(175px,1fr));overflow:auto;max-height:80dvh}
+  .team-board:is([data-size="5"],[data-size="6"]){--room-height:0px;grid-template-columns:68px repeat(var(--lanes),minmax(175px,1fr));overflow:auto;max-height:80dvh}
 }
 @media(max-width:900px){
-  .team-board[data-size="4"]{grid-template-columns:68px repeat(4,minmax(175px,1fr));overflow:auto;max-height:80dvh}
+  .team-board[data-size="4"]{--room-height:0px;grid-template-columns:68px repeat(4,minmax(175px,1fr));overflow:auto;max-height:80dvh}
 }
 @media(max-width:760px){
   .pan-hint{display:inline}
@@ -790,7 +797,7 @@ ol li>div{min-width:0;width:100%}
   .dish-owner{flex-wrap:wrap;gap:8px}
   .lead-choice{width:100%;gap:6px 10px}
   .team-board{grid-template-columns:49px repeat(2,minmax(0,1fr))}
-  .team-board:not([data-size="2"]){grid-template-columns:49px repeat(var(--lanes),minmax(155px,1fr));overflow:auto;max-height:78dvh}
+  .team-board:not([data-size="2"]){--room-height:0px;grid-template-columns:49px repeat(var(--lanes),minmax(155px,1fr));overflow:auto;max-height:78dvh}
   .cook-column{padding:8px}
   .cook-column strong{font-size:15px}
   .time-tick,.time-axis,.cook-column span,.cook-column small{font-size:12px}
@@ -799,7 +806,7 @@ ol li>div{min-width:0;width:100%}
   .card-top input{width:16px;height:16px}
 }
 @media(max-width:365px){
-  .team-board[data-size="2"]{grid-template-columns:44px repeat(2,minmax(132px,1fr));overflow:auto;max-height:78dvh}
+  .team-board[data-size="2"]{--room-height:0px;grid-template-columns:44px repeat(2,minmax(132px,1fr));overflow:auto;max-height:78dvh}
 }
 /* Combined shopping list */
 .shop{container-type:inline-size}
@@ -822,10 +829,10 @@ ol li>div{min-width:0;width:100%}
   .shop-options label{flex:1;padding-inline:7px}
 }
 /* Shared meal */
-.room-bar,.room-bar button,.room-online{display:flex;align-items:center;gap:8px}
+.room-bar,.room-bar button{display:flex;align-items:center;gap:8px}
 .room-bar{gap:12px 24px;flex-wrap:wrap;font-size:15px;font-weight:550}
-.room-bar button,.room-online{color:var(--red);min-height:40px}
-.room-bar button:hover,.room-online:hover{text-decoration:underline}
+.room-bar button{color:var(--red);min-height:40px}
+.room-bar button:hover{text-decoration:underline}
 .room-bar.connected{border-block:1px solid var(--line);padding:6px 0;gap:2px 18px}
 .room-bar.connected>span{font-weight:400;color:var(--muted);font-size:14px;overflow-wrap:anywhere}
 .room-bar [data-room=name]{display:inline;min-height:34px;color:var(--ink);font-weight:550;overflow-wrap:anywhere}

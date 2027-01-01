@@ -69,12 +69,14 @@ function roomStatus(){
     el.dataset.live=!error&&socket?.readyState===1
   }
 }
-function roomBar(){
-  if(location.protocol==='file:')return `<a class="room-online" href="https://sibozhou.com/recipe/#meal">${t('在线协作','Cook together online')} ↗</a>`
-  if(!kitchen)return `<div class="room-bar">
+function roomActions(){
+  return `<div class="room-actions">
     <button data-room="create">${icon('Plus',16)}${t('创建房间','Create room')}</button>
     <button data-room="join">${t('加入房间','Join room')}${icon('ArrowRight',15)}</button>
   </div>`
+}
+function roomBar(){
+  if(!kitchen)return ''
   const {name,code,expires}=kitchen
   const until=new Date(expires).toLocaleString(t('zh-CN','en-US'),{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false})
   return `<div class="room-bar connected">
@@ -117,7 +119,7 @@ function refreshRoomChecks(){
 function drawRoom(){
   header()
   if(selected){
-    ingredients()
+    if(selected.i.length)ingredients()
     for(const label of document.querySelectorAll('.directions [data-allowance]'))
       label.querySelector('span').textContent=stepAllowance(selected,Number(label.dataset.allowance))
   }else if(page==='meal'){
@@ -149,15 +151,18 @@ function applyRoomState(r,next){
   if(changed.every(key=>['done','checks','doneDate'].includes(key)))refreshRoomChecks()
   else {r.redraw=true;showRoomUpdates()}
 }
+function disconnectRoom(r){
+  clearTimeout(r.expiry)
+  clearTimeout(r.retry)
+  clearTimeout(r.reconnect)
+  r.socket?.close()
+}
 function leaveRoom(expired=false){
   const r=kitchen
   if(!r)return
   kitchen=null
   try{sessionStorage.removeItem('lfg.room')}catch{}
-  clearTimeout(r.expiry)
-  clearTimeout(r.retry)
-  clearTimeout(r.reconnect)
-  r.socket?.close()
+  disconnectRoom(r)
   cookFilter='all'
   replaceMeal(r.personal)
   $('#room-dialog')?.close()
@@ -234,13 +239,25 @@ function renameCook(name){
 function enterRoom(data,name,code){
   const {token,revision,expires}=data
   const session={code:code||data.code,token,name,expires}
-  const r=kitchen={...session,revision,confirmed:data.meal,personal:structuredClone(meal),backoff:1000}
+  const personal=kitchen?.personal??structuredClone(meal)
+  if(kitchen)disconnectRoom(kitchen)
+  const r=kitchen={...session,revision,confirmed:data.meal,personal,backoff:1000}
   replaceMeal(data.meal)
   rememberCook()
   cookFilter='all'
   r.expiry=setTimeout(()=>{if(kitchen===r)leaveRoom(true)},Math.max(0,expires-Date.now()))
   drawRoom()
   watchKitchen(r)
+}
+function newRoomMeal(){
+  const plan=sharedMeal()
+  if(kitchen){
+    // Start a separate room with the dishes, without carrying over other people's activity.
+    plan.cookNames=Array(plan.cooks).fill('')
+    plan.cookRoles=Array.from({length:plan.cooks},()=>[])
+    Object.assign(plan,{leads:{},owners:{},checks:{},done:{}})
+  }
+  return plan
 }
 function roomDialog(mode){
   const dlg=$('#room-dialog'),joining=mode==='join',leaving=mode==='leave',rename=mode==='name'
@@ -251,6 +268,7 @@ function roomDialog(mode){
       <button type="button" data-room="cancel" aria-label="${t('关闭','Close')}">${icon('X',22)}</button></div>
     <p>${rename?t('此设备会记住你的名字。','This device will remember your name.'):leaving?t('退出后会恢复个人菜单，其他人仍可继续。','Your own menu will return. Others can keep working in the room.'):
       joining?t('输入六位房间号，查看共享菜单、采购单和时间表。','Enter the six-digit code to open the shared menu, shopping list and timeline.'):
+      kitchen?t('用当前菜品创建新房间。分工和勾选记录会留在原房间。','Start a new room with these dishes. Assignments and checkmarks stay in the current room.'):
       t('共享当前菜单、采购单和时间表。房间将在创建 72 小时后自动删除。','Share your current menu, shopping list and timeline. The room is automatically deleted 72 hours after creation.')}</p>
     ${leaving?'':`<label>${t('你的名字','Your name')}<input name="nickname" maxlength="24" autocomplete="nickname" required value="${esc(name)}" ${name&&joining?'':'autofocus'}></label>`}
     ${joining?`<label>${t('房间号','Room code')}<input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="000000" required ${name?'autofocus':''}></label>`:''}
@@ -276,13 +294,19 @@ function roomDialog(mode){
       return
     }
     const submit=form.querySelector('[type=submit]')
+    const code=form.elements.code?.value
+    if(joining&&code===kitchen?.code){
+      form.querySelector('[role=alert]').textContent=t('你已在这个房间。','You’re already in this room.')
+      return
+    }
     submit.disabled=true
     try{
-      const code=form.elements.code?.value
-      const data=await roomRequest(mode,joining?{code,name}:{meal:sharedMeal(),name})
+      const data=await roomRequest(mode,joining?{code,name}:{meal:newRoomMeal(),name})
       if(!dlg.open||!form.isConnected)return
       dlg.close()
       enterRoom(data,name,code)
+      if(selected||page!=='meal')location.hash='meal'
+      else window.scrollTo(0,0)
     }catch(err){
       form.querySelector('[role=alert]').textContent=roomError(err)
       submit.disabled=false
@@ -292,6 +316,10 @@ function roomDialog(mode){
 document.addEventListener('click',async e=>{
   const action=e.target.closest('[data-room]')?.dataset.room
   if(!action)return
+  if(location.protocol==='file:'&&(action==='join'||action==='create')){
+    window.open('https://sibozhou.com/recipe/#meal/'+action,'_blank','noopener')
+    return
+  }
   if(action==='cancel')return $('#room-dialog').close()
   if(action==='copy'){
     try{await navigator.clipboard.writeText(kitchen.code);notify(t('房间号已复制','Room code copied'))}
