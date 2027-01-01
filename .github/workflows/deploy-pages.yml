@@ -39,6 +39,31 @@ jobs:
           PAGES_BASE_PATH: ${{ steps.pages.outputs.base_path }}/
         run: npm run build
 
+      - name: Check out the cookbook
+        uses: actions/checkout@v6
+        with:
+          repository: sibozhou/recipe
+          ref: main
+          path: cookbook
+          ssh-key: ${{ secrets.RECIPE_READ_KEY }}
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /index.html
+            /style.css
+            /*.js
+            /photos/*.webp
+
+      - name: Publish only the cookbook page, linked scripts, stylesheet and photos
+        shell: bash
+        run: |
+          mkdir -p dist/client/recipe/photos
+          cp cookbook/index.html cookbook/style.css dist/client/recipe/
+          grep -oE 'src="[A-Za-z0-9_-]+\.js' cookbook/index.html | cut -d '"' -f 2 | while read -r script; do
+            cp "cookbook/$script" dist/client/recipe/
+          done
+          cp cookbook/photos/*.webp dist/client/recipe/photos/
+
       - name: Verify static output
         env:
           PAGES_SITE_URL: ${{ steps.pages.outputs.base_url }}/
