@@ -159,8 +159,29 @@ const parallelPrep={
   "lZlxOoIpm1Q":[[0],[1]], // 西红柿炒蛋
   "BV1T5411W74R":[[0],[1],[2]], // 西瓜露配方
 }
+// Reviewed intervals where food stays in a vessel during another task.
+// [first use, next use, keep burner] uses zero-based recipe steps. Transfers
+// and genuinely separate batches must remain free to reuse the equipment.
+const vesselHolds={
+  D4_0QdgNolM:{pot:[0,8,true],griddle:[5,7]},gyxJh9be4ss:{pot:[0,2,true]},
+  iuzLjyN4Dg4:{pot:[0,2,true]},ebXweSJ3ZTo:{pot:[1,3,true]},
+  'zA-ylOJjLvg':{pot:[0,2,true]},'mYhbY1UQ-Zw':{pot:[0,2,true]},
+  BXW0MD9Hk8c:{pot:[2,4]},XTs9KnK_m3Y:{pot:[3,5]},bVBr7rxqxqc:{pot:[1,4]},
+  whZFfKtkrzM:{pan:[2,4,true]},U34_ZqrSrMc:{wok:[1,3,true]},
+  hIOHFSY0Ycw:{wok:[1,3,true]},'7ZkYpoUrtrU':{wok:[4,6,true]},
+  'gI-JRGfUjZs':{wok:[3,5,true]},'rDPlZTBzP-M':{wok:[2,4,true]},
+  'tkKORKF-g-g':{wok:[2,6]},WIB_lPOX5PQ:{wok:[4,6]},z7X0H7LV8CU:{wok:[3,5]},
+  J3Hfyjeaxpk:{steamer:[0,2,true]},SYS2OcRQBCI:{pressure:[3,6,true]},
+  'T_L6-I8EkKE':{clay:[0,5]},vU7hmK1eQQg:{clay:[3,5]},'1WzIicKBCxs':{clay:[5,7]},
+  fgFnTnB7zuA:{clay:[1,8]},'4-unNNxyOd0':{clay:[1,3]},'3v8Y4DNXg4M':{clay:[2,4]},
+  '085dZmraG4M':{griddle:[2,4]},'vJlF-PzDrDw':{pressure:[0,2]},
+  '3Evpw4PPhNU':{pressure:[1,3]},kLBSE3DFp3k:{pressure:[1,3]},
+  '6M0b7zLQl8Q':{pressure:[2,4]},'3rDj7_x0bNc':{pressure:[1,5]},
+  Z90pVDYL7yc:{pressure:[4,7]},vsU53pHfcl4:{pressure:[3,5]},
+  tWua45ypfe0:{pressure:[2,4]},Ealk_a4Hdho:{pressure:[2,8]},
+  '7uGCYtTkCwQ':{pressure:[0,2]},'v3nZmhE-zbQ':{pressure:[1,3]}
+}
 function dinnerPlan(recipes,burners,extra={},folded=false,portions=()=>2,cooks=1,assignments={},roles=[],leads={},asap=false,cookware={}){
-  const fixed={...leads,...assignments}
   const excluded=[],jobs=[]
   for(const r of recipes){
     if(r.gap||!r.s.length||referenceOnly(r)){excluded.push(r);continue}
@@ -172,6 +193,13 @@ function dinnerPlan(recipes,burners,extra={},folded=false,portions=()=>2,cooks=1
       const added=extra[r.id]?.[i]||0
       return [{r,i,tools,burner,resources:tools.filter(k=>heatTools.has(k)),role:kitchenRole(r,i,tools),...time,minutes:time.minutes+added,added}]
     })
+    for(const [key,[from,to,heat]] of Object.entries(vesselHolds[r.id]||{})){
+      for(const s of tasks)if(s.i>from&&s.i<to&&!s.resources.includes(key)){
+        s.held??=[]
+        s.held.push(key)
+        if(heat)s.holdBurner=true
+      }
+    }
     const firstHeat=tasks.findIndex(s=>s.resources.length)
     const split=firstHeat<0?tasks.length-1:firstHeat
     const prep=tasks.slice(0,split).map(s=>[s])
@@ -199,7 +227,25 @@ function dinnerPlan(recipes,burners,extra={},folded=false,portions=()=>2,cooks=1
   }
 
   jobs.sort((a,b)=>b.priority-a.priority||a.length-b.length)
-  const stock={wok:cookware.woks||1,pot:cookware.pots||1}
+  const stock={wok:cookware.woks||1,pot:cookware.pots||1,pan:cookware.pans||1}
+  const planWith=counts=>planKitchen(jobs,burners,counts,cooks,assignments,roles,leads,asap)
+  let best=planWith(stock)
+  // A second vessel can change the order in which several dishes claim a
+  // burner. Keep the faster single-vessel order if that avoids a later delay.
+  for(const key of Object.keys(stock)){
+    if(stock[key]===1||!best.steps.some(s=>s.vessels?.[key]>1))continue
+    const shared=planWith({...stock,[key]:1})
+    if(shared.start<=best.start)continue
+    for(const s of [...shared.steps,...shared.events])if(s.resources.includes(key)){
+      s.vessels??={}
+      s.vessels[key]=1
+    }
+    best=shared
+  }
+  return {...best,excluded}
+}
+function planKitchen(jobs,burners,stock,cooks,assignments,roles,leads,asap){
+  const fixed={...leads,...assignments}
   const schedule=(...args)=>scheduleKitchenBlocks(jobs,burners,stock,...args)
   let plan=schedule(cooks,fixed)
   let soloStart=plan.start
@@ -264,7 +310,7 @@ function dinnerPlan(recipes,burners,extra={},folded=false,portions=()=>2,cooks=1
     }
     soloStart=cooks>1?Math.max(soloStart,schedule(1,{},[],{},true).start):plan.start
   }
-  return {...plan,excluded,savedMinutes:Math.max(0,plan.start-soloStart)}
+  return {...plan,savedMinutes:Math.max(0,plan.start-soloStart)}
 }
 function scheduleKitchenBlocks(jobs,burners,stock,cooks,assignments,roles,leads={},asap=false,order){
   const steps=[],events=[],busy=new Map(),load=Array(cooks).fill(0)
@@ -303,7 +349,7 @@ function scheduleKitchenBlocks(jobs,burners,stock,cooks,assignments,roles,leads=
       const heatStart=s.heatAfterWait?resume:s.start
       // Keep one physical vessel from setup through consecutive uses, including
       // simmering. After a transfer a later step can take any available copy.
-      for(const key of s.resources){
+      for(const key of s.held?[...s.resources,...s.held]:s.resources){
         const lo=s!==first?heatStart:s.heatAfterWait?resume-setupMinutes:0
         if(!(stock[key]>1)){
           if(s===first)slots.push([key,lo,lo+setupMinutes])
@@ -314,7 +360,7 @@ function scheduleKitchenBlocks(jobs,burners,stock,cooks,assignments,roles,leads=
         if(prev){prev.hi=s.end;prev.last=s.i}
         else runs.push({key,lo,hi:s.end,first:s.i,last:s.i})
       }
-      if(s.burner)slots.push(['burner',heatStart,s.end])
+      if(s.burner||s.holdBurner)slots.push(['burner',heatStart,s.end])
       const begin=s.heatAfterWait?{...s,burner:false,tools:s.tools.filter(k=>!heatTools.has(k))}:s
       action(begin,'start',s.start,resume-s.wait)
       // Put setup just before heating, even if the soak started yesterday.

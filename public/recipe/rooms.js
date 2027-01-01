@@ -29,7 +29,7 @@ function sharedMeal(){
   result.done=meal.doneDate===result.dinnerDate?
     Object.fromEntries(Object.entries(meal.done).filter(([key])=>ids.includes(key.split('/')[0]))):{}
   // Keep optional settings in wire order. Omission preserves legacy rooms, 0 or 1 resets.
-  for(const k of ['asapStart','woks','pots'])if(meal[k]!==undefined)result[k]=meal[k]
+  for(const k of ['asapStart','woks','pots','pans'])if(meal[k]!==undefined)result[k]=meal[k]
   return structuredClone(result)
 }
 // Rebase just this browser's pending edits on top of the latest room.

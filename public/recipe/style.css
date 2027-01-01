@@ -585,7 +585,7 @@ ol li>div{min-width:0;width:100%}
 .gear-entry{border-top:1px solid var(--line);margin:20px 0 26px;padding-top:22px}
 .gear-entry .dish-tools{border:none;padding:0}
 .plan-controls{margin:24px 0;gap:16px;flex-wrap:wrap;align-items:end}
-.kitchen-counts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.kitchen-counts{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);align-items:end;gap:12px}
 .timing-mode{display:flex;padding:3px;border:1px solid var(--line);background:#eeece6;border-radius:5px}
 .timing-mode button{display:flex;align-items:center;justify-content:center;gap:7px;flex:auto;min-height:36px;padding:0 15px;font-size:14px;font-weight:550;color:var(--muted);border-radius:3px}
 .timing-mode button[aria-pressed=true]{color:#fff;background:var(--red)}
@@ -684,6 +684,8 @@ ol li>div{min-width:0;width:100%}
 }
 @media(max-width:390px){
   .meal-tabs a svg{display:none}
+  .kitchen-counts{gap:5px}
+  .kitchen-counts label{font-size:12px}
   .plan-controls .line{font-size:13px}
   .plan-controls .line svg{display:none}
 }

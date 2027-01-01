@@ -31,10 +31,18 @@ const namedVessels={
   pot:/汤锅|奶锅|煮锅|普通锅/, wok:/炒锅|铁锅|油锅/
 }
 const burnerTools=['wok','pot','pan','clay','steamer','pressure']
+// Steps that continue cooking in the same vessel without naming it again.
+// The keys are edition IDs and zero-based step numbers.
+const continuedCooking={
+  '-OLL3Ks9OUg':{1:'pot'},ebXweSJ3ZTo:{1:'pot'},'gUev9OWTE-4':{4:'pan'},
+  '19CjUyxZVgM':{2:'wok'},qPIsM0vfvDM:{5:'wok'},genZWQytOe8:{2:'wok'},
+  W_xEzF6MdyY:{2:'wok',4:'wok'},tb0h3GJ4ciY:{2:'wok'},'sub--PIiY48tA2Y':{3:'wok'},
+  u5Ddvkq8qxM:{3:'wok'} // 酱不预蒸 explicitly rules out steaming.
+}
 function cookwareFor(r){
   const steamPlate=r.s.some(([zh])=>/盘子|盘中|盘内|平盘|蒸盘/.test(zh))&&r.s.some(([zh])=>/蒸锅|蒸笼|蒸[约\d]|上笼/.test(zh))
   let last=''
-  return r.s.map(([zh])=>{
+  return r.s.map(([zh],i)=>{
     const text=zh.replace(/普通锅[^。]*。节目为省时改用/,'')
       .replace(/（(?:(?:或|没)?(?:高压锅|普通汤?锅)|或者蒸)[^）]*）/g,'')
       .replace(/(?:不用|无需|不必|不要|不能|或(?:者)?用|如果用|也可用)[^，。；]*/g,'')
@@ -66,6 +74,11 @@ function cookwareFor(r){
       }
       else if(last&&/度.{1,8}秒|放入|加入|倒入|再加|调味|翻匀|盛盘|出锅|关火|继续|撇油|搅动|勺背|加盖|揭盖|锅盖|取出|捞出|浸熟/.test(part))add(last)
       if(last&&/出锅|盛出|盛盘|装盘|捞出|倒出|取出|离火|关火|后放凉|后晾凉/.test(part))last=''
+    }
+    const continued=continuedCooking[r.id]?.[i]
+    if(continued){
+      for(const k of burnerTools)tools.delete(k)
+      add(continued)
     }
     if(tools.has('wok')||tools.has('pan')||tools.has('griddle'))tools.add('spatula')
     if(/勺背|撇|汤勺|炒勺|用勺取/.test(text))tools.add('ladle')

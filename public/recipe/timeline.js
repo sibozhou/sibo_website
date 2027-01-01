@@ -42,7 +42,8 @@ const clockTime=d=>clockPad(d.getHours())+':'+clockPad(d.getMinutes())
 const clockDate=d=>[d.getFullYear(),clockPad(d.getMonth()+1),clockPad(d.getDate())].join('-')
 const dayLabel=d=>d.toLocaleDateString(t('zh-CN','en-US'),{month:'short',day:'numeric',weekday:'short'})
 const durationLabel=n=>[n>=60?Math.floor(n/60)+t('小时','h'):'',n%60?n%60+t('分钟',' min'):''].filter(Boolean).join(' ')
-function planControls(dishes,start,date){
+function planControls(steps,start,date){
+  const used=new Set(steps.flatMap(s=>s.resources))
   const asap=!!meal.asapStart
   const count=(id,zh,en,max=6)=>`<label>${t(zh,en)}<select id="${id}">${Array.from({length:max},(_,i)=>`<option ${i+1===(meal[id]??1)?'selected':''}>${i+1}</option>`).join('')}</select></label>`
   return `<div class="plan-controls">
@@ -54,10 +55,12 @@ function planControls(dishes,start,date){
     <label>${t('用餐日期','Dinner date')}<input type="date" id="dinner-date" value="${date}" required></label>
     <label>${t('上菜时间','Serve at')}<input type="time" id="serve-at" value="${meal.serve}" required></label>`}
     <div class="kitchen-counts">
-      ${count('cooks','做饭人数','Cooks')}${count('burners','炉头数','Burners',4)}
-      ${count('woks','炒锅数','Woks')}${count('pots','汤锅数','Soup pots')}
+      ${count('cooks','做饭人数','Cooks')}${steps.some(s=>s.burner)?count('burners','炉头数','Burners',4):''}
+      ${used.has('wok')?count('woks','炒锅数','Woks'):''}
+      ${used.has('pot')?count('pots','汤锅数','Soup pots'):''}
+      ${used.has('pan')?count('pans','平底锅数','Pans'):''}
     </div>
-    ${dishes.some(r=>r.id==='T7qONDNQ7WQ')?`<label>${t('葱油饼做法','Pancake style')}<select id="folded"><option value="0">${t('葱油卷饼','Scallion oil roll')}</option><option value="1" ${meal.folded?'selected':''}>${t('黄油叠饼','Butter folds')}</option></select></label>`:''}
+    ${steps.some(s=>s.r.id==='T7qONDNQ7WQ')?`<label>${t('葱油饼做法','Pancake style')}<select id="folded"><option value="0">${t('葱油卷饼','Scallion oil roll')}</option><option value="1" ${meal.folded?'selected':''}>${t('黄油叠饼','Butter folds')}</option></select></label>`:''}
     ${start&&asap?`<button class="line" data-start-now>${icon('RotateCcw',15)}${t('从现在重新排程','Restart from now')}</button>`:''}
     <p class="timing-note">${asap?t('能同时做的任务立即开始，做好一道上一道。','Start independent tasks now and serve each dish as it’s ready.'):t('按上菜时间倒排，让各道菜尽量同时出锅。','Work back from serving time so dishes finish as close together as possible.')}</p>
   </div>`
@@ -166,7 +169,7 @@ function timeline(dishes){
   const now=new Date(),date=meal.dinnerDate||clockDate(now)
   const serve=asap?new Date(meal.asapStart-start*60000):new Date(date+'T'+meal.serve)
   const at=m=>new Date(serve.getTime()+m*60000)
-  const controls=planControls(dishes,start,date)
+  const controls=planControls(steps,start,date)
   const notices=planNotes(plan)
   if(!dishes.length)return controls+`<div class="empty">${icon('ChefHat',40)}<h3>${t('先选几道菜','Choose dishes to schedule')}</h3><p>${t('选好菜后，时间表会按做饭人数和炉头数分配任务。','The timeline will divide the work among your cooks and available burners.')}</p><a class="primary" href="#recipes">${t('选菜','Add dishes')}${icon('Plus')}</a></div>`
   if(!events.length)return controls+notices
@@ -188,7 +191,7 @@ function timeline(dishes){
         return last?`<div class="ready"><b>${dishNo(r)}</b>${gearTitle(r)}<time>${day(at(last.end))}${clockTime(at(last.end))}</time></div>`:''
       }).join('')}
       <details class="method"><summary>${t('如何排程','How timing works')}</summary>
-        <p>${t('按一人在家做饭的速度估算，计入取料、称量和刀工。炒锅和汤锅按所选数量安排，其他主要锅具各算一件。每次备锅留 '+setupMinutes+' 分钟。','The estimate includes gathering, measuring and cutting for one home cook. It uses your wok and soup pot counts, one of each other main vessel and '+setupMinutes+' minutes per cookware setup.')}</p>
+        <p>${t('按一人在家做饭的速度估算，计入取料、称量和刀工。按所选锅具数量安排，其他主要锅具各算一件。每次备锅留 '+setupMinutes+' 分钟。','The estimate includes gathering, measuring and cutting for one home cook. It uses your cookware counts, one of each other main vessel and '+setupMinutes+' minutes per cookware setup.')}</p>
         <p>${t('切配、擀皮和包馅按份量调整。原方的火候和计时保持不变。等待时穿插其他任务，前后各留 1 分钟。','Cutting, rolling and filling adjust to portions. Recipe heat and timers stay the same. Other tasks can fit into waits with a minute to switch at either end.')}</p>
       </details>
     </aside>
@@ -260,7 +263,7 @@ document.addEventListener('change',event=>{
     for(const map of [meal.owners,meal.leads])
       for(const id of Object.keys(map))if(map[id]>=meal.cooks)delete map[id]
   }
-  if(['burners','woks','pots'].includes(input.id))meal[input.id]=Number(input.value)
+  if(['burners','woks','pots','pans'].includes(input.id))meal[input.id]=Number(input.value)
   if(input.id==='folded')meal.folded=input.value==='1'
   updateMeal()
   if(input.id==='cooks'&&$('.team-settings'))$('.team-settings').open=true
