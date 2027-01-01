@@ -144,6 +144,7 @@ function scaledAmounts(parts) {
       if (unit==='片' && /sheet/.test(b)) total.name='sheet'
       if (unit==='根' && b) total.name=b.match(/root|bone|sprig|dried chile/)?.[0] || total.name
       if (unit==='只' && /bird/.test(b)) total.name='bird'
+      if (unit==='大勺' && /ladleful/.test(b)) total.name='ladleful'
       totals.set(key,total)
     }
   }

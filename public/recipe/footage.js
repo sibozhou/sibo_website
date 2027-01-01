@@ -1,5 +1,18 @@
 // Bilibili and YouTube are separate edits. Each shot has seconds, two labels and an optional matching diagram key.
 const biliMoments={
+  BV1t24y1u7mQ:{0:[[177,'剔骨','Debone'],[190,'刮下鱼肉','Scrape the fillet','scrape'],[223,'凉水浸泡','Soak in cold water']]},
+  BV1aP4y1w7U3:{
+    0:[[8,'清水浸泡','Soak in water','soak'],[11,'加少许食用碱煮','Boil with a little food-grade alkali','boil'],[33,'煮平后切块','Cut once flat']],
+    2:[[133,'倒香油','Add sesame oil'],[139,'鱿鱼回锅','Return the squid to the wok'],[152,'加冬笋和香菇','Simmer with bamboo shoots and shiitakes','braise'],[192,'勾芡','Thicken the sauce'],[200,'加猪油','Finish with lard']]
+  },
+  BV1qs4y1Z7wb:{
+    0:[[197,'切宽条','Cut wide strips'],[211,'鱼条七两四','Fish weight'],[232,'按鱼重算盐量','Calculate the salt by weight'],[269,'加味精','Add MSG'],[271,'糖4克','Weigh 4 g sugar'],[307,'一个蛋黄','One egg yolk']],
+    2:[[445,'炸鱼条','Fry the strips'],[447,'沥油','Drain','drain']],
+    3:[[450,'化黄油','Melt the butter'],[512,'裹匀香椿蓉','Toss with the toon paste','toss']]
+  },
+  BV1Wg411x73v:{
+    2:[[312,'按成圆饼','Press into a round'],[325,'擀成椭圆形','Roll into an oval','roll'],[334,'糖面朝下','Fry sugar side down'],[370,'捞出糖油饼','Lift out the flatbread','lift']]
+  },
   BV1uTsb6tEbz:{
     0:[[12,"3千克羊肉","The lamb weighs 3 kg"],[35,"清水2千克","Measure 2 kg of water"],[41,"水热前澥酱","Loosen the paste before the water gets hot"],[43,"按羊肉重量的4.5%称黄酱","Weigh the paste at 4.5% of the lamb weight"],[45,"本锅用135克黄酱","135 g of soybean paste for this batch"],[66,"垫篦子，开锅撇沫","Add the rack and skim as it boils"]]
   },
@@ -124,7 +137,11 @@ const biliMoments={
 }
 // Same subjects as above, found separately in the YouTube player.
 const youtubeMoments={
+  '7HjQVmqoFys':{0:[,205,223]},
   // Step and shot indices start at zero. Leave shot 0 empty when the step has its own cue.
+  iQHCzVS2Yjc:{0:[,11,33],2:[,139,152,192,200]},
+  'ld_vO-dNHmQ':{0:[,208,230,266,270,307],2:[,445],3:[,508]},
+  YtS5RVcq_r4:{2:[,325,334,370]},
   SP4ikIjmJM4:{0:[,115],1:[,218],3:[,350],4:[,361,395],5:[,438],6:[,9]},
   mJzFaN2Zb8o:[[27,54],[74,91],[115,146],[188],[234]],
   GUmZznK7eZQ:[[113,137,156],[231],[260],[269,316],[406,427]],

@@ -386,6 +386,7 @@ function readChecks(r){
   const names=load('ingredients.'+r.id,null)
   if(names){
     const marked=new Set(names.map(name=>name==='快乐油'||name==='欢乐油'?'香油':name))
+    if(r.id==='nnbAuEKvxSM'&&marked.has('全蛋'))marked.add('鸡蛋')
     return r.i.flatMap(([name],i)=>marked.has(name)?[i]:[])
   }
   // Earlier copies saved positions. Map those to the corrected list once it changes.

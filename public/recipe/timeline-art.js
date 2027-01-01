@@ -1,6 +1,7 @@
 // The same recipe step can appear before and after a wait. Numbers index only
 // this step's photos. Named techniques cover actions without their own photo.
 const timedImages={
+  'iQHCzVS2Yjc/0':{start:[0],return:[1]},
   'VReHIHL4rj4/1':{start:[0],return:[1]},
   '-ZGra58CNM0/2':{start:[0,1],return:[2]},
   'vPgUWvmjCRM/0':{start:[0],return:[1]},

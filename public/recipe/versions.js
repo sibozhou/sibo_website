@@ -120,7 +120,7 @@ const VERSIONS = [
   ]},
   {name:["熘肝尖","Stir-Fried Pork Liver"], aliases:"liuganjian", editions:[
     ["_BhvZmu_WAw","猪肝配玉兰片和木耳，临出锅加香菜梗。","Stir-fry pork liver with bamboo shoots and wood ear mushrooms, then add cilantro stems.",855],
-    ["1TxRp4Jnhi0","借热油余温烫熟莴笋片，碗汁分两次倒入。","Use the residual heat of the oil to cook the celtuce slices. Add the sauce in two stages.",397],
+    ["1TxRp4Jnhi0","借热油余温烫熟莴笋片，留少许碗汁按需补加。","Use the residual heat of the oil to cook the celtuce slices. Reserve a little sauce to add as needed.",397],
     ["Jf83DkzFjik","猪肝切薄柳叶片，出锅前加葱油和醋。","Cut the liver into thin willow-leaf slices and finish with scallion oil and vinegar."]
   ]},
   {name:["九转大肠","Nine-Turn Braised Pork Intestines"], aliases:"九轉大腸 jiuzhuandachang", editions:[
@@ -327,7 +327,7 @@ const VERSIONS = [
   ]},
   {name:["羊蝎子","Lamb Spine Stew"], aliases:"羊蠍子 yangxiezi", editions:[
     ["pD8rrp6ijP0","南姜和白芷入料包，羊脊骨大火炖八十分钟再添原汤。","Season with galangal and angelica root, then add reserved broth after 80 minutes over high heat.",399],
-    ["0JpkDkTVOgI","鸡丁装袋入汤煨煮，最后转砂锅加土豆。","Simmer a sachet of diced chicken in the broth, then transfer the stew to a clay pot with potatoes.",563],
+    ["0JpkDkTVOgI","带骨鸡块与香料装袋入汤同炖，文字做法最后转砂锅加土豆。","Simmer the lamb with a sachet of bone-in chicken and spices. The written method finishes the stew with potatoes in a clay pot.",563],
     ["1iVyvqEiuKU","羊脊骨先压三十分钟，再用黄豆酱和柱侯酱烧入味。","Pressure-cook the lamb spine for 30 minutes, then braise with soybean paste and chu hou sauce."]
   ]},
   {name:["香椿鱼","Xiangchun Yu · Chinese Toon"], aliases:"香椿魚 xiangchunyu", editions:[
@@ -348,7 +348,7 @@ const VERSIONS = [
     ["Z9hjl67Uk1w","牛肉和猪蹄、肘子分锅卤，牛肉锅里另放炒香的料包。","Braise the beef separately from the pork trotters and hocks, adding a sachet of toasted spices to the beef.",505],
     ["yRk3KUumIn8","鸡汤配九味香料，牛肉压四十分钟再焖一小时。","Use chicken broth and nine spices, pressure-cooking the beef for 40 minutes and resting it covered for an hour.",783],
     ["478_IKg9ISc","牛腱用肉桂粉和黄酱腌二十四小时再卤。","Marinate the beef shank in ground cinnamon and yellow soybean paste for 24 hours before braising.",434],
-    ["Nu4bz77rI4E","老北京做法选牛腱，筋肉软糯中还带些嚼劲。","This Beijing version uses beef shank for tender meat with a little chew from the tendons."],
+    ["Nu4bz77rI4E","牛腱子酱好后裹紧定型，放凉切片。","Wrap the braised shank tightly to hold its shape and slice once cool."],
     ["BV18v4y1f7nU","牛肉先拌匀腌料，葱姜另炒出香味再入卤锅。","Coat the beef in marinade and fry the scallions and ginger separately before adding them to the braising pot."]
   ]},
   {name:["鸡豆花","Chicken Custard in Clear Broth"], aliases:"雞豆花 jidouhua", editions:[
@@ -403,7 +403,7 @@ const VERSIONS = [
     ["i4g1kQnFpGE","牛肉切成一点五毫米的薄片，熬好酱再淋香油。","Slice the beef 1.5 mm thick and finish the sauce with sesame oil.",511],
     ["qXuAO6Jes_0","小火熬酱约一小时，油浮到表面后再放葱。","Simmer the sauce for about an hour, then add the scallions once the oil surfaces.",547],
     ["GjOEQoxTw-I","黄豆酱先蒸四十分钟，葱分两次放，后一半留到淋完香油再加。","Steam the soybean paste for 40 minutes and save half the scallions to add after the sesame oil.",436],
-    ["Dc0qyHXeKRc","用泡海米的水澥开干黄酱，再拌入海米和炒鸡蛋。","Thin the soybean paste with the shrimp soaking liquid, then stir in the dried shrimp and scrambled eggs.",341],
+    ["Dc0qyHXeKRc","用泡海米的水澥开干黄酱，沸腾2–3分钟后转小火熬至浓稠，再拌入海米和炒鸡蛋。","Thin the soybean paste with the shrimp soaking liquid. Boil for 2–3 minutes and simmer over low heat until thick, then stir in the dried shrimp and scrambled eggs.",341],
     ["2-bexVlEXxg","干黄酱、黄豆瓣酱和黄豆酱合用，半小时内炒好。","Fry a blend of three soybean pastes in half an hour or less.",423],
     ["VgXbZspMnd8","面码配得齐，除了黄瓜和豆芽，还有青蒜、香椿和芹菜丁。","The toppings range from cucumber and bean sprouts to green garlic, Chinese toon and diced celery.",297],
     ["iCFTNH4MlAg","三种酱用黄酒和酱油澥开，熬到舀起能缓缓流下。","Thin three pastes with yellow rice wine and soy sauce, then cook until the sauce flows slowly off a spoon.",355],

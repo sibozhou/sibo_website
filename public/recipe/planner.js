@@ -194,8 +194,9 @@ function editAmount(r,i){
   const form=dlg.querySelector('form')
   const change=value=>{
     meal.edits[r.id]??={}
-    if(value)meal.edits[r.id][i]=value
-    else delete meal.edits[r.id][i]
+    const slot=amountSlot(r,i)
+    if(value)meal.edits[r.id][slot]=value
+    else delete meal.edits[r.id][slot]
     dlg.close()
     updateMeal()
   }

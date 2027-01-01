@@ -24,6 +24,7 @@ function mealInit() {
   }
   // This slot used to repeat the pork mixture. Its new ingredient is sugar.
   if(edition<6&&saved.edits?.fgFnTnB7zuA)delete saved.edits.fgFnTnB7zuA[11]
+  if(saved.edits?.['6M0b7zLQl8Q'])delete saved.edits['6M0b7zLQl8Q'][8]
   Object.assign(meal,saved)
   meal.ids = [...new Set(meal.ids)].filter(id=>byId.has(id))
   // Older per-dish overrides stored just the adult count.
@@ -67,9 +68,17 @@ function portionFactor(r) {
   return portionCount(r) / (meal.yield[r.id] || baseServings(r))
 }
 
+// Room edits use unversioned numeric keys. Reserve 8 for old butter amounts and 9999 for water.
+function amountSlot(r,i) {
+  // Do not carry a saved catfish quantity over to silver carp.
+  if(r.id==='7HjQVmqoFys'&&i===0)return 9995
+  // Fresh onion, garlic and chiles have different units from the powders and hot sauce.
+  if(r.id==='8aW1k03CLHk')return ({2:9996,3:9997,13:9998})[i]??i
+  return r.id==='6M0b7zLQl8Q'&&i===8?9999:i
+}
 function ingredientPart(r,i) {
   const factor = portionFactor(r)
-  const edit = meal.edits[r.id]?.[i]
+  const edit = meal.edits[r.id]?.[amountSlot(r,i)]
   if (edit) return {a:edit[0], b:edit[1], factor, origin:'custom'}
   const [,,a,b] = r.i[i]
   if (a || b) return {a,b,factor,origin:'source'}
