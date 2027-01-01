@@ -343,19 +343,19 @@ function renderArt(row,frame){
   const {sheet,x,y,width,height,kind}=frame
   return `<span role="img" aria-label="${esc(t(row[2],row[3]))}" class="panel-photo" data-kind="${kind}" style="background-image:url('${stillSrc(sheet)}');background-size:${width}% ${height}%;background-position:${x}% ${y}%"></span>`
 }
-function visualTile(row,n,r,i){
+function visualTile(row,n,r,i,count=1){
   const [key,,z,e]=row
   const frame=stepArt(r,i,key)
   const badge=frame.kind==='step'?t('AI 本步','AI step'):frame.kind==='tool'?t('AI 厨具','AI tool'):t('AI 技法','AI technique')
   return `<button class="visual-tile" data-visual="${n}" aria-haspopup="dialog">
-    <span class="visual-art">${renderArt(row,frame)}<small>${badge}</small><b aria-hidden="true">${icon('Search',13)}</b></span>
+    <span class="visual-art">${renderArt(row,frame)}<small>${badge}${frame.kind==='step'&&count>1?' · '+(n+1)+'/'+count:''}</small><b aria-hidden="true">${icon('Search',13)}</b></span>
     ${pair([z,e])}</button>`
 }
 function visuals(r,i){
   const items=findVisuals(r,i)
   if(!items.length)return ''
   if(r.s[i][2]!==undefined)return `<span class="cue-cuts" data-for-step="${i}">${items.map((row,n)=>`<button data-visual="${n}" aria-haspopup="dialog">${icon('Search',14)}${esc(t(row[2],row[3]))}</button>`).join('')}</span>`
-  const panels=`<div class="visuals" data-for-step="${i}">${items.map((row,n)=>visualTile(row,n,r,i)).join('')}</div>`
+  const panels=`<div class="visuals" data-for-step="${i}">${items.map((row,n)=>visualTile(row,n,r,i,items.length)).join('')}</div>`
   if(recipePhotos(r,i))return panels
   return `<details class="technique"><summary>${icon('Grid2X2',16)}${t('查看技法参考图','View technique photos')} · ${items.length}</summary>${panels}</details>`
 }

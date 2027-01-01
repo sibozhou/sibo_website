@@ -116,11 +116,13 @@ function taskGuide(r,i,phase){
 function taskImages({r,i,phase,rows,overview}){
   return `<div class="visuals" data-for-step="${i}" data-recipe="${r.id}" data-phase="${phase}">
     ${overview?`<small class="muted">${t('整步图解','Whole step overview')}</small>`:''}
-    ${rows.map((row,n)=>visualTile(row,n,r,i)).join('')}</div>`
+    ${rows.map((row,n)=>visualTile(row,n,r,i,rows.length)).join('')}</div>`
 }
 function taskLinks(r,i,phase='advance'){
-  const panel=timedImages[r.id+'/'+i]?.[phase]?.[0]
-  const key=recipePhotos(r,i)?.[panel]?.[4]
+  // A preparation detail may precede the photo with the phase's video cue.
+  const photos=recipePhotos(r,i)
+  const panel=timedImages[r.id+'/'+i]?.[phase]?.find(n=>photos?.[n]?.[4])
+  const key=photos?.[panel]?.[4]
   return filmButton(r,i,key,false)
 }
 const taskKey=s=>s.r.id+'/'+s.i+'/'+s.phase

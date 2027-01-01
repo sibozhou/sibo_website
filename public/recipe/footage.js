@@ -271,7 +271,8 @@ function filmButton(r,i,key,inline=true){
   const name=t('站内播放','Play here')
   const watch=inline&&(bili||canEmbedYT)?`<button class="watch" data-film="${i}" ${n?'data-shot="'+n+'"':''} aria-haspopup="dialog" aria-label="${name}" title="${name}">${icon('SquarePlay',18)}${r.reading?timestamp(yt.sec):''}</button>`:''
   if(r.reading)return watch||external(youtube(yt.id,yt.sec),timestamp(yt.sec))
-  const whole=!inline&&match<0&&timedImages[r.id+'/'+i]&&(yt?.sec!==undefined||bili?.sec!==undefined)
+  const overview=inline?key&&recipePhotos(r,i)?.length>1:timedImages[r.id+'/'+i]
+  const whole=match<0&&overview&&(yt?.sec!==undefined||bili?.sec!==undefined)
   return `<div class="film-links">${whole?`<small>${t('整步参考','Whole step')}</small>`:''}${stepLinks(sources)}${watch}</div>`
 }
 function showFootage(i,shot=0){
