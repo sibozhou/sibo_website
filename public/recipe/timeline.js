@@ -38,13 +38,20 @@ const clockDate=d=>[d.getFullYear(),clockPad(d.getMonth()+1),clockPad(d.getDate(
 const dayLabel=d=>d.toLocaleDateString(t('zh-CN','en-US'),{month:'short',day:'numeric',weekday:'short'})
 const durationLabel=n=>[n>=60?Math.floor(n/60)+t('小时','h'):'',n%60?n%60+t('分钟',' min'):''].filter(Boolean).join(' ')
 function planControls(dishes,start,date){
+  const asap=!!meal.asapStart
   return `<div class="plan-controls">
+    <div class="timing-mode" role="group" aria-label="${t('排程方式','Cooking schedule')}">
+      <button data-timing="asap" aria-pressed="${asap}">${icon('Play',15)}${t('立即开做','ASAP')}</button>
+      <button data-timing="together" aria-pressed="${!asap}">${icon('Clock3',16)}${t('一起上桌','Ready together')}</button>
+    </div>
+    ${asap?`<input type="hidden" id="dinner-date" value="${date}">`:`
     <label>${t('用餐日期','Dinner date')}<input type="date" id="dinner-date" value="${date}" required></label>
-    <label>${t('上菜时间','Serve at')}<input type="time" id="serve-at" value="${meal.serve}" required></label>
+    <label>${t('上菜时间','Serve at')}<input type="time" id="serve-at" value="${meal.serve}" required></label>`}
     <label>${t('做饭人数','Cooks')}<select id="cooks">${[1,2,3,4,5,6].map(n=>`<option ${n===meal.cooks?'selected':''}>${n}</option>`).join('')}</select></label>
     <label>${t('炉头数','Burners')}<select id="burners">${[1,2,3,4].map(n=>`<option ${n===meal.burners?'selected':''}>${n}</option>`).join('')}</select></label>
     ${dishes.some(r=>r.id==='T7qONDNQ7WQ')?`<label>${t('葱油饼做法','Pancake style')}<select id="folded"><option value="0">${t('葱油卷饼','Scallion oil roll')}</option><option value="1" ${meal.folded?'selected':''}>${t('黄油叠饼','Butter folds')}</option></select></label>`:''}
-    ${start?`<button class="line" data-start-now="${-start}">${icon('Clock3',16)}${t('改为现在开始','Start now')}</button>`:''}
+    ${start&&asap?`<button class="line" data-start-now>${icon('RotateCcw',15)}${t('从现在重新排程','Restart from now')}</button>`:''}
+    <p class="timing-note">${asap?t('能同时做的任务立即开始，做好一道上一道。','Start independent tasks now and serve each dish as it’s ready.'):t('按上菜时间倒排，让各道菜尽量同时出锅。','Work back from serving time so dishes finish as close together as possible.')}</p>
   </div>`
 }
 function planNotes(plan){
@@ -145,17 +152,18 @@ function taskWork(s,at,number){
 }
 const prepPortions=r=>baseServings(r)*portionFactor(r)
 function timeline(dishes){
-  const plan=dinnerPlan(dishes,meal.burners,meal.extra,meal.folded,prepPortions,meal.cooks,meal.owners,meal.cookRoles,meal.leads)
+  const asap=!!meal.asapStart
+  const plan=dinnerPlan(dishes,meal.burners,meal.extra,meal.folded,prepPortions,meal.cooks,meal.owners,meal.cookRoles,meal.leads,asap)
   const {start,steps,events}=plan
   const now=new Date(),date=meal.dinnerDate||clockDate(now)
-  const serve=new Date(date+'T'+meal.serve)
+  const serve=asap?new Date(meal.asapStart-start*60000):new Date(date+'T'+meal.serve)
   const at=m=>new Date(serve.getTime()+m*60000)
   const controls=planControls(dishes,start,date)
   const notices=planNotes(plan)
   if(!dishes.length)return controls+`<div class="empty">${icon('ChefHat',40)}<h3>${t('先选几道菜','Choose dishes to schedule')}</h3><p>${t('选好菜后，时间表会按做饭人数和炉头数分配任务。','The timeline will divide the work among your cooks and available burners.')}</p><a class="primary" href="#recipes">${t('选菜','Add dishes')}${icon('Plus')}</a></div>`
   if(!events.length)return controls+notices
   if(meal.cooks>1)return controls+teamTimeline(plan,dishes,at,date,notices)
-  const day=d=>clockDate(d)===date?'':dayLabel(d)+' · '
+  const day=d=>clockDate(d)===clockDate(serve)?'':dayLabel(d)+' · '
   const dishNo=r=>dishes.indexOf(r)+1
   const complete=meal.doneDate===date?events.filter(s=>taskDone(s,date)).length:0
   let prior=''
@@ -165,14 +173,14 @@ function timeline(dishes){
       <div class="duration">${durationLabel(-start)} · ${t('家庭厨房 · 一人操作','One home cook')} · ${t('预计','Estimate')}</div>
       ${plan.excluded.length||steps.some(s=>s.advance)?`<button data-jump=".run-sheet" class="late">${t('先查看提前准备或未排程的菜品','Review advance prep or unscheduled dishes')} ↓</button>`:''}
       <button class="next-task primary" ${complete===events.length?'disabled':''}>${t('下一项待办','Next unchecked task')}${icon('ArrowRight',16)}</button>
-      ${at(start)<now-60000?`<p class="late">${t('计划开始时间已过。点“改为现在开始”可推算新的上菜时间。','The planned start has passed. Use Start now to shift dinner to the next available time.')}</p>`:''}
+      ${!asap&&at(start)<now-60000?`<p class="late">${t('计划开始时间已过，可调整上菜时间或选择「立即开做」。','The planned start has passed. Change the serving time or choose ASAP.')}</p>`:''}
       <h3>${t('预计完成','Ready by dish')}</h3>
       ${dishes.map(r=>{
         const last=steps.filter(s=>s.r===r).at(-1)
         return last?`<div class="ready"><b>${dishNo(r)}</b>${gearTitle(r)}<time>${day(at(last.end))}${clockTime(at(last.end))}</time></div>`:''
       }).join('')}
       <details class="method"><summary>${t('如何排程','How timing works')}</summary>
-        <p>${t('按一人在家做饭的速度倒排，计入取料、称量和刀工。每种主要锅具按一件计算，每次备锅留 '+setupMinutes+' 分钟。','The plan works back from serving time for one home cook. It includes gathering, measuring and cutting, with one of each main pan and '+setupMinutes+' minutes per cookware setup.')}</p>
+        <p>${t('按一人在家做饭的速度估算，计入取料、称量和刀工。每种主要锅具按一件计算，每次备锅留 '+setupMinutes+' 分钟。','The estimate includes gathering, measuring and cutting for one home cook, with one of each main pan and '+setupMinutes+' minutes per cookware setup.')}</p>
         <p>${t('切配、擀皮和包馅按份量调整。原方的火候和计时保持不变。等待时穿插其他任务，前后各留 1 分钟。','Cutting, rolling and filling adjust to portions. Recipe heat and timers stay the same. Other tasks can fit into waits with a minute to switch at either end.')}</p>
       </details>
     </aside>
@@ -186,7 +194,7 @@ function timeline(dishes){
         prior=clockDate(d)
         return heading+timeRow(s,at,dishNo(s.r),date)
       }).join('')}
-      <div class="service"><time>${prior===date?'':dayLabel(serve)+' · '}${meal.serve}</time>${t('上菜','Serve the meal')}</div>
+      <div class="service"><time>${prior===clockDate(serve)?'':dayLabel(serve)+' · '}${clockTime(serve)}</time>${asap?t('全部完成','All dishes ready'):t('上菜','Serve the meal')}</div>
       <button id="reset-tasks" class="reset">${icon('RotateCcw',14)}${t('清空时间表勾选','Clear timeline checks')}</button>
     </section>
   </div>`
@@ -259,11 +267,13 @@ document.addEventListener('click',event=>{
     task.closest('.time-row').scrollIntoView({block:'start'})
     task.focus({preventScroll:true})
   }
-  if(btn.dataset.startNow){
-    const end=new Date((Math.ceil(Date.now()/60000)+Number(btn.dataset.startNow))*60000)
-    meal.serve=clockTime(end)
-    meal.dinnerDate=clockDate(end)
+  if(btn.dataset.timing||btn.hasAttribute('data-start-now')){
+    if(btn.getAttribute('aria-pressed')==='true')return
+    // Anchor once for the whole room. Replanning changes the finish, never the start.
+    meal.asapStart=btn.dataset.timing==='together'?0:Math.floor(Date.now()/60000)*60000
+    if(meal.asapStart&&!meal.dinnerDate)meal.dinnerDate=clockDate(new Date(meal.asapStart))
     updateMeal()
+    $(btn.dataset.timing?`[data-timing="${btn.dataset.timing}"]`:'[data-start-now]')?.focus({preventScroll:true})
   }
   if(btn.id==='reset-tasks'){
     meal.done={}

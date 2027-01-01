@@ -28,6 +28,8 @@ function sharedMeal(){
   result.doneDate=result.dinnerDate
   result.done=meal.doneDate===result.dinnerDate?
     Object.fromEntries(Object.entries(meal.done).filter(([key])=>ids.includes(key.split('/')[0]))):{}
+  // A missing field is a legacy room. Zero explicitly resets an active start.
+  if(meal.asapStart!==undefined)result.asapStart=meal.asapStart
   return structuredClone(result)
 }
 // Rebase just this browser's pending edits on top of the latest room.
@@ -155,7 +157,7 @@ function showRoomUpdates(){
   drawRoom()
 }
 function applyRoomState(r,next){
-  const changed=Object.keys(next).filter(key=>!sameRoomData(meal[key],next[key]))
+  const changed=Object.keys({...meal,...next}).filter(key=>!sameRoomData(meal[key],next[key]))
   if(!changed.length)return
   replaceMeal(next)
   if(changed.every(key=>['done','checks','doneDate'].includes(key)))refreshRoomChecks()

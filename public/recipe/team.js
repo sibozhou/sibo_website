@@ -184,7 +184,8 @@ function teamTimeline(plan,dishes,at,date,notices){
   const extraBoard=cutting.some((s,i)=>i&&s.start<cutting[i-1].end)
   const lanes=Array.from({length:meal.cooks},(_,n)=>events.filter(s=>s.cook===n))
   const complete=events.filter(s=>taskDone(s,date)).length
-  const first=at(start)
+  const first=at(start),finish=at(0)
+  const finishLabel=(clockDate(first)!==clockDate(finish)?dayLabel(finish)+' · ':'')+clockTime(finish)
   const names=dishes.map(r=>t(r.z,r.e))
   const repeated=new Set(names.filter((name,n)=>names.indexOf(name)!==n))
   team={events,at,date,lanes,repeated,number:r=>dishes.indexOf(r)+1}
@@ -192,21 +193,21 @@ function teamTimeline(plan,dishes,at,date,notices){
   return `<section class="team run-sheet">
     <div class="team-summary">
       <div><div class="kicker"><i></i>${t('预计开始','Start cooking')}</div>
-        <div class="start-time">${clockDate(first)===date?'':dayLabel(first)+' · '}${clockTime(first)} ${icon('ArrowRight',22)} ${meal.serve}</div>
+        <div class="start-time">${clockDate(first)===clockDate(finish)?'':dayLabel(first)+' · '}${clockTime(first)} ${icon('ArrowRight',22)} ${finishLabel}</div>
         ${savedMinutes?`<div class="time-saved">${t('预计比一人做节省 '+durationLabel(savedMinutes),'Est. '+durationLabel(savedMinutes)+' saved vs. one cook')}</div>`:''}
       </div>
       <div class="team-stats"><div class="row"><span>${durationLabel(-start)} · ${t(meal.cooks+' 人协作',meal.cooks+' cooks')}</span><span id="tasks-done" aria-live="polite">${complete} / ${events.length}</span></div>
         <progress id="task-progress" value="${complete}" max="${events.length}"></progress></div>
       <button class="next-task primary" ${nextTeamTask()?'':'disabled'}>${t('下一项待办','Next unchecked task')}${icon('ArrowRight',16)}</button>
     </div>
-    ${teamSettings(dishes,steps,at,date)}${notices}
+    ${teamSettings(dishes,steps,at,clockDate(finish))}${notices}
     ${extraBoard?`<p class="board-note">${t('有同时切配的任务，请每人备一套刀和砧板。','For simultaneous cutting, each cook needs a separate knife and board.')}</p>`:''}
     <div class="team-nav"><h2>${t('烹饪时间表','Cooking timeline')}</h2>
       <div class="cook-filter">${['all',...lanes.keys()].map(n=>`<button data-filter-cook="${n}" aria-pressed="${cookFilter===n}">${n==='all'?t('全部','Everyone'):displayName(n)}</button>`).join('')}</div>
     </div>
     <p class="board-note">${cookFilter==='all'?t('点任务看做法，点列头跳到待办。空档已压缩。','Tap a task for directions or a column heading for the next action. Gaps are compressed.') :t('点交接提示查看前一项任务。','Select a handoff to see the preceding task.')}${cookFilter==='all'&&lanes.length>2?` <span class="pan-hint">${t('左右滑动查看更多人。','Swipe across for more cooks.')}</span>`:''}</p>
     ${cookFilter==='all'?teamBoard():personalList()}
-    <div class="service"><time>${meal.serve}</time>${t('上菜','Serve the meal')}</div>
+    <div class="service"><time>${finishLabel}</time>${meal.asapStart?t('全部完成','All dishes ready'):t('上菜','Serve the meal')}</div>
     <button id="reset-tasks" class="reset">${icon('RotateCcw',14)}${t('清空时间表勾选','Clear timeline checks')}</button>
     <dialog id="task-detail" aria-labelledby="task-title"></dialog>
   </section>`

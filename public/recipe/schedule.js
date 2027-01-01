@@ -159,7 +159,7 @@ const parallelPrep={
   "lZlxOoIpm1Q":[[0],[1]], // 西红柿炒蛋
   "BV1T5411W74R":[[0],[1],[2]], // 西瓜露配方
 }
-function dinnerPlan(recipes,burners,extra={},folded=false,portions=()=>2,cooks=1,assignments={},roles=[],leads={}){
+function dinnerPlan(recipes,burners,extra={},folded=false,portions=()=>2,cooks=1,assignments={},roles=[],leads={},asap=false){
   const fixed={...leads,...assignments}
   const excluded=[],jobs=[]
   for(const r of recipes){
@@ -242,9 +242,29 @@ function dinnerPlan(recipes,burners,extra={},folded=false,portions=()=>2,cooks=1
     const sharedScore=balanceKitchen(shared,cooks,assignments,roles,leads)
     if(shared.start>plan.start||shared.start===plan.start&&sharedScore>=score)plan=shared
   }
-  return {...plan,excluded,savedMinutes:plan.start-soloStart}
+  if(asap){
+    const forward=order=>scheduleKitchenBlocks(jobs,burners,cooks,assignments,roles,leads,true,order)
+    const opening=p=>{
+      const first=p.events.filter(e=>e.start===p.start)
+      return first.length*(cooks+1)+new Set(first.map(e=>e.r)).size
+    }
+    let quick=forward()
+    // Long tasks can block a shared pan. Try the previously feasible order
+    // as a tie-breaker, keeping as many cooks busy at the start as possible.
+    if(quick.start<plan.start&&cooks>1){
+      const order=new Map(plan.steps.map(s=>[s.r.id+'/'+s.i,s.start]))
+      const other=forward(order)
+      if(other.start>quick.start&&opening(other)>=opening(quick))quick=other
+    }
+    if(quick.start>=plan.start||opening(quick)>opening(plan)){
+      plan=quick
+      if(cooks>1)balanceKitchen(plan,cooks,assignments,roles,leads)
+    }
+    soloStart=cooks>1?Math.max(soloStart,scheduleKitchenBlocks(jobs,burners,1,{},[],{},true).start):plan.start
+  }
+  return {...plan,excluded,savedMinutes:Math.max(0,plan.start-soloStart)}
 }
-function scheduleKitchenBlocks(jobs,burners,cooks,assignments,roles,leads={}){
+function scheduleKitchenBlocks(jobs,burners,cooks,assignments,roles,leads={},asap=false,order){
   const steps=[],events=[],busy=new Map(),load=Array(cooks).fill(0)
   const crew=load.map((_,i)=>i)
   // Count assigned work up front, even if that dish is placed later.
@@ -254,7 +274,8 @@ function scheduleKitchenBlocks(jobs,burners,cooks,assignments,roles,leads={}){
   }
   // Keep stove sequences together. Fit other dishes into a wait only if their
   // hands-on work, return actions, burner and cooking vessels are all free.
-  function place(block,deadline,preferred){
+  let cursor=0
+  function layout(block){
     const tasks=block.map(s=>({...s})),slots=[],actions=[]
     let length=0
     function action(s,phase,start,end){
@@ -293,6 +314,10 @@ function scheduleKitchenBlocks(jobs,burners,cooks,assignments,roles,leads={}){
       if(s.wait)slots.push(['cook',resume-s.wait,resume-s.wait+1],['cook',setupAt-1,setupAt])
       if(s.finish)action(s,'return',s.end-s.finish,s.end)
     }
+    return {first,tasks,slots,actions,length}
+  }
+  function place(block,boundary,preferred,tryBefore){
+    const {first,tasks,slots,actions,length}=asap?block:layout(block)
     // Reserve a feasible slot first. Role balancing can then move work
     // between available cooks without changing the times.
     const id=tasks[0].r.id
@@ -301,21 +326,24 @@ function scheduleKitchenBlocks(jobs,burners,cooks,assignments,roles,leads={}){
     const candidates=crew.includes(pin)?[pin]:crew.slice().sort((a,b)=>
       wants(b)-wants(a)||(b===preferred)-(a===preferred)||load[a]-load[b])
     const resource=(key,c,b)=>key==='burner'?b:key==='cook'?'cook'+c:key
-    let start=-Infinity,station=0,cook
+    let start=asap?tryBefore??Infinity:-Infinity,station=0,cook
     const count=tasks.some(s=>s.burner)?burners:1
     for(const c of candidates)for(let b=1;b<=count;b++){
-      let at=deadline-length
-      while(at>start){
+      // Setup may overlap the last prep, but cooking must wait for it.
+      let at=asap?Math.max(cursor,boundary-tasks[0].start):boundary-length
+      while(asap?at<start:at>start){
         let next=at
         for(const [key,lo,hi] of slots){
           const ranges=busy.get(resource(key,c,b))
           if(!ranges)continue
-          for(const [a,z] of ranges)if(at+lo<z&&at+hi>a)next=Math.min(next,a-hi)
+          for(const [a,z] of ranges)if(at+lo<z&&at+hi>a)next=asap?Math.max(next,z-lo):Math.min(next,a-hi)
         }
         if(next===at){start=at;station=b;cook=c;break}
         at=next
       }
     }
+    // An ASAP probe compares ready blocks without reserving any resources.
+    if(tryBefore!==undefined)return start
     for(const [key,lo,hi] of slots){
       const k=resource(key,cook,station)
       if(!busy.has(k))busy.set(k,[])
@@ -332,7 +360,55 @@ function scheduleKitchenBlocks(jobs,burners,cooks,assignments,roles,leads={}){
     events.push(...actions)
     // Another cook can finish the last prep while the stove cook sets out
     // the pan. Never count the setup time twice for the same person.
-    return {deadline:roles?tasks[0].start:start,owner:cook}
+    return {deadline:roles?tasks[0].start:start,owner:cook,end:start+length}
+  }
+  if(asap){
+    // Each dish has its own dependency graph. Prefer a first task per dish,
+    // then the longest remaining chain when several tasks can start together.
+    const pending=jobs.flatMap(({prep,hot})=>{
+      const done=new Map(),remaining=new Map()
+      const blocks=[...prep,hot].reverse().map(block=>{
+        const needs=block[0].needs
+        const length=block.reduce((n,s)=>n+s.minutes,remaining.get(block.at(-1).i)||0)
+        for(const i of needs)remaining.set(i,Math.max(remaining.get(i)||0,length))
+        const priority=order?-order.get(block[0].r.id+'/'+block[0].i):length
+        return {block:layout(block),needs,priority,done}
+      })
+      blocks.sort((a,b)=>b.priority-a.priority)
+      for(const job of blocks)job.first=job===blocks[0]
+      return blocks
+    }).sort((a,b)=>b.first-a.first||b.priority-a.priority)
+    while(pending.length){
+      let next=Infinity,pick,ready
+      for(const job of pending){
+        if(!job.needs.every(i=>job.done.has(i)))continue
+        const from=Math.max(0,...job.needs.map(i=>job.done.get(i)))
+        if(from-job.block.tasks[0].start>=next)continue
+        const at=place(job.block,from,undefined,next)
+        if(at>=next)continue
+        next=at
+        pick=job
+        ready=from
+        if(next===cursor)break
+      }
+      if(next>cursor){
+        if(!cursor)pending.sort((a,b)=>b.priority-a.priority)
+        cursor=next
+        for(const [key,ranges] of busy)busy.set(key,ranges.filter(([,end])=>end>cursor))
+      }
+      const {end}=place(pick.block,ready)
+      pick.done.set(pick.block.tasks.at(-1).i,end)
+      pending.splice(pending.indexOf(pick),1)
+    }
+    // Match the existing timeline's offsets, including a final passive wait.
+    const finish=Math.max(0,...steps.map(s=>s.end))
+    for(const s of [...steps,...events]){
+      s.start-=finish
+      s.end-=finish
+    }
+    steps.sort((a,b)=>a.start-b.start)
+    events.sort((a,b)=>a.start-b.start)
+    return {steps,events,start:events[0]?.start||0}
   }
   // Reserve the most time-sensitive finishes first, working backwards from dinner.
   const pending=jobs.map(j=>{
