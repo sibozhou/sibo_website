@@ -2,8 +2,13 @@ function mealTabs(view=''){
   return `<div class="meal-tabs">${[['','采购与份量','Shopping','ClipboardList'],['timeline','烹饪时间表','Timeline','Clock3'],['tools','厨具','Cookware','CookingPot']].map(([key,z,e,ic])=>
     `<a href="#meal${key?'/'+key:''}" ${view===key?'aria-current="page"':''}>${icon(ic,17)}${t(z,e)}</a>`).join('')}</div>`
 }
-function gearNames(keys){
-  return keys.map(k=>t(...kitchenTools[k])).join(' · ')
+function gearName(k,s){
+  const n=s.vessels?.[k]
+  const [zh,en]=kitchenTools[k]
+  return n?t(n+'号'+zh,(k==='pot'?'Soup pot':en)+' '+n):t(zh,en)
+}
+function gearNames(keys,s){
+  return keys.map(k=>gearName(k,s)).join(' · ')
 }
 function allTools(r){
   return [...new Set(cookwareFor(r).flatMap(s=>s.tools))].sort((a,b)=>heatTools.has(b)-heatTools.has(a))
@@ -39,6 +44,7 @@ const dayLabel=d=>d.toLocaleDateString(t('zh-CN','en-US'),{month:'short',day:'nu
 const durationLabel=n=>[n>=60?Math.floor(n/60)+t('小时','h'):'',n%60?n%60+t('分钟',' min'):''].filter(Boolean).join(' ')
 function planControls(dishes,start,date){
   const asap=!!meal.asapStart
+  const count=(id,zh,en,max=6)=>`<label>${t(zh,en)}<select id="${id}">${Array.from({length:max},(_,i)=>`<option ${i+1===(meal[id]??1)?'selected':''}>${i+1}</option>`).join('')}</select></label>`
   return `<div class="plan-controls">
     <div class="timing-mode" role="group" aria-label="${t('排程方式','Cooking schedule')}">
       <button data-timing="asap" aria-pressed="${asap}">${icon('Play',15)}${t('立即开做','ASAP')}</button>
@@ -47,8 +53,10 @@ function planControls(dishes,start,date){
     ${asap?`<input type="hidden" id="dinner-date" value="${date}">`:`
     <label>${t('用餐日期','Dinner date')}<input type="date" id="dinner-date" value="${date}" required></label>
     <label>${t('上菜时间','Serve at')}<input type="time" id="serve-at" value="${meal.serve}" required></label>`}
-    <label>${t('做饭人数','Cooks')}<select id="cooks">${[1,2,3,4,5,6].map(n=>`<option ${n===meal.cooks?'selected':''}>${n}</option>`).join('')}</select></label>
-    <label>${t('炉头数','Burners')}<select id="burners">${[1,2,3,4].map(n=>`<option ${n===meal.burners?'selected':''}>${n}</option>`).join('')}</select></label>
+    <div class="kitchen-counts">
+      ${count('cooks','做饭人数','Cooks')}${count('burners','炉头数','Burners',4)}
+      ${count('woks','炒锅数','Woks')}${count('pots','汤锅数','Soup pots')}
+    </div>
     ${dishes.some(r=>r.id==='T7qONDNQ7WQ')?`<label>${t('葱油饼做法','Pancake style')}<select id="folded"><option value="0">${t('葱油卷饼','Scallion oil roll')}</option><option value="1" ${meal.folded?'selected':''}>${t('黄油叠饼','Butter folds')}</option></select></label>`:''}
     ${start&&asap?`<button class="line" data-start-now>${icon('RotateCcw',15)}${t('从现在重新排程','Restart from now')}</button>`:''}
     <p class="timing-note">${asap?t('能同时做的任务立即开始，做好一道上一道。','Start independent tasks now and serve each dish as it’s ready.'):t('按上菜时间倒排，让各道菜尽量同时出锅。','Work back from serving time so dishes finish as close together as possible.')}</p>
@@ -141,7 +149,7 @@ function taskWork(s,at,number){
           ${setup||phase==='serve'?`<p>${step}</p>`:step}
           ${begin&&wait?`<div class="waiting">${icon('Clock3',15)}<span>${t('预计等候','Wait')} ${durationLabel(wait)} · ${clockTime(at(s.end))} – ${clockDate(when)===clockDate(at(s.start))?'':dayLabel(when)+' '}${clockTime(when)}${s.finish?t(' 回来处理',' · return then'):''}</span></div>`:''}
           ${setup||phase==='serve'?'':taskLinks(r,i,phase)}
-          <div class="task-meta"><span>${[station,gearNames(setup?s.resources:s.tools)].filter(Boolean).join(' · ')}</span>
+          <div class="task-meta"><span>${[station,gearNames(setup?s.resources:s.tools,s)].filter(Boolean).join(' · ')}</span>
             ${begin?`<details><summary>${s.added?'+'+durationLabel(s.added):t('增加时间','Add time')}</summary>
               <label>${t('额外操作时间（分钟）','Extra hands-on minutes')}<input type="number" min="0" max="1440" step="1" value="${s.added}" data-extra="${i}" data-id="${r.id}"></label></details>`:''}
           </div>
@@ -153,7 +161,7 @@ function taskWork(s,at,number){
 const prepPortions=r=>baseServings(r)*portionFactor(r)
 function timeline(dishes){
   const asap=!!meal.asapStart
-  const plan=dinnerPlan(dishes,meal.burners,meal.extra,meal.folded,prepPortions,meal.cooks,meal.owners,meal.cookRoles,meal.leads,asap)
+  const plan=dinnerPlan(dishes,meal.burners,meal.extra,meal.folded,prepPortions,meal.cooks,meal.owners,meal.cookRoles,meal.leads,asap,meal)
   const {start,steps,events}=plan
   const now=new Date(),date=meal.dinnerDate||clockDate(now)
   const serve=asap?new Date(meal.asapStart-start*60000):new Date(date+'T'+meal.serve)
@@ -180,7 +188,7 @@ function timeline(dishes){
         return last?`<div class="ready"><b>${dishNo(r)}</b>${gearTitle(r)}<time>${day(at(last.end))}${clockTime(at(last.end))}</time></div>`:''
       }).join('')}
       <details class="method"><summary>${t('如何排程','How timing works')}</summary>
-        <p>${t('按一人在家做饭的速度估算，计入取料、称量和刀工。每种主要锅具按一件计算，每次备锅留 '+setupMinutes+' 分钟。','The estimate includes gathering, measuring and cutting for one home cook, with one of each main pan and '+setupMinutes+' minutes per cookware setup.')}</p>
+        <p>${t('按一人在家做饭的速度估算，计入取料、称量和刀工。炒锅和汤锅按所选数量安排，其他主要锅具各算一件。每次备锅留 '+setupMinutes+' 分钟。','The estimate includes gathering, measuring and cutting for one home cook. It uses your wok and soup pot counts, one of each other main vessel and '+setupMinutes+' minutes per cookware setup.')}</p>
         <p>${t('切配、擀皮和包馅按份量调整。原方的火候和计时保持不变。等待时穿插其他任务，前后各留 1 分钟。','Cutting, rolling and filling adjust to portions. Recipe heat and timers stay the same. Other tasks can fit into waits with a minute to switch at either end.')}</p>
       </details>
     </aside>
@@ -252,7 +260,7 @@ document.addEventListener('change',event=>{
     for(const map of [meal.owners,meal.leads])
       for(const id of Object.keys(map))if(map[id]>=meal.cooks)delete map[id]
   }
-  if(input.id==='burners')meal.burners=Number(input.value)
+  if(['burners','woks','pots'].includes(input.id))meal[input.id]=Number(input.value)
   if(input.id==='folded')meal.folded=input.value==='1'
   updateMeal()
   if(input.id==='cooks'&&$('.team-settings'))$('.team-settings').open=true

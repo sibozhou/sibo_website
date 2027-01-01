@@ -159,7 +159,7 @@ const parallelPrep={
   "lZlxOoIpm1Q":[[0],[1]], // 西红柿炒蛋
   "BV1T5411W74R":[[0],[1],[2]], // 西瓜露配方
 }
-function dinnerPlan(recipes,burners,extra={},folded=false,portions=()=>2,cooks=1,assignments={},roles=[],leads={},asap=false){
+function dinnerPlan(recipes,burners,extra={},folded=false,portions=()=>2,cooks=1,assignments={},roles=[],leads={},asap=false,cookware={}){
   const fixed={...leads,...assignments}
   const excluded=[],jobs=[]
   for(const r of recipes){
@@ -199,13 +199,15 @@ function dinnerPlan(recipes,burners,extra={},folded=false,portions=()=>2,cooks=1
   }
 
   jobs.sort((a,b)=>b.priority-a.priority||a.length-b.length)
-  let plan=scheduleKitchenBlocks(jobs,burners,cooks,fixed)
+  const stock={wok:cookware.woks||1,pot:cookware.pots||1}
+  const schedule=(...args)=>scheduleKitchenBlocks(jobs,burners,stock,...args)
+  let plan=schedule(cooks,fixed)
   let soloStart=plan.start
   if(cooks>1&&jobs.length>1){
     // Retain the existing whole-dish schedule as a time benchmark.
     const owners=Object.fromEntries(plan.steps.map(s=>[s.r.id,s.cook]))
     if(plan.steps.some(s=>owners[s.r.id]!==s.cook)){
-      const grouped=scheduleKitchenBlocks(jobs,burners,cooks,owners)
+      const grouped=schedule(cooks,owners)
       if(grouped.start>=plan.start)plan=grouped
     }
     // Try one alternative: balance whole dishes, longest first. Include the
@@ -223,13 +225,13 @@ function dinnerPlan(recipes,burners,extra={},folded=false,portions=()=>2,cooks=1
         load[balanced[id]]+=minutes
       }
       if(pending.some(({id})=>balanced[id]!==owners[id])){
-        const alternative=scheduleKitchenBlocks(jobs,burners,cooks,balanced)
+        const alternative=schedule(cooks,balanced)
         if(alternative.start>plan.start)plan=alternative
       }
     }
     // Shared cookware may make a different order of long waits faster. Keep
     // the serial schedule as a feasible fallback with the same dish owners.
-    const solo=scheduleKitchenBlocks(jobs,burners,1,{})
+    const solo=schedule(1,{})
     soloStart=solo.start
     if(solo.start>plan.start){
       for(const s of [...solo.steps,...solo.events])s.cook=owners[s.r.id]
@@ -237,13 +239,13 @@ function dinnerPlan(recipes,burners,extra={},folded=false,portions=()=>2,cooks=1
     }
   }
   if(cooks>1&&jobs.length){
-    const shared=scheduleKitchenBlocks(jobs,burners,cooks,assignments,roles,leads)
+    const shared=schedule(cooks,assignments,roles,leads)
     const score=balanceKitchen(plan,cooks,assignments,roles,leads)
     const sharedScore=balanceKitchen(shared,cooks,assignments,roles,leads)
     if(shared.start>plan.start||shared.start===plan.start&&sharedScore>=score)plan=shared
   }
   if(asap){
-    const forward=order=>scheduleKitchenBlocks(jobs,burners,cooks,assignments,roles,leads,true,order)
+    const forward=order=>schedule(cooks,assignments,roles,leads,true,order)
     const opening=p=>{
       const first=p.events.filter(e=>e.start===p.start)
       return first.length*(cooks+1)+new Set(first.map(e=>e.r)).size
@@ -260,11 +262,11 @@ function dinnerPlan(recipes,burners,extra={},folded=false,portions=()=>2,cooks=1
       plan=quick
       if(cooks>1)balanceKitchen(plan,cooks,assignments,roles,leads)
     }
-    soloStart=cooks>1?Math.max(soloStart,scheduleKitchenBlocks(jobs,burners,1,{},[],{},true).start):plan.start
+    soloStart=cooks>1?Math.max(soloStart,schedule(1,{},[],{},true).start):plan.start
   }
   return {...plan,excluded,savedMinutes:Math.max(0,plan.start-soloStart)}
 }
-function scheduleKitchenBlocks(jobs,burners,cooks,assignments,roles,leads={},asap=false,order){
+function scheduleKitchenBlocks(jobs,burners,stock,cooks,assignments,roles,leads={},asap=false,order){
   const steps=[],events=[],busy=new Map(),load=Array(cooks).fill(0)
   const crew=load.map((_,i)=>i)
   // Count assigned work up front, even if that dish is placed later.
@@ -276,7 +278,7 @@ function scheduleKitchenBlocks(jobs,burners,cooks,assignments,roles,leads={},asa
   // hands-on work, return actions, burner and cooking vessels are all free.
   let cursor=0
   function layout(block){
-    const tasks=block.map(s=>({...s})),slots=[],actions=[]
+    const tasks=block.map(s=>({...s})),slots=[],actions=[],runs=[]
     let length=0
     function action(s,phase,start,end){
       actions.push({...s,phase,start,end})
@@ -292,7 +294,6 @@ function scheduleKitchenBlocks(jobs,burners,cooks,assignments,roles,leads={},asa
     if(first&&!first.heatAfterWait){
       length=setupMinutes
       action(first,'setup',0,length)
-      for(const key of first.resources)slots.push([key,0,length])
     }
     for(const s of tasks){
       s.start=length
@@ -300,24 +301,33 @@ function scheduleKitchenBlocks(jobs,burners,cooks,assignments,roles,leads={},asa
       s.end=length
       const resume=s.end-s.finish
       const heatStart=s.heatAfterWait?resume:s.start
-      for(const k of s.resources)slots.push([k,heatStart,s.end])
+      // Keep one physical vessel from setup through consecutive uses, including
+      // simmering. After a transfer a later step can take any available copy.
+      for(const key of s.resources){
+        const lo=s!==first?heatStart:s.heatAfterWait?resume-setupMinutes:0
+        if(!(stock[key]>1)){
+          if(s===first)slots.push([key,lo,lo+setupMinutes])
+          slots.push([key,heatStart,s.end])
+          continue
+        }
+        const prev=runs.findLast(run=>run.key===key&&run.hi===lo)
+        if(prev){prev.hi=s.end;prev.last=s.i}
+        else runs.push({key,lo,hi:s.end,first:s.i,last:s.i})
+      }
       if(s.burner)slots.push(['burner',heatStart,s.end])
       const begin=s.heatAfterWait?{...s,burner:false,tools:s.tools.filter(k=>!heatTools.has(k))}:s
       action(begin,'start',s.start,resume-s.wait)
       // Put setup just before heating, even if the soak started yesterday.
       const setupAt=s===first&&s.heatAfterWait?resume-setupMinutes:resume
-      if(setupAt<resume){
-        action(s,'setup',setupAt,resume)
-        for(const key of s.resources)slots.push([key,setupAt,resume])
-      }
+      if(setupAt<resume)action(s,'setup',setupAt,resume)
       // Leave a minute to switch tasks at each edge of a usable wait.
       if(s.wait)slots.push(['cook',resume-s.wait,resume-s.wait+1],['cook',setupAt-1,setupAt])
       if(s.finish)action(s,'return',s.end-s.finish,s.end)
     }
-    return {first,tasks,slots,actions,length}
+    return {first,tasks,slots,actions,runs,length}
   }
   function place(block,boundary,preferred,tryBefore){
-    const {first,tasks,slots,actions,length}=asap?block:layout(block)
+    const {first,tasks,slots,actions,runs,length}=asap?block:layout(block)
     // Reserve a feasible slot first. Role balancing can then move work
     // between available cooks without changing the times.
     const id=tasks[0].r.id
@@ -326,7 +336,7 @@ function scheduleKitchenBlocks(jobs,burners,cooks,assignments,roles,leads={},asa
     const candidates=crew.includes(pin)?[pin]:crew.slice().sort((a,b)=>
       wants(b)-wants(a)||(b===preferred)-(a===preferred)||load[a]-load[b])
     const resource=(key,c,b)=>key==='burner'?b:key==='cook'?'cook'+c:key
-    let start=asap?tryBefore??Infinity:-Infinity,station=0,cook
+    let start=asap?tryBefore??Infinity:-Infinity,station=0,cook,picked
     const count=tasks.some(s=>s.burner)?burners:1
     for(const c of candidates)for(let b=1;b<=count;b++){
       // Setup may overlap the last prep, but cooking must wait for it.
@@ -338,7 +348,22 @@ function scheduleKitchenBlocks(jobs,burners,cooks,assignments,roles,leads={},asa
           if(!ranges)continue
           for(const [a,z] of ranges)if(at+lo<z&&at+hi>a)next=asap?Math.max(next,z-lo):Math.min(next,a-hi)
         }
-        if(next===at){start=at;station=b;cook=c;break}
+        // Probe each type independently. Only shift the block when every
+        // copy is occupied, and only as far as the nearest opening.
+        const available=[]
+        if(next===at)for(const {key,lo,hi} of runs){
+          let nearest=asap?Infinity:-Infinity
+          for(let n=1;n<=stock[key];n++){
+            let free=at
+            for(const [a,z] of busy.get(key+n)||[]){
+              if(at+lo<z&&at+hi>a)free=asap?Math.max(free,z-lo):Math.min(free,a-hi)
+            }
+            if(free===at){available.push(n);nearest=at;break}
+            nearest=asap?Math.min(nearest,free):Math.max(nearest,free)
+          }
+          if(nearest!==at){next=nearest;break}
+        }
+        if(next===at){start=at;station=b;cook=c;picked=available;break}
         at=next
       }
     }
@@ -350,7 +375,17 @@ function scheduleKitchenBlocks(jobs,burners,cooks,assignments,roles,leads={},asa
       busy.get(k).push([start+lo,start+hi])
       if(key==='cook'&&cook!==pin)load[cook]+=hi-lo
     }
-    for(const s of [...tasks,...actions]){
+    const work=[...tasks,...actions]
+    for(const [i,run] of runs.entries()){
+      const k=run.key+picked[i]
+      if(!busy.has(k))busy.set(k,[])
+      busy.get(k).push([start+run.lo,start+run.hi])
+      for(const s of work)if(s.i>=run.first&&s.i<=run.last){
+        s.vessels??={}
+        s.vessels[run.key]=picked[i]
+      }
+    }
+    for(const s of work){
       s.start+=start
       s.end+=start
       s.cook=cook

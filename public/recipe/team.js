@@ -24,27 +24,42 @@ function markHandoffs(events){
       }
     }
     if(s.phase!=='setup')completed.set(s.r.id+'/'+s.i,s)
-    const take=(key,label)=>{
-      const prior=last.get(key)
-      if(prior&&prior.cook!==s.cook&&!s.handoffs.has(prior))s.handoffs.set(prior,label)
-      last.set(key,s)
+    const take=key=>{
+      const unit=s.vessels?.[key]?key+s.vessels[key]:key
+      const prior=last.get(unit)
+      if(prior&&prior.cook!==s.cook){
+        if(!s.handoffs.has(prior))s.handoffs.set(prior,[key])
+        else if(burnerTools.includes(key))s.handoffs.get(prior)?.push(key)
+      }
+      last.set(unit,s)
     }
     if(s.phase!=='start'||!s.heatAfterWait)
-      for(const k of s.resources)take(k,kitchenTools[k])
-    if(s.station)take(s.station,['炉头 '+s.station,'Burner '+s.station])
+      for(const k of s.resources)take(k)
+    if(s.station)take(s.station)
   }
+}
+function vesselList(keys,s){
+  return keys.map(k=>{
+    const name=gearName(k,s)
+    return s.vessels?.[k]?name:t(name,'the '+name.toLowerCase())
+  }).join(t('、',' and '))
 }
 function handoffLinks(s){
   const partner=s.partner===undefined?'':`<div class="plate-with">${s.phase==='serve'?t('接菜 · ','Stove · '):t('协助装盘 · ','Plating · ')}${displayName(s.partner)} · ${clockTime(team.at(s.end))}</div>`
-  return partner+[...s.handoffs].map(([prior,label])=>{
+  return partner+[...s.handoffs].map(([prior,keys])=>{
     const name=displayName(prior.cook)
     const ready=prior.end+(prior.phase==='start'?prior.wait:0)
     const time=clockTime(team.at(ready))
     let text
-    if(!label)text=t('接续'+name+'的','After '+name+' · ')+taskHeading(prior.phase,prior.i)+' · '+time
-    else if(burnerTools.some(k=>kitchenTools[k]===label))
-      text=t(time+' 起可从'+name+'那里取'+label[0],time+' · Get the '+label[1].toLowerCase()+' from '+name)
-    else text=t(name+'预计 '+time+' 用完'+label[0],time+' · '+name+' finishes with '+label[1])
+    if(!keys)text=t('接续'+name+'的','After '+name+' · ')+taskHeading(prior.phase,prior.i)+' · '+time
+    else{
+      const vessels=vesselList(keys.filter(k=>burnerTools.includes(k)),s)
+      if(vessels)text=t(time+' 起可从'+name+'那里取'+vessels,time+' · Get '+vessels+' from '+name)
+      else{
+        const tool=typeof keys[0]==='number'?t('炉头 ','Burner ')+keys[0]:gearName(keys[0],s)
+        text=t(name+'预计 '+time+' 用完'+tool,time+' · '+name+' finishes with '+tool)
+      }
+    }
     return `<button class="handoff" data-from-task="${taskKey(prior)}" data-checked="${!!taskDone(prior,team.date)}">${icon('ArrowUpRight',14)}<span>${text}</span>${icon('Check',14)}</button>`
   }).join('')
 }
@@ -98,8 +113,8 @@ function laneStatus(lane){
 function cardActions(s,guide){
   let text=t(...(taskSummaries[taskKey(s)]||guide.text))
   if(s.phase==='setup'){
-    const tools=s.resources.map(k=>t(...kitchenTools[k]))
-    text=t('清理台面，备好'+tools.join('、')+'。','Clear the counter and prepare the '+tools.join(' and ').toLowerCase()+'.')
+    const tools=vesselList(s.resources,s)
+    text=t('清理台面，备好'+tools+'。','Clear the counter and prepare '+tools+'.')
   }
   if(s.phase==='serve')text=t('备好干净盛器，接菜装盘上桌。','Set out a clean dish. Help plate and serve as the food comes off the heat.')
   const lines=[]
@@ -123,6 +138,7 @@ function teamCard(s,col,row,end){
   const {r,i,phase}=s,{at,date}=team
   const key=taskKey(s),guide=taskGuide(r,i,phase)
   const heading=taskHeading(phase,i),dish=t(r.z,r.e)
+  const vessels=phase==='setup'?'':gearNames(s.tools.filter(k=>s.vessels?.[k]),s)
   const image=guide.rows[0]
   const until=at(s.end+s.wait)
   const waitTime=(clockDate(until)===clockDate(at(s.start))?'':dayLabel(until)+' ')+clockTime(until)
@@ -132,7 +148,7 @@ function teamCard(s,col,row,end){
     <button class="open-task" data-open-task="${key}" aria-haspopup="dialog">
       <span class="card-image">${renderArt(image,stepArt(r,i,image[0]))}<small>AI${guide.rows.length>1?' · '+guide.rows.length:''}</small></span>
       <span class="card-heading">${esc(team.repeated.has(dish)?editionTitle(r):dish)}${icon('ChevronRight',16)}</span>
-      <span class="card-step">${heading}${phase==='setup'||phase==='serve'?'':' · '+t(...kitchenRoles[s.role])}${s.station?' · '+t('炉头 ','Burner ')+s.station:''}</span>
+      <span class="card-step">${heading}${phase==='setup'||phase==='serve'?'':' · '+t(...kitchenRoles[s.role])}${s.station?' · '+t('炉头 ','Burner ')+s.station:''}${vessels?' · '+vessels:''}</span>
       <span class="card-guide">${cardActions(s,guide)}</span>
     </button>
     ${phase==='start'&&s.wait?`<div class="card-wait">${icon('Clock3',14)}${s.finish?t('回来处理 ','Return '):t('等到 ','Wait until ')}${waitTime}</div>`:''}

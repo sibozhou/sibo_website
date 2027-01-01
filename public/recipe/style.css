@@ -585,6 +585,7 @@ ol li>div{min-width:0;width:100%}
 .gear-entry{border-top:1px solid var(--line);margin:20px 0 26px;padding-top:22px}
 .gear-entry .dish-tools{border:none;padding:0}
 .plan-controls{margin:24px 0;gap:16px;flex-wrap:wrap;align-items:end}
+.kitchen-counts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 .timing-mode{display:flex;padding:3px;border:1px solid var(--line);background:#eeece6;border-radius:5px}
 .timing-mode button{display:flex;align-items:center;justify-content:center;gap:7px;flex:auto;min-height:36px;padding:0 15px;font-size:14px;font-weight:550;color:var(--muted);border-radius:3px}
 .timing-mode button[aria-pressed=true]{color:#fff;background:var(--red)}
@@ -667,6 +668,8 @@ ol li>div{min-width:0;width:100%}
   .timing-mode button{flex:1;padding:0 4px}
   .timing-note{margin:0;font-size:13px}
   .plan-controls select,.plan-controls input,.plan-controls .line{width:100%;padding-inline:6px}
+  .kitchen-counts{grid-column:1/-1;gap:8px}
+  .kitchen-counts select{min-width:0}
   .plan-controls input{-webkit-appearance:none;appearance:none}
   .dinner{margin-top:20px}
   .dinner aside{padding:18px;margin-bottom:25px}
